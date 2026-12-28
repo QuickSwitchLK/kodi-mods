@@ -1,5 +1,12 @@
 # Changelog
 
+## Kodi Mods 1.2.2 – 29 Dec 2026
+
+- **My Setup** progress keeps moving: a count of the files and settings going in, seconds while the skin builds its menus, then a count of the add-on settings. The box comes back after the skin reloads.
+- The restart message says the setup is on and what the restart is for.
+- When a profile can't open a network folder, it says each profile keeps its own sign-ins and which profile to try.
+- A profile that uses another skin is told so at the start, before it's asked about a new setup.
+
 ## Kodi Mods 1.2.1 – 29 Dec 2026
 
 - **My Setup** stopped with "Couldn't write to the folder" after a single failed write. It now tries each file up to five times and reads it back directly.

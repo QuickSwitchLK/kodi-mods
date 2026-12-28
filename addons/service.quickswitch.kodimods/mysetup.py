@@ -18,6 +18,7 @@ Left out: profile PINs, Trakt sign-ins (sharing one signs the other box out), sc
 """
 import json
 import re
+import threading
 import time
 import uuid
 import xml.etree.ElementTree as ET
@@ -155,6 +156,21 @@ def box_name():
     return safe(setting("box_name") or xbmc.getInfoLabel("System.FriendlyName")) or "Kodi"
 
 
+def cant_open(path):
+    me, others = xbmc.getInfoLabel("System.ProfileName"), list(profiles())
+    if "://" not in path or path.startswith("special:") or len(others) < 2:
+        return "Can't open the folder. Check it's there and that Kodi can sign in to it:[CR]{}".format(no_logins(path))
+    others = [n for n in others if n != me]
+    return ("{} can't open the folder. Each profile keeps its own NAS sign-ins, so this one may not be signed in.[CR]"
+            "Try it from {}. If that doesn't work either, check the NAS is on.[CR]{}").format(me, " or ".join(others), no_logins(path))
+
+
+def counted(say, start, end, text, i, total):
+    """Keep the progress moving, without redrawing it for every file."""
+    if i % 5 == 0 or i == total - 1:
+        say(start + (end - start) * i // max(total, 1), "{} {} of {}".format(text, i + 1, total))
+
+
 def root():
     path = setting("setup_folder").replace("\\", "/")
     if path.startswith("//"):
@@ -163,7 +179,7 @@ def root():
         raise Problem("Choose the folder first: Kodi Mods settings, My Setup, Folder.")
     path = path.rstrip("/") + "/"
     if not xbmcvfs.exists(path):
-        raise Problem("Can't open the folder. Check it's there and that Kodi can sign in to it:[CR]{}".format(no_logins(path)))
+        raise Problem(cant_open(path))
     return path
 
 
@@ -340,11 +356,15 @@ def put(folder, info, files, say=None, start=0, end=0):
     write(folder + INFO, json.dumps(info, indent=1, sort_keys=True).encode("utf-8"))  # last: no setup.json means it isn't finished
 
 
-def load(folder):
+def load(folder, say=None, text="", end=18):
     info = load_json(folder + INFO)
     if not info.get("profiles"):
         raise Problem("There's no finished setup in there.")
-    files = {rel: read(folder + rel) for rel in files_in(folder) if rel != INFO}
+    names, files = [n for n in files_in(folder) if n != INFO], {}
+    for i, rel in enumerate(names):
+        if say:
+            counted(say, 5, end, text, i, len(names))
+        files[rel] = read(folder + rel)
     if None in files.values():
         raise Problem("Part of the setup couldn't be read, so nothing was changed.")
     return info, files
@@ -486,12 +506,14 @@ def quoted(value):
     return '"{}"'.format(value.replace("\\", "\\\\").replace('"', '\\"'))
 
 
-def live_settings(data):
+def live_settings(data, tick=lambda i, total: None):
     """The profile in use: Kodi holds its skin settings in memory and would write over the file, so set them one by one."""
     wanted = {s.get("id"): (s.get("type"), s.text or "") for s in ET.fromstring(data)}
     now = {s.get("id"): (s.get("type"), s.text or "") for s in ET.fromstring(
         read("special://profile/addon_data/" + SKIN_SETTINGS) or b"<settings/>")}
-    for key in sorted(set(wanted) | set(now), key=str):
+    every = sorted(set(wanted) | set(now), key=str)
+    for i, key in enumerate(every):
+        tick(i, len(every))
         kind, value = wanted.get(key, (now.get(key, ("string", ""))[0], ""))
         if kind == "bool":
             xbmc.executebuiltin("Skin.{}({})".format("SetBool" if value == "true" else "Reset", key), True)
@@ -502,7 +524,25 @@ def live_settings(data):
             xbmc.executebuiltin("Skin.Reset({})".format(key), True)
 
 
-def rebuild(menus):
+def rebuild(menus, say):
+    """The skin doesn't say how far it is, so count the seconds while it works."""
+    done, began = threading.Event(), time.time()
+
+    def count():
+        while not done.wait(1):
+            seconds = int(time.time() - began)
+            say(min(76 + seconds // 5, 88), "Building the Menus, {} Second{}".format(seconds, "" if seconds == 1 else "s"))
+
+    ticker = threading.Thread(target=count, daemon=True)
+    ticker.start()
+    try:
+        build_menus(menus)
+    finally:
+        done.set()
+        ticker.join()
+
+
+def build_menus(menus):
     """Make the skin build its menus and views again from the files, instead of the menu it holds in memory."""
     home, monitor = xbmcgui.Window(10000), xbmc.Monitor()
     for name in menus:
@@ -531,15 +571,15 @@ def keep_sign_ins(new, now):
 
 
 def put_on(info, files, picked, say):
-    """Returns True when Kodi has to restart for all of it to count."""
+    """Returns what Kodi has to restart for, or nothing."""
     here, current = profiles(), xbmc.getInfoLabel("System.ProfileName")
     later, menus = [], []
-    for name, sub in info["profiles"].items():
-        if name not in here:
-            continue
+    wanted = [(name, sub) for name, sub in info["profiles"].items() if name in here]
+    for nth, (name, sub) in enumerate(wanted):
+        low, high = 56 + 20 * nth // len(wanted), 56 + 20 * (nth + 1) // len(wanted)
         home = here[name]
         data = home + "addon_data/"
-        say(60, "Putting in " + name)
+        say(low, "Putting in " + name)
         mine = {f[len(sub + MENUS_AND_SKIN):]: d for f, d in files.items() if f.startswith(sub + MENUS_AND_SKIN)}
         layout = {r: d for r, d in mine.items() if r.startswith(NODES) or r == VIEWS}
         if "menus" in picked and layout:
@@ -553,9 +593,10 @@ def put_on(info, files, picked, say):
             elif xbmcvfs.exists(data + SKIN_SETTINGS):  # so the skin builds this profile's menus when it's next opened
                 write(data + SKIN_SETTINGS, without(read(data + SKIN_SETTINGS), BUILT))
         if "skin" in picked:
-            for rel, d in mine.items():
+            for i, (rel, d) in enumerate(mine.items()):
+                counted(say, low, (low + high) // 2, name + ",", i, len(mine))
                 if rel == SKIN_SETTINGS and name == current:
-                    live_settings(cleaned(rel, d))
+                    live_settings(cleaned(rel, d), lambda n, total: counted(say, (low + high) // 2, high, name + ", Setting", n, total))
                     menus = menus or [r.rsplit("/", 1)[1] for r in skin_files(data) if r.startswith(NODES + SKIN)]
                 elif rel not in layout:
                     write(data + rel, cleaned(rel, d))
@@ -571,18 +612,26 @@ def put_on(info, files, picked, say):
     if "no advanced" in picked:
         xbmcvfs.delete("special://masterprofile/advancedsettings.xml")
     if menus:
-        say(80, "Building the menus")
-        rebuild(menus)
-    for path, d in later:  # last, just before the restart, so nothing that's running writes over them
+        say(76, "Building the Menus")
+        rebuild(menus, say)
+    for i, (path, d) in enumerate(later):  # last, just before the restart, so nothing that's running writes over them
+        counted(say, 89, 99, "Add-on Settings,", i, len(later))
         write(path, keep_sign_ins(d, read(path)) if path.endswith("/settings.xml") else d)
-    return bool(later) or "no advanced" in picked
+    parts = []  # what the restart is for
+    if any(p.startswith("addon:") for p in picked):
+        parts.append("the add-on settings")
+    if "sources" in picked:
+        parts.append("the logins")
+    if "advanced" in picked or "no advanced" in picked:
+        parts.append("the advanced settings")
+    return " and ".join(", ".join(parts).rsplit(", ", 1)) if later or "no advanced" in picked else ""
 
 
-def finish(done, short, restart):
+def finish(done, short, restart, what):
     if not restart:
         return done
     state(tell=short)
-    xbmcgui.Dialog().ok("Kodi Will Restart", "Some of it only counts after a restart, so Kodi restarts now.")
+    xbmcgui.Dialog().ok("Setup Done, Restart Needed", "{} Press OK to restart Kodi, so {} start working.".format(what, restart))
     xbmc.executebuiltin("RestartApp")
     return ""
 
@@ -600,8 +649,8 @@ def do_get(say):
     if not folder:
         raise Problem("There's no shared setup yet. On the box you make your changes on, switch on This Is the Master and press Share My Setup.")
     mine = own_folder()
-    say(5, "Reading the setup from " + name)
-    info, files = load(folder + SHARED)
+    say(5, "Reading")
+    info, files = load(folder + SHARED, say, "Reading")
     picked, notes = choose("What Do You Want from {}?".format(name), info, files)
     if not picked or not xbmcgui.Dialog().yesno(
             "Get Setup from {}?".format(name), "{} thing{} will be replaced on this box. It's backed up first, so you can go back.{}".format(
@@ -610,7 +659,8 @@ def do_get(say):
     back_up(mine, "Before New Setup", say, 20, 55)
     restart = put_on(info, files, picked, say)
     state(seen=info["saved"], skipped="")
-    return finish("This box now has the setup from {}, shared {}.".format(name, nice(info["saved"])), "The New Setup Is On", restart)
+    return finish("This box now has the setup from {}, shared {}.".format(name, nice(info["saved"])), "The New Setup Is On", restart,
+                  "The new setup from {} is on this box.".format(name))
 
 
 def do_goback(say):
@@ -635,15 +685,16 @@ def do_goback(say):
     which = xbmcgui.Dialog().select("Go Back to a Backup", ["{}  -  {}".format(nice(w[0]), w[1] if len(w) > 1 else "Backup") for w, _ in found])
     if which < 0:
         return ""
-    say(5, "Reading the backup")
-    info, files = load(found[which][1])
+    say(5, "Reading")
+    info, files = load(found[which][1], say, "Reading")
     picked, notes = choose("What Should Go Back?", info, files, all_on=True)
     if not picked or not xbmcgui.Dialog().yesno(
             "Go Back to This Backup?", "{} thing{} will go back to how they were on {}. What's here now is backed up first.{}".format(
                 len(picked), "" if len(picked) == 1 else "s", nice(info["saved"]), "[CR]" + notes if notes else ""), nolabel="Cancel", yeslabel="Go Ahead"):
         return ""
     back_up(mine, "Before Going Back", say, 20, 55)
-    return finish("This box is back to how it was on {}.".format(nice(info["saved"])), "Back to Your Backup", put_on(info, files, picked, say))
+    return finish("This box is back to how it was on {}.".format(nice(info["saved"])), "Back to Your Backup", put_on(info, files, picked, say),
+                  "Your backup is back on this box.")
 
 
 # --- at start ---
@@ -670,6 +721,10 @@ def at_start(monitor):
         if monitor.waitForAbort(1):
             return
         quiet = 0 if mods.busy() else quiet + 1
+    if xbmc.getSkinDir() != SKIN:
+        xbmcgui.Dialog().ok("New Setup from " + name, "{} needs the Arctic Fuse 2 skin first. Choose it in Settings, Interface, Skin.[CR]"
+                            "Then use Get Setup in Kodi Mods.".format(xbmc.getInfoLabel("System.ProfileName")))
+        return
     answer = xbmcgui.Dialog().yesnocustom("New Setup from " + name, "{} shared a new setup on {}.[CR]Do you want to use it on this box?".format(name, nice(saved)),
                                           customlabel="Skip It", nolabel="Not Now", yeslabel="Use It")
     if answer == 1:
@@ -682,13 +737,32 @@ ACTIONS = {"share": ("Share My Setup", do_share), "get": ("Get Setup from the Ma
            "backup": ("Back Up This Box", do_backup), "goback": ("Go Back to a Backup", do_goback)}
 
 
+class Progress(object):
+    """The small box at the top. Kodi drops it when the skin reloads, so it's put back if it has gone."""
+    def __init__(self, title):
+        self.title, self.box = title, None
+        self.say(0, "Starting")
+
+    def say(self, percent, text):
+        if self.box and time.time() - self.made > 3 and not xbmc.getCondVisibility("Window.IsActive(extendedprogressdialog)"):
+            self.close()
+        if not self.box:
+            self.box, self.made = xbmcgui.DialogProgressBG(), time.time()
+            self.box.create(self.title, text)
+        self.box.update(percent, self.title, text)
+
+    def close(self):
+        if self.box:
+            self.box.close()
+        self.box = None
+
+
 def run(what):
     title, action = ACTIONS[what]
-    progress = xbmcgui.DialogProgressBG()
-    progress.create(title, "Starting")
+    progress = Progress(title)
     message = ""
     try:
-        message = action(lambda n, text: progress.update(n, title, text))
+        message = action(progress.say)
         if message:
             mods.log("{}: {}".format(title, message.replace("[CR]", " ")))
     except Problem as e:
