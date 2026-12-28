@@ -1,5 +1,12 @@
 # Changelog
 
+## Kodi Mods 1.2.1 – 29 Dec 2026
+
+- **My Setup** stopped with "Couldn't write to the folder" after a single failed write. It now tries each file up to five times and reads it back directly.
+- If a backup still can't go in the folder, it asks whether to carry on with the full backup kept on the box. **Go Back to a Backup** lists that one as On This Box.
+- Add-ons this box doesn't have show in the tick list as Not Installed Here. The LibreELEC and CoreELEC settings are never offered, because they belong to one box.
+- Errors are written to the Kodi log with the reason.
+
 ## Kodi Mods 1.2.0 – 29 Dec 2026
 
 - **My Setup** is built around one **Master** box. **Share My Setup** puts its setup in the folder; the other boxes ask at start whether to use a new one (Use It, Not Now or Skip It), or use **Get Setup from the Master**.

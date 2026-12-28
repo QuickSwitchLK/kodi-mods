@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="service.quickswitch.kodimods" name="Kodi Mods" version="1.2.0" provider-name="QuickSwitchLK">
+<addon id="service.quickswitch.kodimods" name="Kodi Mods" version="1.2.1" provider-name="QuickSwitchLK">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -16,6 +16,6 @@
     <assets>
       <icon>icon.png</icon>
     </assets>
-    <news>1.2.0 - My Setup: one box is the Master and shares its setup. The other boxes are told, and choose what to take. Every box has its own dated backups to go back to.</news>
+    <news>1.2.1 - My Setup tries again when the network folder has a hiccup, and can carry on with the backup kept on this box. Add-ons this box does not have are in the tick list as Not Installed Here.</news>
   </extension>
 </addon>

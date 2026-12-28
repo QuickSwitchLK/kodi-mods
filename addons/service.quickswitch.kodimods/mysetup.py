@@ -43,7 +43,7 @@ STAMP = "%Y-%m-%d %H.%M.%S"
 # the skin's notes about what it has built; without them it builds again, which is what we want
 BUILT = re.compile(r"^script-(skinvariables|skinviewtypes)-.*(hash|checksum|kodiprofile)$", re.I)
 # saved as part of the skin, or belonging to this one box
-NOT_ADDONS = ("script.skinvariables", "script.texturemaker", mods.ADDON_ID)
+NOT_ADDONS = ("script.skinvariables", "script.texturemaker", mods.ADDON_ID, "service.libreelec.settings", "service.coreelec.settings")
 SMALL_FILES = (".xml", ".json", ".txt", ".ini", ".cfg", ".conf", ".yaml", ".yml")
 SKIP_FOLDERS = re.compile(r"cache|temp|tmp|log|thumb|database|blur|crop|artwork|history|backup|package", re.I)
 BIGGEST, MOST = 512 * 1024, 200
@@ -77,15 +77,36 @@ def read(path):
         f.close()
 
 
-def write(path, data):
-    xbmcvfs.mkdirs(path.rsplit("/", 1)[0] + "/")
-    f = xbmcvfs.File(path, "w")
+def contents(path):
+    """Read without asking if it exists first: Kodi's own list of a network folder can be a moment behind."""
+    f = xbmcvfs.File(path)
     try:
-        ok = f.write(bytearray(data)) if data else True
+        return bytes(f.readBytes())
     finally:
         f.close()
-    if not ok or read(path) != data:
-        raise Problem("Couldn't write to the folder:[CR]{}".format(no_logins(path)))
+
+
+def write(path, data):
+    """Write, read it back, and try again if a network folder has a hiccup. What was read back is what counts."""
+    why = ""
+    for wait in (0, 1, 2, 4, 8):
+        if wait and xbmc.Monitor().waitForAbort(wait):
+            break
+        try:
+            xbmcvfs.mkdirs(path.rsplit("/", 1)[0] + "/")
+            f = xbmcvfs.File(path, "w")
+            try:
+                ok = f.write(bytearray(data)) if data else True
+            finally:
+                f.close()
+            back = contents(path)
+            if back == data:
+                return
+            why = "write said {}, {} of {} bytes came back".format(ok, len(back), len(data))
+        except Exception as e:
+            why = repr(e)
+        mods.log("Trying again: {} ({})".format(no_logins(path), why), xbmc.LOGWARNING)
+    raise Problem("Couldn't write to the folder:[CR]{}[CR]({})".format(no_logins(path), why))
 
 
 def folders_in(folder):
@@ -352,8 +373,15 @@ def back_up(mine, why, say, start=20, end=95):
     info, files = collect(why, say)
     put(LAST, info, files)
     if mine:
-        put("{}{}{} - {}/".format(mine, BACKUPS, info["saved"], why), info, files, say, start, end)
-        tidy(mine)
+        try:
+            put("{}{}{} - {}/".format(mine, BACKUPS, info["saved"], why), info, files, say, start, end)
+            tidy(mine)
+        except Problem as e:
+            mods.log(str(e).replace("[CR]", " "), xbmc.LOGERROR)
+            if why == "Backup" or not xbmcgui.Dialog().yesno(
+                    "Carry On?", "The backup couldn't be put in the folder, but there's a full one on this box, and Go Back to a Backup can use it.",
+                    nolabel="Stop", yeslabel="Carry On"):
+                raise
     return info
 
 
@@ -409,6 +437,8 @@ def items(info, files, all_on):
     if any(f.endswith(MENUS_AND_SKIN + SKIN_SETTINGS) for f in ours):
         add("skin", "Arctic Fuse Settings", "Colours and More", True)
     for addon, name in sorted(info["addons"].items(), key=lambda a: a[1].lower()):
+        if addon in NOT_ADDONS:
+            continue
         theirs = [f for f in ours if ADDONS + addon + "/" in f]
         if addon not in names:
             missing.append(name)
@@ -434,8 +464,10 @@ def choose(title, info, files, all_on=False):
     if not rows:
         raise Problem("None of its profiles are on this box: {}.[CR]Add them in Settings, Profiles with exactly those names, then try again.".format(
             ", ".join(info["profiles"])))
-    picked = xbmcgui.Dialog().multiselect(title, ["{}  -  {}".format(name, note) for _, name, note, _ in rows],
-                                          preselect=[i for i, r in enumerate(rows) if r[3]])
+    picked = xbmcgui.Dialog().multiselect(
+        title, ["{}  -  {}".format(name, note) for _, name, note, _ in rows] + ["{}  -  Not Installed Here".format(n) for n in missing],
+        preselect=[i for i, r in enumerate(rows) if r[3]])
+    picked = [i for i in picked or [] if i < len(rows)]
     if not picked:
         return None, ""
     absent = [n for n in info["profiles"] if n not in profiles()]
@@ -586,6 +618,10 @@ def do_goback(say):
     try:
         mine = own_folder()
         found = [(b.split(" - ", 1), mine + BACKUPS + b + "/") for b in backups(mine)]
+        last = load_json(LAST + INFO)
+        if last.get("profiles") and last["saved"] not in [w[0] for w, _ in found]:  # one that never made it to the folder
+            found.append(([last["saved"], last["why"] + " (On This Box)"], LAST))
+            found.sort(key=lambda f: f[0][0], reverse=True)
     except Problem as e:
         mine, info = "", load_json(LAST + INFO)
         if not info.get("profiles") or not xbmcgui.Dialog().yesno(
@@ -657,6 +693,7 @@ def run(what):
             mods.log("{}: {}".format(title, message.replace("[CR]", " ")))
     except Problem as e:
         message = str(e)
+        mods.log("{}: {}".format(title, message.replace("[CR]", " ")), xbmc.LOGWARNING)
     except Exception as e:  # say it in plain words, and put the detail in the log
         import traceback
         mods.log("{} failed: {}".format(title, no_logins(traceback.format_exc())), xbmc.LOGERROR)
