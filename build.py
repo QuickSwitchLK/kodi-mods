@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "repo")
 REPOSITORY = "repository.quickswitch.kodimods"
 DATE = (2026, 1, 1, 0, 0, 0)
+OLDER = 3  # earlier versions of each add-on that stay in repo/, so Kodi's Versions button can go back
 # this repository is public: addresses on a home network, logins and tokens must never be in it
 PRIVATE = re.compile(rb"\b(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.?\d*\b|(?i:(?:smb|nfs|ftp|sftp|https?)(?::|%3a)(?:/|%2f){2}[^\s\"'<>/@]{1,80}(?::|%3a)[^\s\"'<>/]{1,80}(?:@|%40))|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_"
                      rb"|eyJ[A-Za-z0-9_-]{20,}|(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}|BEGIN [A-Z ]*PRIVATE KEY")
@@ -31,6 +32,17 @@ def zipped(folder):
     return buf.getvalue()
 
 
+def older(addon, version):
+    """Zips of earlier versions that are already in repo/, newest first."""
+    number = lambda v: tuple(int(x) for x in v.split("."))
+    found, folder = [], os.path.join(OUT, addon)
+    for name in os.listdir(folder) if os.path.isdir(folder) else []:
+        m = re.fullmatch(re.escape(addon) + r"-(\d+(?:\.\d+)*)\.zip", name)
+        if m and number(m[1]) < number(version):
+            found.append((number(m[1]), name))
+    return [name for _, name in sorted(found, reverse=True)[:OLDER]]
+
+
 def build():
     files, listing = {}, ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', "<addons>"]
     folders = [os.path.join(HERE, "addons", d) for d in os.listdir(os.path.join(HERE, "addons"))] + [os.path.join(HERE, REPOSITORY)]
@@ -45,6 +57,11 @@ def build():
         with open(os.path.join(folder, "icon.png"), "rb") as f:
             files[root.get("id") + "/icon.png"] = f.read()
         listing.append(re.sub(r"^\s*<\?xml[^>]*\?>\s*", "", text).strip())
+        for old in older(root.get("id"), root.get("version")):
+            with open(os.path.join(OUT, root.get("id"), old), "rb") as f:
+                data = files[root.get("id") + "/" + old] = f.read()
+            text = zipfile.ZipFile(io.BytesIO(data)).read(root.get("id") + "/addon.xml").decode("utf-8")
+            listing.append(re.sub(r"^\s*<\?xml[^>]*\?>\s*", "", text).strip())
     files["addons.xml"] = ("\n".join(listing) + "\n</addons>\n").encode("utf-8")
     files["addons.xml.md5"] = hashlib.md5(files["addons.xml"]).hexdigest().encode()
     return files

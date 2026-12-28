@@ -21,7 +21,8 @@ import xbmcvfs
 ADDON_ID = "service.quickswitch.kodimods"
 # files that change with the number of posters across
 SIZED = ("Includes_KodiMods.xml", "skinviewtypes.json")
-SHARED = ("mod_pin", "mod_loading", "mod_wall", "posters_across", "notify", "setup_folder")
+SHARED = ("mod_pin", "mod_loading", "mod_wall", "posters_across", "notify", "setup_folder", "box_name",
+          "is_master", "tell_new")
 # space across, space down, poster width, poster height
 # space down stays at 350, the same as the skin's own Wall Poster view: exactly two rows, with no slice of a third underneath
 WALL_SIZES = {"7": ("257.14", 350, 203, 290), "8": (225, 350, 186, 266), "9": (200, 350, 176, 251)}

@@ -24,7 +24,13 @@ For **Arctic Fuse 2 version 2.12.12**. It checks the skin each time Kodi starts,
 
 Each one has a switch in the add-on's settings. Switching it off puts the skin's own files back, so do that **before** uninstalling the add-on.
 
-**My Setup** (in the add-on's settings) saves every profile's menus, rows, views and Arctic Fuse 2 settings to a folder you choose, and puts them back on this or another box. PINs and passwords are never saved. Profiles have to exist on the other box first, with the same names.
+**My Setup** (in the add-on's settings) shares one box's setup with your others through a folder, on a NAS for example:
+
+1. On every box, choose the same folder and give the box a name.
+2. On the box you make your changes on, switch on **This Is the Master** and press **Share My Setup**.
+3. The others ask when there's a new setup, and you tick what to take: menus, skin settings, add-ons, sources and passwords, advanced settings.
+
+Every box keeps its own dated backups in the folder, and **Go Back to a Backup** puts one back. Add-on settings, sources and advanced settings can hold real passwords, so keep the folder private. PINs and Trakt sign-ins are never saved. Profiles have to exist on the other box first, with the same names.
 
 To use the new view: open Movies or TV Shows, press down to the row of buttons at the bottom, choose **View**, then **Wall Poster with Text**.
 

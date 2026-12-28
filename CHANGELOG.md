@@ -1,5 +1,18 @@
 # Changelog
 
+## Kodi Mods 1.2.0 – 29 Dec 2026
+
+- **My Setup** is built around one **Master** box. **Share My Setup** puts its setup in the folder; the other boxes ask at start whether to use a new one (Use It, Not Now or Skip It), or use **Get Setup from the Master**.
+- A tick list of what to take: menus, Arctic Fuse settings, each add-on that's on that box, sources and passwords, and advanced settings. Anything set up differently on that box starts unticked, and the ticks are remembered.
+- Every box has its own folder with dated backups (the last 10). **Back Up This Box** makes one any time, one is made before every change, and **Go Back to a Backup** lists them. The newest is on the box as well, for when the folder can't be reached.
+- Two boxes can't both be the Master or use the same name.
+- A setup saved by 1.1.0 becomes the first shared setup.
+- The folder now holds real passwords if you share them, so keep it private. Never saved: PINs and Trakt sign-ins.
+
+## Repository – 29 Dec 2026
+
+- The last 3 earlier versions of each add-on stay in the repository, so the Versions button in Kodi can go back.
+
 ## Kodi Mods 1.1.0 – 29 Dec 2026
 
 - **My Setup** (in the add-on's settings): choose a folder, on a NAS for example, then **Save My Setup** or **Put My Setup on This Box**. It covers every profile's Arctic Fuse 2 menus, rows, views, highlight colours and skin settings.

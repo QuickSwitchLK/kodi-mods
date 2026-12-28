@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Kodi Mods: checks the skin when Kodi starts, and again when the settings change."""
+"""Kodi Mods: checks the skin when Kodi starts, and again when the settings change. Also asks about a new shared setup."""
 import threading
 
 import xbmc
@@ -20,11 +20,19 @@ if __name__ == "__main__":
     monitor = Monitor()
     if not monitor.waitForAbort(5):
         mods.Mods().load_shared()
+        first = True
         while True:
             try:
                 mods.run(monitor)
             except Exception as e:  # never take Kodi down with us
                 mods.log("Check failed: {!r}".format(e), xbmc.LOGERROR)
+            if first:
+                first = False
+                try:
+                    import mysetup
+                    mysetup.at_start(monitor)
+                except Exception as e:
+                    mods.log("Looking for a new setup failed: {!r}".format(e), xbmc.LOGERROR)
             while not monitor.changed.is_set():
                 if monitor.waitForAbort(2):
                     raise SystemExit

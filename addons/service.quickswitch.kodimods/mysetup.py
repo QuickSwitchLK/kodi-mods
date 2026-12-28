@@ -1,15 +1,25 @@
 # -*- coding: utf-8 -*-
 """
-Kodi Mods, My Setup: saves the Arctic Fuse 2 menus, rows, views and skin settings of every profile to a folder (on a NAS, for example),
-and puts them back on this or another box.
+Kodi Mods, My Setup: one box is the Master and shares its setup through a folder (on a NAS, for example). The other boxes are told when
+there's a new one, and take what they want from it. Every box keeps its own dated backups in the same folder.
 
-In the folder: one folder per profile, setup.json, and "Previous Saves" with the last few.
-Never saved: PINs, passwords.xml and other add-ons' logins. A login inside an address in a menu file is taken out.
-Restoring always asks first and keeps a copy of what was there in this add-on's own data folder.
+  <the folder>/
+    <box name> (Master)/
+      Shared Setup/
+        setup.json                      when, which box, and what's in it
+        <profile>/Menus and Skin/...    Arctic Fuse 2 menus, rows, views, colours and settings
+        <profile>/Add-ons/<add-on>/...  small settings files of each installed add-on
+        Whole Box/...                   advancedsettings.xml, and each profile's sources and saved passwords
+      Backups/<date and time - why>/... the same inside
+    <another box>/Backups/...
+
+The folder holds real passwords (Whole Box and Add-ons), so it should only be open to the owner and Kodi.
+Left out: profile PINs, Trakt sign-ins (sharing one signs the other box out), screen and sound settings, pictures, databases and caches.
 """
 import json
 import re
 import time
+import uuid
 import xml.etree.ElementTree as ET
 
 import xbmc
@@ -21,10 +31,24 @@ import mods
 
 SKIN = "skin.arctic.fuse.2"
 NODES = "script.skinvariables/nodes/"
-KEEP = 5  # how many previous saves stay in the folder
-PREVIOUS = "Previous Saves/"
-# the skin's notes about what it has built; without them it builds again, which is what we want on a restore
+VIEWS = "script.skinvariables/{}-viewtypes.json".format(SKIN)
+SKIN_SETTINGS = SKIN + "/settings.xml"
+MASTER, SHARED, BACKUPS, INFO = " (Master)", "Shared Setup/", "Backups/", "setup.json"
+MENUS_AND_SKIN, ADDONS, WHOLE, SOURCES = "/Menus and Skin/", "/Add-ons/", "Whole Box/", "Whole Box/Sources and Passwords/"
+DATA = "special://masterprofile/addon_data/{}/".format(mods.ADDON_ID)
+LAST = DATA + "last backup/"  # the newest backup is on the box as well, for when the folder can't be reached
+KEEP = 10  # backups per box
+STAMP = "%Y-%m-%d %H.%M.%S"
+
+# the skin's notes about what it has built; without them it builds again, which is what we want
 BUILT = re.compile(r"^script-(skinvariables|skinviewtypes)-.*(hash|checksum|kodiprofile)$", re.I)
+# saved as part of the skin, or belonging to this one box
+NOT_ADDONS = ("script.skinvariables", "script.texturemaker", mods.ADDON_ID)
+SMALL_FILES = (".xml", ".json", ".txt", ".ini", ".cfg", ".conf", ".yaml", ".yml")
+SKIP_FOLDERS = re.compile(r"cache|temp|tmp|log|thumb|database|blur|crop|artwork|history|backup|package", re.I)
+BIGGEST, MOST = 512 * 1024, 200
+MOVING = re.compile(r"status|last|timestamp|updated|version|migrated", re.I)  # settings that change by themselves
+SIGN_INS = re.compile(r"^(trakt_token|authorization)$", re.I)
 LOGINS = (
     re.compile(r"(?i)\b((?:smb|nfs|s?ftps?|https?|davs?)://)[^\s\"'<>/@]*@"),
     re.compile(r"(?i)\b((?:smb|nfs|s?ftps?|https?|davs?)%3a%2f%2f)(?:(?!%2f)[^\s\"'<>/@])*?%40"),
@@ -57,76 +81,61 @@ def write(path, data):
     xbmcvfs.mkdirs(path.rsplit("/", 1)[0] + "/")
     f = xbmcvfs.File(path, "w")
     try:
-        ok = f.write(bytearray(data))
+        ok = f.write(bytearray(data)) if data else True
     finally:
         f.close()
     if not ok or read(path) != data:
         raise Problem("Couldn't write to the folder:[CR]{}".format(no_logins(path)))
 
 
-def files_in(folder):
+def folders_in(folder):
+    return xbmcvfs.listdir(folder)[0] if xbmcvfs.exists(folder) else []
+
+
+def files_in(folder, skip=None):
     """Every file under the folder, as paths inside it."""
+    if not xbmcvfs.exists(folder):
+        return
     folders, names = xbmcvfs.listdir(folder)
     for name in names:
         yield name
     for sub in folders:
-        for name in files_in(folder + sub + "/"):
-            yield sub + "/" + name
+        if not (skip and skip.search(sub)):
+            for name in files_in(folder + sub + "/", skip):
+                yield sub + "/" + name
 
 
-def empty(folder):
+def remove(folder):
     if xbmcvfs.exists(folder):
         xbmcvfs.rmdir(folder, True)
 
 
-# --- profiles ---
+def load_json(path):
+    try:
+        return json.loads(read(path) or b"{}")
+    except ValueError:
+        return {}
+
+
+# --- this box ---
+def setting(key):
+    return xbmcaddon.Addon(mods.ADDON_ID).getSetting(key).strip()
+
+
 def safe(name):
-    return re.sub(r'[<>:"/\\|?*]', "-", name).strip(" .") or "Profile"
+    return re.sub(r'[<>:"/\\|?*]', "-", name).strip(" .")
 
 
-def profiles():
-    """Name and add-on data folder of each profile on this box."""
-    root = ET.fromstring(read("special://masterprofile/profiles.xml") or b"<profiles/>")
-    found = {}
-    for p in root.findall("profile"):
-        name, folder = p.findtext("name") or "", p.findtext("directory") or ""
-        if "://" not in folder:
-            folder = "special://masterprofile/" + folder
-        found[name] = folder.rstrip("/") + "/addon_data/"
-    return found or {xbmc.getInfoLabel("System.ProfileName"): "special://profile/addon_data/"}
+def is_master():
+    return setting("is_master") == "true"
 
 
-def parts(data):
-    """The files that make up a setup, as paths inside addon_data."""
-    for folder in (NODES + SKIN + "/", NODES + "dynamic/"):
-        for name in files_in(data + folder):
-            if name.lower().endswith(".json"):
-                yield folder + name
-    for name in xbmcvfs.listdir(data + "script.texturemaker/")[0]:  # the highlight colours, drawn as pictures
-        if name.startswith("ArcticFuse2"):
-            for f in files_in(data + "script.texturemaker/" + name + "/"):
-                yield "script.texturemaker/" + name + "/" + f
-    for name in ("script.skinvariables/{}-viewtypes.json".format(SKIN), SKIN + "/settings.xml"):
-        if xbmcvfs.exists(data + name):
-            yield name
+def box_name():
+    return safe(setting("box_name") or xbmc.getInfoLabel("System.FriendlyName")) or "Kodi"
 
 
-def cleaned(rel, data):
-    if rel.endswith(".json"):
-        text = no_logins(data.decode("utf-8-sig"))
-        json.loads(text)
-        return text.encode("utf-8")
-    if rel.endswith("settings.xml"):
-        root = ET.fromstring(no_logins(data.decode("utf-8-sig")).encode("utf-8"))
-        for s in list(root):
-            if BUILT.match(s.get("id", "")):
-                root.remove(s)
-        return ET.tostring(root, encoding="utf-8")
-    return data
-
-
-def folder():
-    path = xbmcaddon.Addon(mods.ADDON_ID).getSetting("setup_folder").strip().replace("\\", "/")
+def root():
+    path = setting("setup_folder").replace("\\", "/")
     if path.startswith("//"):
         path = "smb:" + path
     if not path:
@@ -137,39 +146,310 @@ def folder():
     return path
 
 
-# --- save ---
-def save(say):
-    to = folder()
-    say(5, "Reading this box")
-    setup = {}
-    for name, data in profiles().items():
-        found = {rel: cleaned(rel, read(data + rel)) for rel in parts(data)}
-        if any(rel.startswith(NODES + SKIN) for rel in found):
-            setup[name] = found
-    if not setup:
+def state(**changes):
+    """What this box remembers: its id, the last shared setup it took or skipped, and the ticks."""
+    now = load_json(DATA + "mysetup.json")
+    if changes or not now.get("id"):
+        now.setdefault("id", uuid.uuid4().hex)
+        now.update(changes)
+        write(DATA + "mysetup.json", json.dumps(now, indent=1).encode("utf-8"))
+    return now
+
+
+def own_folder():
+    """This box's folder, made or renamed as needed. Stops two boxes from using the same name, or both being the Master."""
+    top, name, me = root(), box_name(), state()["id"]
+    want, other = (name + MASTER, name) if is_master() else (name, name + MASTER)
+    there = folders_in(top)
+    if is_master():
+        for sub in there:
+            if sub.endswith(MASTER) and sub not in (want, other) and load_json(top + sub + "/box.json").get("id") != me:
+                raise Problem("{} is already the Master. Switch it off there first, or leave it off here.".format(sub[:-len(MASTER)]))
+    for sub in there:  # the box had another name before, or has just become the Master
+        if sub != want and want not in there and load_json(top + sub + "/box.json").get("id") == me:
+            if xbmcvfs.rename(top + sub, top + want) or xbmcvfs.exists(top + want + "/"):
+                there = folders_in(top)
+            break
+    mine = top + want + "/"
+    owner = load_json(mine + "box.json").get("id")
+    if owner and owner != me and not xbmcgui.Dialog().yesno(
+            "Is This the Same Box?", "The folder already has a box called {}.[CR]Is this that box, set up again?".format(name),
+            nolabel="No", yeslabel="Yes, Same Box"):
+        raise Problem("Give this box its own name first: Kodi Mods settings, My Setup, This Box's Name.")
+    if owner != me:
+        write(mine + "box.json", json.dumps({"id": me, "name": name}).encode("utf-8"))
+    if is_master():
+        bring_over(top, mine)
+    return mine
+
+
+def bring_over(top, mine):
+    """A save made by Kodi Mods 1.1.0 becomes the first shared setup, and its older saves become backups."""
+    old = load_json(top + INFO)
+    if not old.get("profiles"):
+        return
+    def move(source, info, target):
+        files = {}
+        for name, sub in info["profiles"].items():
+            for rel in files_in(source + sub + "/"):
+                files[sub + MENUS_AND_SKIN + rel] = read(source + sub + "/" + rel)
+        put(target, {"saved": info["saved"].replace(":", "."), "box": box_name(), "skin": info.get("skin", ""),
+                     "profiles": info["profiles"], "addons": {}, "why": "Saved"}, files)
+        for sub in info["profiles"].values():
+            remove(source + sub + "/")
+        xbmcvfs.delete(source + INFO)
+    for sub in folders_in(top + "Previous Saves/"):
+        info = load_json(top + "Previous Saves/" + sub + "/" + INFO)
+        if info.get("profiles"):
+            move(top + "Previous Saves/" + sub + "/", info, "{}{}{} - Saved/".format(mine, BACKUPS, info["saved"].replace(":", ".")))
+    if xbmcvfs.exists(mine + SHARED + INFO):
+        move(top, old, "{}{}{} - Saved/".format(mine, BACKUPS, old["saved"].replace(":", ".")))
+    else:
+        move(top, old, mine + SHARED)
+    if not any(True for _ in files_in(top + "Previous Saves/")):
+        remove(top + "Previous Saves/")
+
+
+def master():
+    """The Master's folder and name, or nothing."""
+    top = root()
+    for sub in folders_in(top):
+        if sub.endswith(MASTER) and xbmcvfs.exists(top + sub + "/" + SHARED + INFO):
+            return top + sub + "/", sub[:-len(MASTER)]
+    return None, ""
+
+
+def profiles():
+    """Name and folder of each profile on this box."""
+    tree = ET.fromstring(read("special://masterprofile/profiles.xml") or b"<profiles/>")
+    found = {}
+    for p in tree.findall("profile"):
+        folder = p.findtext("directory") or ""
+        if "://" not in folder:
+            folder = "special://masterprofile/" + folder
+        found[p.findtext("name") or ""] = folder.rstrip("/") + "/"
+    return found or {xbmc.getInfoLabel("System.ProfileName"): "special://profile/"}
+
+
+def installed():
+    """Id and name of every installed add-on."""
+    answer = json.loads(xbmc.executeJSONRPC(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "Addons.GetAddons",
+                                                         "params": {"enabled": "all", "properties": ["name"]}})))
+    return {a["addonid"]: re.sub(r"\[/?(?:COLOR|B|I|LIGHT|UPPERCASE|LOWERCASE|CAPITALIZE)[^\]]*\]", "", a["name"])
+            for a in answer.get("result", {}).get("addons", [])}
+
+
+# --- what a setup is made of ---
+def skin_files(data):
+    """Inside a profile's addon_data."""
+    for folder in (NODES + SKIN + "/", NODES + "dynamic/"):
+        for name in files_in(data + folder):
+            if name.lower().endswith(".json"):
+                yield folder + name
+    for name in folders_in(data + "script.texturemaker/"):  # the highlight colours, drawn as pictures
+        if name.startswith("ArcticFuse2"):
+            for f in files_in(data + "script.texturemaker/" + name + "/"):
+                yield "script.texturemaker/" + name + "/" + f
+    for name in (VIEWS, SKIN_SETTINGS):
+        if xbmcvfs.exists(data + name):
+            yield name
+
+
+def addon_files(folder):
+    names = [n for n in files_in(folder, SKIP_FOLDERS) if n != "status.json" and n.lower().endswith(SMALL_FILES) and not re.search(r'[<>:"|?*\\]', n)]
+    return [n for n in names if xbmcvfs.Stat(folder + n).st_size() <= BIGGEST][:MOST]
+
+
+def without(data, pattern):
+    """A settings file without the settings whose names match."""
+    tree = ET.fromstring(data)
+    for s in list(tree):
+        if pattern.match(s.get("id", "")):
+            tree.remove(s)
+    return ET.tostring(tree, encoding="utf-8")
+
+
+def cleaned(rel, data):
+    if rel.endswith(".json"):
+        text = no_logins(data.decode("utf-8-sig"))
+        json.loads(text)
+        return text.encode("utf-8")
+    if rel == SKIN_SETTINGS:
+        return without(no_logins(data.decode("utf-8-sig")).encode("utf-8"), BUILT)
+    return data
+
+
+def collect(why, say):
+    """Everything this box has, as the description and a dict of files."""
+    names, files, found, addons = installed(), {}, {}, {}
+    for i, (name, home) in enumerate(profiles().items()):
+        say(5 + 10 * i, "Reading " + name)
+        sub, data = safe(name) or "Profile", home + "addon_data/"
+        found[name] = sub
+        for rel in skin_files(data):
+            files[sub + MENUS_AND_SKIN + rel] = cleaned(rel, read(data + rel))
+        for addon in sorted(folders_in(data)):
+            if addon in names and addon not in NOT_ADDONS and not addon.startswith(("skin.", "resource.")):
+                for rel in addon_files(data + addon + "/"):
+                    content = read(data + addon + "/" + rel)
+                    if rel == "settings.xml":
+                        try:
+                            content = without(content, SIGN_INS)
+                        except ET.ParseError:
+                            continue
+                    files[sub + ADDONS + addon + "/" + rel] = content
+                    addons[addon] = names[addon]
+        for rel in ("sources.xml", "passwords.xml"):
+            if xbmcvfs.exists(home + rel):
+                files[SOURCES + sub + "/" + rel] = read(home + rel)
+    if xbmcvfs.exists("special://masterprofile/advancedsettings.xml"):
+        files[WHOLE + "advancedsettings.xml"] = read("special://masterprofile/advancedsettings.xml")
+    if not any(NODES + SKIN in rel for rel in files):
         raise Problem("No Arctic Fuse 2 menus were found on this box, so nothing was saved.")
-    old = json.loads(read(to + "setup.json") or b"{}")
-    if old.get("profiles"):
-        say(25, "Keeping the last save")
-        keep = to + PREVIOUS + safe(old["saved"].replace(":", ".")) + "/"
-        for sub in old["profiles"].values():
-            for rel in files_in(to + sub + "/"):
-                write(keep + sub + "/" + rel, read(to + sub + "/" + rel))
-        write(keep + "setup.json", read(to + "setup.json"))
-        for sub in sorted(xbmcvfs.listdir(to + PREVIOUS)[0])[:-KEEP]:
-            empty(to + PREVIOUS + sub + "/")
-    for i, (name, found) in enumerate(setup.items()):
-        say(45 + 50 * i // len(setup), "Saving " + name)
-        empty(to + safe(name) + "/")
-        for rel, data in found.items():
-            write(to + safe(name) + "/" + rel, data)
-    write(to + "setup.json", json.dumps({
-        "saved": time.strftime("%Y-%m-%d %H:%M:%S"), "box": xbmc.getInfoLabel("System.FriendlyName"),
-        "skin": xbmcaddon.Addon(SKIN).getAddonInfo("version"), "profiles": {n: safe(n) for n in setup}}, indent=1).encode("utf-8"))
-    return "Saved to the folder: {}.".format(", ".join(setup))
+    return {"saved": time.strftime(STAMP), "box": box_name(), "skin": xbmcaddon.Addon(SKIN).getAddonInfo("version"),
+            "profiles": found, "addons": addons, "why": why, "whole": True}, files
 
 
-# --- restore ---
+def put(folder, info, files, say=None, start=0, end=0):
+    remove(folder)
+    for i, (rel, data) in enumerate(files.items()):
+        if say and i % 10 == 0:
+            say(start + (end - start) * i // len(files), "Saving {} of {}".format(i + 1, len(files)))
+        write(folder + rel, data)
+    write(folder + INFO, json.dumps(info, indent=1, sort_keys=True).encode("utf-8"))  # last: no setup.json means it isn't finished
+
+
+def load(folder):
+    info = load_json(folder + INFO)
+    if not info.get("profiles"):
+        raise Problem("There's no finished setup in there.")
+    files = {rel: read(folder + rel) for rel in files_in(folder) if rel != INFO}
+    if None in files.values():
+        raise Problem("Part of the setup couldn't be read, so nothing was changed.")
+    return info, files
+
+
+def nice(saved):
+    """2026-12-29 07.29.30 -> 29/12/2026 7:29 AM"""
+    try:
+        t = time.strptime(saved, STAMP)
+    except ValueError:
+        return saved
+    return "{:02d}/{:02d}/{} {}:{:02d} {}".format(t.tm_mday, t.tm_mon, t.tm_year, t.tm_hour % 12 or 12, t.tm_min, "PM" if t.tm_hour > 11 else "AM")
+
+
+# --- backups ---
+def backups(mine):
+    return sorted((b for b in folders_in(mine + BACKUPS) if xbmcvfs.exists(mine + BACKUPS + b + "/" + INFO)), reverse=True)
+
+
+def tidy(mine):
+    for old in backups(mine)[KEEP:]:
+        remove(mine + BACKUPS + old + "/")
+
+
+def back_up(mine, why, say, start=20, end=95):
+    info, files = collect(why, say)
+    put(LAST, info, files)
+    if mine:
+        put("{}{}{} - {}/".format(mine, BACKUPS, info["saved"], why), info, files, say, start, end)
+        tidy(mine)
+    return info
+
+
+def summary(info):
+    lines = ["Profiles: " + ", ".join(info["profiles"])]
+    if info["addons"]:
+        lines.append("Add-ons: {}".format(len(info["addons"])))
+    return "[CR]".join(lines)
+
+
+def do_backup(say):
+    info = back_up(own_folder(), "Backup", say)
+    return "This box is backed up.[CR]{}".format(summary(info))
+
+
+# --- share ---
+def do_share(say):
+    if not is_master():
+        raise Problem("Only the Master can share its setup. Switch on This Is the Master first, on the box you make your changes on.")
+    mine = own_folder()
+    info, files = collect("Shared", say)
+    if xbmcvfs.exists(mine + SHARED + INFO):
+        say(30, "Keeping the last one as a backup")
+        old, old_files = load(mine + SHARED)
+        put("{}{}{} - Shared/".format(mine, BACKUPS, old["saved"]), old, old_files)
+        tidy(mine)
+    put(mine + SHARED, info, files, say, 50, 98)
+    return "Your setup is shared, and the other boxes can pick it up.[CR]{}".format(summary(info))
+
+
+# --- choosing what to take ---
+def changed_settings(data):
+    """The settings somebody changed from the add-on's own defaults."""
+    try:
+        return {s.get("id"): (s.text if s.text is not None else s.get("value")) or "" for s in ET.fromstring(data)
+                if s.get("default") != "true" and not SIGN_INS.match(s.get("id", "")) and not MOVING.search(s.get("id", ""))}
+    except ET.ParseError:
+        return {}
+
+
+def items(info, files, all_on):
+    """What can be ticked: key, name, note, ticked. And the add-ons that aren't on this box."""
+    here, names, remembered = profiles(), installed(), state().get("ticks", {})
+    subs = {sub: here[name] for name, sub in info["profiles"].items() if name in here}
+    ours = [f for f in files if f.split("/", 1)[0] in subs]
+    out, missing = [], []
+
+    def add(key, name, note, ticked):
+        out.append((key, name, note, True if all_on else remembered.get(key, ticked)))
+
+    if any(MENUS_AND_SKIN + NODES in f for f in ours):
+        add("menus", "Menus, Rows and Views", "Your Home Screen", True)
+    if any(f.endswith(MENUS_AND_SKIN + SKIN_SETTINGS) for f in ours):
+        add("skin", "Arctic Fuse Settings", "Colours and More", True)
+    for addon, name in sorted(info["addons"].items(), key=lambda a: a[1].lower()):
+        theirs = [f for f in ours if ADDONS + addon + "/" in f]
+        if addon not in names:
+            missing.append(name)
+        elif theirs:
+            different = False
+            for f in theirs:
+                if f.endswith(ADDONS + addon + "/settings.xml"):
+                    now = read(subs[f.split("/", 1)[0]] + "addon_data/" + addon + "/settings.xml")
+                    new = changed_settings(files[f])
+                    different = different or bool(now) and any(new.get(k) != v for k, v in changed_settings(now).items())
+            add("addon:" + addon, name, "Different on This Box" if different else "Add-on Settings", not different)
+    if any(f.startswith(SOURCES) and f.split("/")[2] in subs for f in files):
+        add("sources", "Sources and Passwords", "With Logins", False)
+    if WHOLE + "advancedsettings.xml" in files:
+        add("advanced", "Advanced Settings", "With Database Login", False)
+    elif all_on and info.get("whole") and xbmcvfs.exists("special://masterprofile/advancedsettings.xml"):
+        add("no advanced", "Advanced Settings", "There Were None Then", False)
+    return out, missing
+
+
+def choose(title, info, files, all_on=False):
+    rows, missing = items(info, files, all_on)
+    if not rows:
+        raise Problem("None of its profiles are on this box: {}.[CR]Add them in Settings, Profiles with exactly those names, then try again.".format(
+            ", ".join(info["profiles"])))
+    picked = xbmcgui.Dialog().multiselect(title, ["{}  -  {}".format(name, note) for _, name, note, _ in rows],
+                                          preselect=[i for i, r in enumerate(rows) if r[3]])
+    if not picked:
+        return None, ""
+    absent = [n for n in info["profiles"] if n not in profiles()]
+    notes = []
+    if missing:
+        notes.append("Not installed on this box, so left out: {}.".format(", ".join(missing)))
+    if absent:
+        notes.append("Profile not on this box, so left out: {}.".format(", ".join(absent)))
+    if not all_on:
+        state(ticks={r[0]: i in picked for i, r in enumerate(rows)})
+    return [rows[i][0] for i in picked], "[CR]".join(notes)
+
+
+# --- putting a setup on ---
 def quoted(value):
     return '"{}"'.format(value.replace("\\", "\\\\").replace('"', '\\"'))
 
@@ -178,7 +458,7 @@ def live_settings(data):
     """The profile in use: Kodi holds its skin settings in memory and would write over the file, so set them one by one."""
     wanted = {s.get("id"): (s.get("type"), s.text or "") for s in ET.fromstring(data)}
     now = {s.get("id"): (s.get("type"), s.text or "") for s in ET.fromstring(
-        read("special://profile/addon_data/{}/settings.xml".format(SKIN)) or b"<settings/>")}
+        read("special://profile/addon_data/" + SKIN_SETTINGS) or b"<settings/>")}
     for key in sorted(set(wanted) | set(now), key=str):
         kind, value = wanted.get(key, (now.get(key, ("string", ""))[0], ""))
         if kind == "bool":
@@ -192,99 +472,196 @@ def live_settings(data):
 
 def rebuild(menus):
     """Make the skin build its menus and views again from the files, instead of the menu it holds in memory."""
-    home = xbmcgui.Window(10000)
+    home, monitor = xbmcgui.Window(10000), xbmc.Monitor()
     for name in menus:
         home.clearProperty("SkinVariables.ShortcutsNode.{}-{}".format(SKIN, name))
-    monitor = xbmc.Monitor()
     xbmc.executebuiltin("RunScript(script.skinvariables,action=buildviews,force=true,no_reload=true)", True)
     monitor.waitForAbort(3)
     xbmc.executebuiltin("Skin.Reset(script-skinvariables-generator-hash)", True)
     xbmc.executebuiltin("Skin.SetString(Shortcuts.RebuildDateTime,{})".format(time.strftime("%Y-%m-%d_%H:%M:%S")), True)
     xbmc.executebuiltin("ReloadSkin()", True)
-
-
-def built():
-    """Wait until the skin has built its menus and loaded again (it notes the hash when it has)."""
-    monitor = xbmc.Monitor()
-    for _ in range(60):
+    for _ in range(60):  # it notes the hash when it has built them
         if monitor.waitForAbort(1) or xbmc.getInfoLabel("Skin.String(script-skinvariables-generator-hash)"):
             break
     monitor.waitForAbort(6)
 
 
-def nice(saved):
-    """2026-12-29 07:29:30 -> 29/12/2026 7:29 AM"""
+def keep_sign_ins(new, now):
+    """The new settings, with this box's own Trakt sign-in left in place."""
+    tree = ET.fromstring(new)
     try:
-        t = time.strptime(saved, "%Y-%m-%d %H:%M:%S")
-    except ValueError:
-        return saved
-    return "{}/{:02d}/{} {}:{:02d} {}".format(t.tm_mday, t.tm_mon, t.tm_year, t.tm_hour % 12 or 12, t.tm_min, "PM" if t.tm_hour > 11 else "AM")
+        for s in ET.fromstring(now or b"<settings/>"):
+            if SIGN_INS.match(s.get("id", "")):
+                tree.append(s)
+    except ET.ParseError:
+        pass
+    return ET.tostring(tree, encoding="utf-8")
 
 
-def restore(say):
-    source = folder()
-    info = json.loads(read(source + "setup.json") or b"{}")
-    if not info.get("profiles"):
-        raise Problem("There's no saved setup in the folder yet. Use Save My Setup on a box that's set up the way you like it.")
+def put_on(info, files, picked, say):
+    """Returns True when Kodi has to restart for all of it to count."""
+    here, current = profiles(), xbmc.getInfoLabel("System.ProfileName")
+    later, menus = [], []
+    for name, sub in info["profiles"].items():
+        if name not in here:
+            continue
+        home = here[name]
+        data = home + "addon_data/"
+        say(60, "Putting in " + name)
+        mine = {f[len(sub + MENUS_AND_SKIN):]: d for f, d in files.items() if f.startswith(sub + MENUS_AND_SKIN)}
+        layout = {r: d for r, d in mine.items() if r.startswith(NODES) or r == VIEWS}
+        if "menus" in picked and layout:
+            for rel in list(skin_files(data)):
+                if rel.startswith(NODES) and rel not in layout:
+                    xbmcvfs.delete(data + rel)
+            for rel, d in layout.items():
+                write(data + rel, cleaned(rel, d))
+            if name == current:
+                menus = [r.rsplit("/", 1)[1] for r in layout if r.startswith(NODES + SKIN)]
+            elif xbmcvfs.exists(data + SKIN_SETTINGS):  # so the skin builds this profile's menus when it's next opened
+                write(data + SKIN_SETTINGS, without(read(data + SKIN_SETTINGS), BUILT))
+        if "skin" in picked:
+            for rel, d in mine.items():
+                if rel == SKIN_SETTINGS and name == current:
+                    live_settings(cleaned(rel, d))
+                    menus = menus or [r.rsplit("/", 1)[1] for r in skin_files(data) if r.startswith(NODES + SKIN)]
+                elif rel not in layout:
+                    write(data + rel, cleaned(rel, d))
+        for f, d in files.items():
+            if f.startswith(sub + ADDONS):
+                rel = f[len(sub + ADDONS):]
+                if "addon:" + rel.split("/", 1)[0] in picked:
+                    later.append((data + rel, d))
+            elif f.startswith(SOURCES + sub + "/") and "sources" in picked:
+                later.append((home + f.rsplit("/", 1)[1], d))
+    if "advanced" in picked and WHOLE + "advancedsettings.xml" in files:
+        later.append(("special://masterprofile/advancedsettings.xml", files[WHOLE + "advancedsettings.xml"]))
+    if "no advanced" in picked:
+        xbmcvfs.delete("special://masterprofile/advancedsettings.xml")
+    if menus:
+        say(80, "Building the menus")
+        rebuild(menus)
+    for path, d in later:  # last, just before the restart, so nothing that's running writes over them
+        write(path, keep_sign_ins(d, read(path)) if path.endswith("/settings.xml") else d)
+    return bool(later) or "no advanced" in picked
+
+
+def finish(done, short, restart):
+    if not restart:
+        return done
+    state(tell=short)
+    xbmcgui.Dialog().ok("Kodi Will Restart", "Some of it only counts after a restart, so Kodi restarts now.")
+    xbmc.executebuiltin("RestartApp")
+    return ""
+
+
+def right_skin():
     if xbmc.getSkinDir() != SKIN:
         raise Problem("Switch to the Arctic Fuse 2 skin first, then try again.")
-    here = profiles()
-    use = {n: sub for n, sub in info["profiles"].items() if n in here}
-    missing = [n for n in info["profiles"] if n not in here]
-    add = "Not on this box: {}. Add it in Settings, Profiles with exactly that name, then do this again.".format(", ".join(missing))
-    if not use:
-        raise Problem(add)
-    text = "Saved {} on {}.[CR]This replaces the menus, rows, views and Arctic Fuse settings of {}.{}".format(
-        nice(info["saved"]), info.get("box") or "another box", " and ".join(use), "[CR]" + add if missing else "")
-    if not xbmcgui.Dialog().yesno("Put My Setup on This Box?", text, nolabel="Cancel", yeslabel="Go Ahead"):
+
+
+def do_get(say):
+    right_skin()
+    if is_master():
+        raise Problem("This box is the Master, so there's nothing to get. To undo a change here, use Go Back to a Backup.")
+    folder, name = master()
+    if not folder:
+        raise Problem("There's no shared setup yet. On the box you make your changes on, switch on This Is the Master and press Share My Setup.")
+    mine = own_folder()
+    say(5, "Reading the setup from " + name)
+    info, files = load(folder + SHARED)
+    picked, notes = choose("What Do You Want from {}?".format(name), info, files)
+    if not picked or not xbmcgui.Dialog().yesno(
+            "Get Setup from {}?".format(name), "{} thing{} will be replaced on this box. It's backed up first, so you can go back.{}".format(
+                len(picked), "" if len(picked) == 1 else "s", "[CR]" + notes if notes else ""), nolabel="Cancel", yeslabel="Go Ahead"):
         return ""
-    # read everything first, so a network problem can't leave a half-done job
-    say(10, "Reading the saved setup")
-    new = {}
-    for name, sub in use.items():
-        new[name] = {rel: cleaned(rel, read(source + sub + "/" + rel)) for rel in files_in(source + sub + "/")}
-        if not any(rel.startswith(NODES + SKIN) for rel in new[name]):
-            raise Problem("The saved setup for {} has no menus in it, so nothing was changed.".format(name))
-    say(35, "Keeping a copy of what's here now")
-    keep = "special://masterprofile/addon_data/{}/before restore/{}/".format(mods.ADDON_ID, time.strftime("%Y-%m-%d %H.%M.%S"))
-    for name in new:
-        for rel in list(parts(here[name])):
-            write(keep + safe(name) + "/" + rel, read(here[name] + rel))
-    current = xbmc.getInfoLabel("System.ProfileName")
-    for i, (name, found) in enumerate(new.items()):
-        say(50 + 30 * i // len(new), "Putting in " + name)
-        for rel in list(parts(here[name])):
-            if rel.endswith(".json") and rel not in found:
-                xbmcvfs.delete(here[name] + rel)
-        for rel, data in found.items():
-            if name == current and rel == SKIN + "/settings.xml":
-                live_settings(data)
-            else:
-                write(here[name] + rel, data)
-    say(90, "Building the menus")
-    if current in new:
-        rebuild([rel.rsplit("/", 1)[1] for rel in new[current] if rel.startswith(NODES + SKIN)])
-    return "Done: {}.{}".format(" and ".join(new), "[CR]" + add if missing else "")
+    back_up(mine, "Before New Setup", say, 20, 55)
+    restart = put_on(info, files, picked, say)
+    state(seen=info["saved"], skipped="")
+    return finish("This box now has the setup from {}, shared {}.".format(name, nice(info["saved"])), "The New Setup Is On", restart)
+
+
+def do_goback(say):
+    right_skin()
+    try:
+        mine = own_folder()
+        found = [(b.split(" - ", 1), mine + BACKUPS + b + "/") for b in backups(mine)]
+    except Problem as e:
+        mine, info = "", load_json(LAST + INFO)
+        if not info.get("profiles") or not xbmcgui.Dialog().yesno(
+                "Use the Backup on This Box?", "{}[CR]The newest backup is also on this box itself. Use that?".format(e), nolabel="Cancel", yeslabel="Use It"):
+            if info.get("profiles"):
+                return ""
+            raise
+        found = [([info["saved"], info["why"]], LAST)]
+    if not found:
+        raise Problem("This box has no backups yet. Use Back Up This Box to make one.")
+    which = xbmcgui.Dialog().select("Go Back to a Backup", ["{}  -  {}".format(nice(w[0]), w[1] if len(w) > 1 else "Backup") for w, _ in found])
+    if which < 0:
+        return ""
+    say(5, "Reading the backup")
+    info, files = load(found[which][1])
+    picked, notes = choose("What Should Go Back?", info, files, all_on=True)
+    if not picked or not xbmcgui.Dialog().yesno(
+            "Go Back to This Backup?", "{} thing{} will go back to how they were on {}. What's here now is backed up first.{}".format(
+                len(picked), "" if len(picked) == 1 else "s", nice(info["saved"]), "[CR]" + notes if notes else ""), nolabel="Cancel", yeslabel="Go Ahead"):
+        return ""
+    back_up(mine, "Before Going Back", say, 20, 55)
+    return finish("This box is back to how it was on {}.".format(nice(info["saved"])), "Back to Your Backup", put_on(info, files, picked, say))
+
+
+# --- at start ---
+def at_start(monitor):
+    """After a restart, say what was done. On the other boxes, ask about a new shared setup, once per start of Kodi."""
+    home = xbmcgui.Window(10000)
+    tell = state().get("tell")
+    if tell:
+        state(tell="")
+        xbmcgui.Dialog().notification("Kodi Mods", tell, xbmcaddon.Addon(mods.ADDON_ID).getAddonInfo("icon"), 8000)
+    if is_master() or not setting("setup_folder") or setting("tell_new") == "false" or home.getProperty("KodiMods.Asked"):
+        return
+    home.setProperty("KodiMods.Asked", "true")
+    try:
+        folder, name = master()
+    except Problem:
+        return  # the folder can't be reached: say nothing, the button will explain
+    saved = load_json(folder + SHARED + INFO).get("saved") if folder else ""
+    known = state()
+    if not saved or saved in (known.get("seen"), known.get("skipped")):
+        return
+    quiet = 0
+    while quiet < 4:
+        if monitor.waitForAbort(1):
+            return
+        quiet = 0 if mods.busy() else quiet + 1
+    answer = xbmcgui.Dialog().yesnocustom("New Setup from " + name, "{} shared a new setup on {}.[CR]Do you want to use it on this box?".format(name, nice(saved)),
+                                          customlabel="Skip It", nolabel="Not Now", yeslabel="Use It")
+    if answer == 1:
+        run("get")
+    elif answer == 2:
+        state(skipped=saved)
+
+
+ACTIONS = {"share": ("Share My Setup", do_share), "get": ("Get Setup from the Master", do_get),
+           "backup": ("Back Up This Box", do_backup), "goback": ("Go Back to a Backup", do_goback)}
 
 
 def run(what):
-    title = "Save My Setup" if what == "save" else "Put My Setup on This Box"
+    title, action = ACTIONS[what]
     progress = xbmcgui.DialogProgressBG()
     progress.create(title, "Starting")
-    done, bad = "", ""
+    message = ""
     try:
-        done = (save if what == "save" else restore)(lambda n, text: progress.update(n, title, text))
+        message = action(lambda n, text: progress.update(n, title, text))
+        if message:
+            mods.log("{}: {}".format(title, message.replace("[CR]", " ")))
     except Problem as e:
-        bad = str(e)
+        message = str(e)
     except Exception as e:  # say it in plain words, and put the detail in the log
-        mods.log("{} failed: {!r}".format(title, e), xbmc.LOGERROR)
-        bad = "Something went wrong, and the details are in the Kodi log."
+        import traceback
+        mods.log("{} failed: {}".format(title, no_logins(traceback.format_exc())), xbmc.LOGERROR)
+        message = "Something went wrong, and the details are in the Kodi log."
     finally:
         progress.close()
-    if bad:
-        xbmcgui.Dialog().ok(title, bad)
-    elif done:
-        mods.log("{}: {}".format(title, done))
-        if what == "restore":
-            built()
-        xbmcgui.Dialog().notification("Kodi Mods", done, xbmcaddon.Addon(mods.ADDON_ID).getAddonInfo("icon"), 7000)
+    if message:
+        xbmcgui.Dialog().ok(title, message)
