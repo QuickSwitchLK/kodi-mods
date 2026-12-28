@@ -1,5 +1,9 @@
 # Changelog
 
+## Kodi Mods 1.0.3 – 29 Dec 2026
+
+- Four playlists for home screen rows: New Family TV Shows, Random Family TV Shows, New Family Movies and Random Family Movies. They look for the genres Family, Children and Kids by name. A row that opens a genre picked from the library uses its number, which can change when the library is rebuilt.
+
 ## Kodi Mods 1.0.2 – 29 Dec 2026
 
 - The view is now called **Wall Poster with Text** (it was Wall Poster with Titles). A box already using it keeps using it.
