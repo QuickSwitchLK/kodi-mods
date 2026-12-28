@@ -64,7 +64,7 @@
     <news>2.2.0 - Moved to the Kodi Mods repository. Copies the settings from the older version and switches it off. No other changes.</news>
   </extension>
 </addon>
-<addon id="service.quickswitch.kodimods" name="Kodi Mods" version="1.0.3" provider-name="QuickSwitchLK">
+<addon id="service.quickswitch.kodimods" name="Kodi Mods" version="1.0.4" provider-name="QuickSwitchLK">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -81,7 +81,7 @@
     <assets>
       <icon>icon.png</icon>
     </assets>
-    <news>1.0.3 - Family playlists for the home screen rows: new and random, for TV shows and movies. They look for the genre by name, so they keep working when the library is rebuilt.</news>
+    <news>1.0.4 - Family and Children's playlists for the home screen rows, kept separate. They look for the genre by name, so they keep working when the library is rebuilt.</news>
   </extension>
 </addon>
 </addons>

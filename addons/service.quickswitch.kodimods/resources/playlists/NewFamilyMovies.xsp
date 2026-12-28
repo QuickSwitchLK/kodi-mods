@@ -4,8 +4,6 @@
     <match>all</match>
     <rule field="genre" operator="is">
         <value>Family</value>
-        <value>Children</value>
-        <value>Kids</value>
     </rule>
     <limit>50</limit>
     <order direction="descending">dateadded</order>

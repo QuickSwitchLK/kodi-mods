@@ -26,7 +26,7 @@ Each one has a switch in the add-on's settings. Switching it off puts the skin's
 
 To use the new view: open Movies or TV Shows, press down to the row of buttons at the bottom, choose **View**, then **Wall Poster with Text**.
 
-It also has New and Random playlists of Family TV shows and movies for home screen rows, in `special://home/addons/service.quickswitch.kodimods/resources/playlists/`. They look for the genre by name, so they keep working when the library is rebuilt.
+It also has New and Random playlists of Family movies, Family TV shows and Children's TV shows for home screen rows, in `special://home/addons/service.quickswitch.kodimods/resources/playlists/`. They look for the genre by name, so they keep working when the library is rebuilt.
 
 ### UFC Events
 
