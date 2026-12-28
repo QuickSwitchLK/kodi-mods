@@ -4,6 +4,7 @@
     <setting id="mod_pin" type="bool" label="Profile PIN Fix" default="true"/>
     <setting id="mod_loading" type="bool" label="Loading Messages" default="true"/>
     <setting id="mod_smallbox" type="bool" label="Small Please Wait Box" default="true"/>
+    <setting id="mod_letters" type="bool" label="Letters While You Skip" default="true"/>
     <setting id="mod_wall" type="bool" label="Wall Poster with Text" default="true"/>
     <setting id="posters_across" type="enum" label="Posters Across (Wall Poster with Text)" values="7|8|9" default="1" enable="eq(-1,true)"/>
     <setting type="sep"/>

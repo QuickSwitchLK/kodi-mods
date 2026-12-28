@@ -1,5 +1,9 @@
 # Changelog
 
+## Kodi Mods 1.5.0 – 29 Dec 2026
+
+- New: **Letters While You Skip**. When you skip through a library by letter, # and A to Z show where the skin's scroll bar goes: down the right in wall and list views, along the bottom in row views. The letter you're on is lit in your highlight colour, and nothing else on screen moves. It shows when the library is sorted by name, and has its own switch.
+
 ## Kodi Mods 1.4.0 – 29 Dec 2026
 
 - **My Setup** also shares the Kodi Mods settings: Posters Across and the switch for each fix, as one line in the tick list. The folder, this box's name and the Master switch always stay with each box. The Master has to share again for the others to see it.
