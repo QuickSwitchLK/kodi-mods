@@ -2,6 +2,8 @@
 <!-- Kodi › Settings › Add-ons › My Add-ons › Services › Harmony Helper › Configure -->
 <settings>
   <category label="Status">
+    <!-- The main switch, off until somebody turns it on. The same for every profile on this box. -->
+    <setting id="switched_on" type="bool" label="Use Harmony Helper on This Box" default="false"/>
     <!-- Filled in by the service while it runs (read-only here). -->
     <setting id="status_now" type="text" label="Status" default="Starting…" enable="false"/>
     <setting id="status_bt" type="text" label="Bluetooth" default="" enable="false"/>

@@ -15,6 +15,8 @@ What it does, in plain English:
   * Problems show on the TV (short), and in full on the status screen (status.py, opened
     from Kodi's add-on menu) and in the Status tab of the settings.
   * It reports to a status sensor in Home Assistant and writes shutdowns to the logbook.
+  * It does nothing until "Use Harmony Helper on This Box" is switched on.
+  * Every profile on this box uses the same settings, so they're typed in once (shared.py).
   * First start after replacing an older version: copies its settings across, then
     switches it off so only one of them runs.
 
@@ -35,10 +37,12 @@ import xbmc
 import xbmcaddon
 import xbmcvfs
 
+import shared
 from bluetooth import BluetoothWatch
 
 ADDON_ID = "service.quickswitch.harmonyhelper"
 ADDON_NAME = "Harmony Helper"            # short title for on-screen notifications
+SWITCHED_OFF = "Not Used on This Box"
 HEARTBEAT_SECONDS = 300  # re-send the status sensor at least this often (HA forgets it on restart)
 TIME_FORMAT = "%d/%m/%Y %I:%M:%S %p"
 
@@ -89,6 +93,7 @@ class Settings(object):
     def load(self):
         a = xbmcaddon.Addon(ADDON_ID)
         self.version = a.getAddonInfo("version")
+        self.switched_on = a.getSetting("switched_on") == "true"
         self.enabled = a.getSetting("enabled") == "true"
         self.url = a.getSetting("ha_url").strip().rstrip("/")
         self.token = a.getSetting("ha_token").strip()
@@ -108,7 +113,7 @@ class Settings(object):
         self.test_mode = a.getSetting("test_mode") == "true"
         self.show_problems = a.getSetting("show_problems") != "false"
         self.debug = a.getSetting("debug_logging") == "true"
-        self.bt_enabled = a.getSetting("bt_enabled") != "false"
+        self.bt_enabled = self.switched_on and a.getSetting("bt_enabled") != "false"
         self.bt_reconnect = a.getSetting("bt_reconnect") != "false"
         self.bt_device_name = a.getSetting("bt_device_name").strip() or "Harmony Keyboard"
         self.bt_interval = max(15, _int(a.getSetting("bt_interval"), 30))
@@ -122,9 +127,9 @@ class Settings(object):
         return bool(self.url and self.token and self.activity_entity)
 
 
-def older_versions():
+def older_versions(root=None):
     """Ids of older copies of this add-on on this box (same purpose, different id), newest first."""
-    root = xbmcvfs.translatePath("special://profile/addon_data/")
+    root = root or xbmcvfs.translatePath("special://profile/addon_data/")
     names = [n for n in os.listdir(root) if n != ADDON_ID and re.match(r"service\..+\.(harmonyhelper|autoshutdown)$", n)
              and os.path.isfile(os.path.join(root, n, "settings.xml"))]
     return sorted(names, key=lambda n: (not n.endswith(".harmonyhelper"), n))
@@ -139,6 +144,36 @@ def read_settings(path, attribute):
     return values
 
 
+def older_settings(old, root):
+    """An older version's settings: its defaults first (they can hold this home's address and names), then whatever was saved."""
+    here = xbmcvfs.translatePath(xbmcaddon.Addon(ADDON_ID).getAddonInfo("path"))
+    values = {}
+    try:
+        values = read_settings(os.path.join(os.path.dirname(os.path.normpath(here)), old, "resources", "settings.xml"), "default")
+    except (OSError, ET.ParseError):
+        log("The older version's own settings list isn't there, using what was saved")
+    values.update(read_settings(os.path.join(root, old, "settings.xml"), "value"))
+    return values
+
+
+def saved_in(root):
+    """This add-on's settings in another profile's addon_data folder, or an older version's from there."""
+    try:
+        values = read_settings(os.path.join(root, ADDON_ID, "settings.xml"), "value")
+        if shared.filled(values):
+            return values
+    except (OSError, ET.ParseError):
+        pass
+    for old in older_versions(root) if os.path.isdir(root) else []:
+        try:
+            values = older_settings(old, root)
+        except (OSError, ET.ParseError):
+            continue
+        if shared.filled(values):
+            return values
+    return {}
+
+
 def migrate_from_older_version():
     """First start only: copy the older version's settings across, then switch it off so only one of them runs."""
     addon = xbmcaddon.Addon(ADDON_ID)
@@ -151,13 +186,7 @@ def migrate_from_older_version():
     copied = []
     if found:
         old = found[0]
-        values = {}
-        # its defaults first (they can hold this home's address and names), then whatever was saved
-        try:
-            values = read_settings(os.path.join(os.path.dirname(os.path.normpath(here)), old, "resources", "settings.xml"), "default")
-        except (OSError, ET.ParseError):
-            log("The older version's own settings list isn't there, using what was saved")
-        values.update(read_settings(xbmcvfs.translatePath("special://profile/addon_data/{}/settings.xml".format(old)), "value"))
+        values = older_settings(old, xbmcvfs.translatePath("special://profile/addon_data/"))
         for sid, value in values.items():
             if sid in ours and sid not in skip and value != ours[sid]:
                 addon.setSetting(sid, value)
@@ -267,6 +296,10 @@ class Monitor(xbmc.Monitor):
         self.s.load()
         if time.monotonic() > self.quiet_until:
             event("Settings changed")
+        try:
+            shared.save()  # every time, not only when it isn't quiet: a missed change would be undone at the next start
+        except Exception as e:
+            log("Couldn't keep the settings for the other profiles: {}".format(e), xbmc.LOGWARNING)
 
 
 class HarmonyHelper(object):
@@ -386,12 +419,12 @@ class HarmonyHelper(object):
             "updated": time.strftime(TIME_FORMAT),
             "started": self.started_at,
             "status": self.last_status or "Starting",
-            "home_assistant": "Connected" if self.problem is None else (
+            "home_assistant": "Not Used" if not s.switched_on else "Connected" if self.problem is None else (
                 "Starting" if self.problem == "starting" else self.problem),
             "home_assistant_url": s.url,
             "sensor_updates": self.write_problem or ("Working" if self.problem is None else "Unknown"),
             "harmony_activity": nice_activity(self.activity) if self.activity else None,
-            "auto_shutdown": "Switched Off" if not s.enabled else (
+            "auto_shutdown": "Switched Off" if not (s.enabled and s.switched_on) else (
                 "Test Mode" if s.test_mode else "On ({} min grace, {} s countdown)".format(s.grace // 60, s.countdown)),
             "keep_on_activities": s.keep_on_text,
             "bluetooth": self.bt.details(),
@@ -412,7 +445,7 @@ class HarmonyHelper(object):
         # The Status tab in Settings: only rewritten when what it shows changes.
         bt = snap["bluetooth"]
         shown = {
-            "status_now": "{} · Home Assistant: {}".format(snap["status"], snap["home_assistant"]),
+            "status_now": SWITCHED_OFF if not self.s.switched_on else "{} · Home Assistant: {}".format(snap["status"], snap["home_assistant"]),
             "status_bt": "Bluetooth Watch Off" if not bt.get("enabled") else "{} · {} · {}{}".format(
                 bt.get("state"), plural(bt.get("drops", 0), "Drop"), plural(bt.get("reconnects", 0), "Reconnect"),
                 " · Last Drop {} After {}".format(bt["last_drop"], bt["last_drop_idle"]) if bt.get("last_drop") else ""),
@@ -445,6 +478,15 @@ class HarmonyHelper(object):
 
     def tick(self):
         s = self.s
+        if not s.switched_on:  # this box doesn't need it: do nothing, and say nothing on screen
+            self.off_since = None
+            self.problem = "starting"  # if it's switched on later, say how it goes
+            if self.last_status != SWITCHED_OFF:
+                event("Status: " + SWITCHED_OFF)
+            self.last_status, self.last_status_time = SWITCHED_OFF, time.monotonic()
+            return
+        if self.last_status == SWITCHED_OFF:
+            self.last_status = None
         if not s.configured:
             self.off_since = None
             missing = [n for n, v in (("Address", s.url), ("Token", s.token), ("Activity Entity", s.activity_entity)) if not v]
@@ -515,7 +557,7 @@ class HarmonyHelper(object):
             if self.monitor.waitForAbort(min(5, max(0.5, end - time.monotonic()))):
                 return
             activity, error = self.ha.activity()
-            if error or self.classify(activity) != "off" or not s.enabled or s.test_mode:
+            if error or self.classify(activity) != "off" or not (s.enabled and s.switched_on) or s.test_mode:
                 self.off_since = None
                 self.notify("Shutdown cancelled")
                 self.status("Shutdown Cancelled", "mdi:cancel", activity, force=True)
@@ -547,4 +589,10 @@ if __name__ == "__main__":
         migrate_from_older_version()
     except Exception as e:
         log("Settings copy from the older version failed: {}".format(e), xbmc.LOGWARNING)
+    try:
+        said = shared.pick_up(saved_in)
+        if said:
+            event(said)
+    except Exception as e:
+        log("Couldn't pick up this box's settings: {}".format(e), xbmc.LOGWARNING)
     HarmonyHelper().run()

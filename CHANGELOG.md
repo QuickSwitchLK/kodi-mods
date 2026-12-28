@@ -1,5 +1,14 @@
 # Changelog
 
+## Harmony Helper 2.3.0 – 29 Dec 2026
+
+- **Off until you switch it on:** Status, **Use Harmony Helper on This Box**. While it's off it does nothing and shows nothing. **After updating, switch it on once on the box that needs it.**
+- **One set of settings for the whole box.** The Home Assistant address, token and everything else are typed in once, and every Kodi profile uses them. An empty profile picks them up from one that's already set up, or from the older version's settings.
+
+## Kodi Mods 1.5.1 – 29 Dec 2026
+
+- **My Setup** no longer offers Harmony Helper's settings from another box. They're still in each box's own backups.
+
 ## Kodi Mods 1.5.0 – 29 Dec 2026
 
 - New: **Letters While You Skip**. When you skip through a library by letter, # and A to Z show where the skin's scroll bar goes: down the right in wall and list views, along the bottom in row views. The letter you're on is lit in your highlight colour, and nothing else on screen moves. It shows when the library is sorted by name, and has its own switch.

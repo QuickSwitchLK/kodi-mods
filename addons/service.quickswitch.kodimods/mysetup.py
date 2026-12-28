@@ -37,6 +37,8 @@ SKIN_SETTINGS = SKIN + "/settings.xml"
 MASTER, SHARED, BACKUPS, INFO = " (Master)", "Shared Setup/", "Backups/", "setup.json"
 MENUS_AND_SKIN, ADDONS, WHOLE, SOURCES = "/Menus and Skin/", "/Add-ons/", "Whole Box/", "Whole Box/Sources and Passwords/"
 DATA = "special://masterprofile/addon_data/{}/".format(mods.ADDON_ID)
+# only for the box it's on: kept in backups, never offered from another box
+BOX_ONLY = ("service.quickswitch.harmonyhelper",)
 # this add-on's own settings that travel: never the folder, the box's name or the Master switch
 MOD_CHOICES = tuple(k for k in mods.SHARED if k.startswith("mod_")) + ("posters_across",)
 LAST = DATA + "last backup/"  # the newest backup is on the box as well, for when the folder can't be reached
@@ -461,7 +463,7 @@ def items(info, files, all_on):
     if out and mod_choices(info):
         add("mods", "Kodi Mods Settings", "Posters Across and Fixes", True)
     for addon, name in sorted(info["addons"].items(), key=lambda a: a[1].lower()):
-        if addon in NOT_ADDONS:
+        if addon in NOT_ADDONS or (addon in BOX_ONLY and not all_on):
             continue
         theirs = [f for f in ours if ADDONS + addon + "/" in f]
         if addon not in names:
