@@ -1,5 +1,12 @@
 # Changelog
 
+## Kodi Mods 1.0.2 – 29 Dec 2026
+
+- The view is now called **Wall Poster with Text** (it was Wall Poster with Titles). A box already using it keeps using it.
+- It can also show 7 across, with posters nearly as big as the skin's own Wall Poster view. 8 is still the default.
+- It always shows exactly two rows and stops where the skin's own walls stop. At 8 and 9 across, a slice of a third row used to show at the bottom.
+- The list of views shows a preview picture of it, matching the number across. It showed the plain Wall Poster picture before.
+
 ## UFC Events 1.0.0 – 29 Dec 2026
 
 - First version: one folder per event, playlists for the movie rows without UFC, and a filter for a YouTube press conference row.

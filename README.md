@@ -20,11 +20,11 @@ For **Arctic Fuse 2 version 2.12.12**. It checks the skin each time Kodi starts,
 |---|---|
 | Profile PIN Fix | The first profile switch after a start could open a locked profile without asking for its PIN. Now it always asks |
 | Loading Messages | "Please Wait" on screen while Kodi switches and loads profiles |
-| Wall Poster with Titles | A new view: smaller posters, 8 or 9 across, with the title underneath. Long titles scroll when highlighted |
+| Wall Poster with Text | A new view: smaller posters, 7, 8 or 9 across, with the title underneath. Long titles scroll when highlighted |
 
 Each one has a switch in the add-on's settings. Switching it off puts the skin's own files back, so do that **before** uninstalling the add-on.
 
-To use the new view: open Movies or TV Shows, press down to the row of buttons at the bottom, choose **View**, then **Wall Poster with Titles**.
+To use the new view: open Movies or TV Shows, press down to the row of buttons at the bottom, choose **View**, then **Wall Poster with Text**.
 
 ### UFC Events
 

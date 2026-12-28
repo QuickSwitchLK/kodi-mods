@@ -19,9 +19,12 @@ import xbmcgui
 import xbmcvfs
 
 ADDON_ID = "service.quickswitch.kodimods"
+# files that change with the number of posters across
+SIZED = ("Includes_KodiMods.xml", "skinviewtypes.json")
+SHARED = ("mod_pin", "mod_loading", "mod_wall", "posters_across", "notify")
 # space across, space down, poster width, poster height
-SHARED = ("mod_pin", "mod_loading", "mod_wall", "wall_across", "notify")
-WALL_SIZES = {"8": (225, 344, 189, 270), "9": (200, 310, 168, 240)}
+# space down stays at 350, the same as the skin's own Wall Poster view: exactly two rows, with no slice of a third underneath
+WALL_SIZES = {"7": ("257.14", 350, 203, 290), "8": (225, 350, 186, 266), "9": (200, 350, 176, 251)}
 
 
 def log(msg, level=xbmc.LOGINFO):
@@ -56,13 +59,14 @@ def files_in(folder):
 
 
 def sized(data, across):
-    """The Wall Poster with Titles file, set to 8 or 9 posters across."""
+    """A Wall Poster with Text file, set to 7, 8 or 9 posters across (the view itself, and its preview picture)."""
     slot_w, slot_h, w, h = WALL_SIZES[across]
     text = data.decode("utf-8")
     for key, value in (("itemlayout_w", slot_w), ("itemlayout_h", slot_h), ("item_w", w), ("item_h", h)):
         text = re.sub(r'(name="view_postertitle_{}">)[\d.]+'.format(key), r"\g<1>{}".format(value), text)
     text = re.sub(r"<top>\d+</top>( <!-- poster height)", r"<top>{}</top>\1".format(h + 16), text)
     text = re.sub(r"<width>\d+</width>( <!-- poster width)", r"<width>{}</width>\1".format(w + 20), text)
+    text = re.sub(r"wall-poster-titles-\d\.jpg", "wall-poster-titles-{}.jpg".format(across), text)
     return text.encode("utf-8")
 
 
@@ -94,7 +98,7 @@ class Mods(object):
         return self.addon.getSetting("mod_" + mod) != "false"
 
     def wall_across(self):
-        return "9" if self.addon.getSetting("wall_across") == "1" else "8"
+        return {"0": "7", "2": "9"}.get(self.addon.getSetting("posters_across"), "8")
 
     def check(self):
         """Go through every skin we have mods for. Returns a list of (skin id, result) with result a dict."""
@@ -135,7 +139,14 @@ class Mods(object):
 
     def wanted(self, mod_folder, rel):
         data = read(os.path.join(mod_folder, "new", rel))
-        return sized(data, self.wall_across()) if os.path.basename(rel) == "Includes_KodiMods.xml" else data
+        return sized(data, self.wall_across()) if os.path.basename(rel) in SIZED else data
+
+    def is_ours(self, mod_folder, rel, have):
+        """Is this one of our files, at any of the sizes?"""
+        data = read(os.path.join(mod_folder, "new", rel))
+        if os.path.basename(rel) in SIZED:
+            return any(same(have, sized(data, n)) for n in WALL_SIZES)
+        return same(have, data)
 
     def apply(self, mod_folder, target):
         changed = []
@@ -145,7 +156,7 @@ class Mods(object):
             if same(have, want):
                 continue
             if have is not None and not same(have, read(os.path.join(mod_folder, "original", rel))) \
-                    and os.path.basename(rel) != "Includes_KodiMods.xml":
+                    and not self.is_ours(mod_folder, rel, have):
                 keep = os.path.join(self.data, "replaced", time.strftime("%Y-%m-%d %H-%M-%S"), rel)
                 write(keep, have)
                 log("Kept a copy of a file that had other changes: " + keep)
@@ -160,9 +171,7 @@ class Mods(object):
             have = read(path)
             if have is None or same(have, original):
                 continue
-            ours = any(same(have, sized(read(os.path.join(mod_folder, "new", rel)), n)) for n in WALL_SIZES) \
-                if os.path.basename(rel) == "Includes_KodiMods.xml" else same(have, read(os.path.join(mod_folder, "new", rel)))
-            if not ours:
+            if not self.is_ours(mod_folder, rel, have):
                 continue  # somebody else's change: leave it
             if original is None:
                 os.remove(path)

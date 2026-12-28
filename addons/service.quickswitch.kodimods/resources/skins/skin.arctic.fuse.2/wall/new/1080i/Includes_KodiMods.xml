@@ -1,24 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    Kodi Mods for Arctic Fuse 2: the "Wall Poster with Titles" view (view 525).
+    Kodi Mods for Arctic Fuse 2: the "Wall Poster with Text" view (view 525).
 
     A copy of the skin's own Wall Poster view with smaller posters and the title underneath. It uses the skin's own poster, so the
     ratings, watched ticks, progress and highlight all come along, and it follows the skin's fonts and colours.
     Long titles are cut off with dots; only the highlighted one scrolls.
 
     To change the size, edit the numbers below. 1800 divided by the first number is how many fit across (200 = 9, 225 = 8, 257.14 = 7).
+    Leave the 350 alone: it is what the skin uses, and gives exactly two rows.
 -->
 <includes>
     <constant name="view_postertitle_itemlayout_w">225</constant> <!-- space for each poster, across -->
-    <constant name="view_postertitle_itemlayout_h">344</constant> <!-- space for each poster and title, down -->
-    <constant name="view_postertitle_item_w">189</constant>       <!-- poster width -->
-    <constant name="view_postertitle_item_h">270</constant>       <!-- poster height -->
+    <constant name="view_postertitle_itemlayout_h">350</constant> <!-- space for each poster and title, down -->
+    <constant name="view_postertitle_item_w">186</constant>       <!-- poster width -->
+    <constant name="view_postertitle_item_h">266</constant>       <!-- poster height -->
 
     <include name="View_525_PosterTitle_Wall">
         <include content="View_Wall_Include">
             <param name="id">525</param>
             <param name="include">List_PosterTitle_Row</param>
-            <param name="viewtype_label">Wall Poster with Titles</param>
+            <param name="viewtype_label">Wall Poster with Text</param>
             <param name="visible">$EXP[Exp_View_525]</param>
         </include>
     </include>
@@ -59,9 +60,9 @@
                 <param name="listitem">$PARAM[listitem]</param>
             </include>
             <control type="label">
-                <top>286</top> <!-- poster height + 16 -->
+                <top>282</top> <!-- poster height + 16 -->
                 <left>-10</left>
-                <width>209</width> <!-- poster width + 20 -->
+                <width>206</width> <!-- poster width + 20 -->
                 <height>32</height>
                 <font>font_mini</font>
                 <include content="Object_AutoScrollLabel" condition="$PARAM[selected]" />
