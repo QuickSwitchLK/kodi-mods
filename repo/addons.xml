@@ -60,6 +60,31 @@
 </addon>
 <addon id="service.quickswitch.harmonyhelper"
        name="Harmony Helper"
+       version="2.3.1"
+       provider-name="QuickSwitchLK">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <!-- The background service: auto shutdown, Bluetooth Watch, reporting to Home Assistant. -->
+  <extension point="xbmc.service" library="service.py" start="login"/>
+  <!-- The status screen: Add-ons › Program Add-ons › Harmony Helper. -->
+  <extension point="xbmc.python.script" library="status.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Shuts this Kodi box down when the Harmony moves off Kodi, and keeps the Harmony's Bluetooth link alive.</summary>
+    <description lang="en_GB">Off until you switch on Use Harmony Helper on This Box in its settings. If an older version of this add-on is installed, it copies that one's settings on first start and switches it off. Asks Home Assistant which Harmony activity is running. If it isn't one that uses this box for the grace period, it stops anything playing and shuts the box down. It only ever turns the box off, never on, and does nothing if Home Assistant can't be reached. While Watch KODI is on, it keeps the Harmony Hub's Bluetooth keyboard link connected. Open it from the Program Add-ons menu for a full status screen.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <source>https://github.com/QuickSwitchLK/kodi-mods</source>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+    <news>2.3.1 - The Status line no longer goes back to old text after pressing OK in the settings, and a change there counts within a couple of seconds.</news>
+  </extension>
+</addon>
+<addon id="service.quickswitch.harmonyhelper"
+       name="Harmony Helper"
        version="2.3.0"
        provider-name="QuickSwitchLK">
   <requires>

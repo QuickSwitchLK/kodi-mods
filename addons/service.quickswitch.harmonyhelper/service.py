@@ -291,11 +291,15 @@ class Monitor(xbmc.Monitor):
         super(Monitor, self).__init__()
         self.s = settings
         self.quiet_until = 0  # our own status writes to the settings also trigger this
+        self.changed = False  # somebody changed something, or pressed OK: look again now
 
     def onSettingsChanged(self):
+        before = dict(vars(self.s))
         self.s.load()
-        if time.monotonic() > self.quiet_until:
+        if vars(self.s) != before:
             event("Settings changed")
+        if vars(self.s) != before or time.monotonic() > self.quiet_until:
+            self.changed = True
         try:
             shared.save()  # every time, not only when it isn't quiet: a missed change would be undone at the next start
         except Exception as e:
@@ -318,7 +322,6 @@ class HarmonyHelper(object):
         self.problem_time = 0
         self.write_problem = None  # last status-sensor problem shown on screen
         self.activity = None
-        self.settings_shown = None  # what the Status tab last showed
         self.bt = BluetoothWatch(self.s, event, lambda m: event(m), lambda m: event(m, xbmc.LOGWARNING),
                                  debug=self.dlog, idle_seconds=xbmc.getGlobalIdleTime)
         self.load_previous_events()
@@ -451,10 +454,10 @@ class HarmonyHelper(object):
                 " · Last Drop {} After {}".format(bt["last_drop"], bt["last_drop_idle"]) if bt.get("last_drop") else ""),
             "status_last": "{}  {}".format(EVENTS[0]["time"], EVENTS[0]["message"]) if EVENTS else "",
         }
-        if shown != self.settings_shown:
-            self.settings_shown = shown
+        addon = xbmcaddon.Addon(ADDON_ID)
+        # Check what's really in the settings: pressing OK there puts back the text from when the page was opened.
+        if any(addon.getSetting(key) != value for key, value in shown.items()):
             self.monitor.quiet_until = time.monotonic() + 3
-            addon = xbmcaddon.Addon(ADDON_ID)
             for key, value in shown.items():
                 addon.setSetting(key, value)
 
@@ -462,6 +465,7 @@ class HarmonyHelper(object):
     def run(self):
         event("Started, version {}".format(self.s.version))
         while not self.monitor.abortRequested():
+            self.monitor.changed = False
             try:
                 self.tick()
             except Exception as e:  # never let one bad poll kill the service
@@ -472,8 +476,10 @@ class HarmonyHelper(object):
                 log("Couldn't update the status screen: {}".format(e), xbmc.LOGWARNING)
             # Just after Kodi starts, check more often so the remote works sooner.
             wait = min(self.s.poll, 5) if self.bt.in_start_window() else self.s.poll
-            if self.monitor.waitForAbort(wait):
-                break
+            until = time.monotonic() + wait
+            while time.monotonic() < until and not self.monitor.changed:  # a change in the settings counts straight away
+                if self.monitor.waitForAbort(1):
+                    break
         log("Stopped")
 
     def tick(self):
