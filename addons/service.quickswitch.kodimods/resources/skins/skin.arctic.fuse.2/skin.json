@@ -4,6 +4,6 @@
     "mods": {
         "pin":     {"name": "Profile PIN Fix"},
         "loading": {"name": "Loading Messages"},
-        "wall":    {"name": "Wall Poster With Titles", "rebuild_views": true}
+        "wall":    {"name": "Wall Poster with Titles", "rebuild_views": true}
     }
 }

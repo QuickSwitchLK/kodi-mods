@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    Kodi Mods for Arctic Fuse 2: the "Wall Poster With Titles" view (view 525).
+    Kodi Mods for Arctic Fuse 2: the "Wall Poster with Titles" view (view 525).
 
     A copy of the skin's own Wall Poster view with smaller posters and the title underneath. It uses the skin's own poster, so the
     ratings, watched ticks, progress and highlight all come along, and it follows the skin's fonts and colours.
@@ -18,7 +18,7 @@
         <include content="View_Wall_Include">
             <param name="id">525</param>
             <param name="include">List_PosterTitle_Row</param>
-            <param name="viewtype_label">Wall Poster With Titles</param>
+            <param name="viewtype_label">Wall Poster with Titles</param>
             <param name="visible">$EXP[Exp_View_525]</param>
         </include>
     </include>

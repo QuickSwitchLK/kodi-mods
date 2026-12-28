@@ -56,7 +56,7 @@ def files_in(folder):
 
 
 def sized(data, across):
-    """The Wall Poster With Titles file, set to 8 or 9 posters across."""
+    """The Wall Poster with Titles file, set to 8 or 9 posters across."""
     slot_w, slot_h, w, h = WALL_SIZES[across]
     text = data.decode("utf-8")
     for key, value in (("itemlayout_w", slot_w), ("itemlayout_h", slot_h), ("item_w", w), ("item_h", h)):

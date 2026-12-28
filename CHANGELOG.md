@@ -1,8 +1,8 @@
 # Changelog
 
-## Kodi Mods 1.0.0 – 28 Dec 2026
+## Kodi Mods 1.0.1 – 28 Dec 2026
 
-- First version, for Arctic Fuse 2 version 2.12.12: Profile PIN Fix, Loading Messages and the Wall Poster With Titles view.
+- First version (1.0.0 only had a differently written view name), for Arctic Fuse 2 version 2.12.12: Profile PIN Fix, Loading Messages and the Wall Poster with Titles view.
 
 ## Harmony Helper 2.2.0 – 28 Dec 2026
 
