@@ -1,2 +1,39 @@
-# kodi-mods
-KODI Mods
+# Kodi Mods
+
+Kodi add-ons, plus some small fixes and extras for the [Arctic Fuse 2](https://github.com/jurialmunkey/skin.arctic.fuse.2) skin. Install the repository once and Kodi keeps everything in it up to date.
+
+## Install
+
+1. Download **[repository.quickswitch.kodimods-1.0.0.zip](https://github.com/QuickSwitchLK/kodi-mods/raw/main/repo/repository.quickswitch.kodimods/repository.quickswitch.kodimods-1.0.0.zip)** and put it somewhere Kodi can see. Don't unzip it.
+2. In Kodi: **Settings › System › Add-ons** and switch on **Unknown Sources**.
+3. **Settings › Add-ons › Install from Zip File**, and pick the zip.
+4. **Install from Repository › Kodi Mods Repository**, and install what you want.
+5. For updates by themselves: **Settings › System › Add-ons › Updates › Install Updates Automatically**.
+
+## What's in It
+
+### Kodi Mods
+
+For **Arctic Fuse 2 version 2.12.12**. It checks the skin each time Kodi starts, and puts its files back if they've gone missing. Any other version of the skin is left alone.
+
+| Mod | What It Does |
+|---|---|
+| Profile PIN Fix | The first profile switch after a start could open a locked profile without asking for its PIN. Now it always asks |
+| Loading Messages | "Please Wait" on screen while Kodi switches and loads profiles |
+| Wall Poster With Titles | A new view: smaller posters, 8 or 9 across, with the title underneath. Long titles scroll when highlighted |
+
+Each one has a switch in the add-on's settings. Switching it off puts the skin's own files back, so do that **before** uninstalling the add-on.
+
+To use the new view: open Movies or TV Shows, press down to the row of buttons at the bottom, choose **View**, then **Wall Poster With Titles**.
+
+### Harmony Helper
+
+For a Kodi box used with a Logitech Harmony Hub and Home Assistant. Shuts the box down when the Harmony moves to something else, and keeps the hub's Bluetooth keyboard link connected. Fill in your own Home Assistant address, token and Harmony entity in its settings. They stay on your box.
+
+## Changing an Add-On
+
+Edit it in `addons/`, raise its version in `addon.xml`, run `python3 build.py`, and commit the lot. `build.py` refuses to build if it finds anything that looks private, such as home network addresses or tokens.
+
+## Licence and Credit
+
+The add-on code is under the [MIT licence](LICENSE). The changed skin files in `addons/service.quickswitch.kodimods/resources/skins/` come from Arctic Fuse 2 by [jurialmunkey](https://github.com/jurialmunkey) and stay under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This is not an official part of the skin, so please don't report problems with it there.

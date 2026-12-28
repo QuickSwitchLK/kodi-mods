@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<!-- Kodi › Settings › Add-ons › My Add-ons › Services › Harmony Helper › Configure -->
+<settings>
+  <category label="Status">
+    <!-- Filled in by the service while it runs (read-only here). -->
+    <setting id="status_now" type="text" label="Status" default="Starting…" enable="false"/>
+    <setting id="status_bt" type="text" label="Bluetooth" default="" enable="false"/>
+    <setting id="status_last" type="text" label="Last Event" default="" enable="false"/>
+    <setting type="action" label="Open Full Status Screen" action="RunScript(service.quickswitch.harmonyhelper)" option="close"/>
+    <setting id="migrated" type="bool" label="Settings Copied From the Older Version" default="false" visible="false"/>
+  </category>
+  <category label="Home Assistant">
+    <setting id="enabled" type="bool" label="Auto Shutdown Switched On" default="true"/>
+    <setting id="ha_url" type="text" label="Home Assistant Address" default=""/>
+    <setting id="ha_token" type="text" option="hidden" label="Long-Lived Access Token" default=""/>
+    <setting id="verify_ssl" type="bool" label="Check the HTTPS Certificate" default="true"/>
+  </category>
+  <category label="Harmony">
+    <setting id="activity_entity" type="text" label="Harmony Activity Entity" default=""/>
+    <setting id="keep_on_activities" type="text" label="Activities That Keep This Box On (Comma-Separated)" default="Watch KODI"/>
+    <setting id="unknown_states" type="text" label="States That Mean &quot;Don't Know&quot; (Do Nothing)" default="unavailable,unknown"/>
+  </category>
+  <category label="Timing">
+    <setting id="grace_minutes" type="slider" label="Grace Period Before Shutdown (Minutes)" default="2" range="1,1,30" option="int"/>
+    <setting id="boot_grace_minutes" type="slider" label="Wait After Kodi Starts (Minutes)" default="5" range="0,1,30" option="int"/>
+    <setting id="countdown_seconds" type="slider" label="On-Screen Countdown (Seconds)" default="30" range="0,5,120" option="int"/>
+    <setting id="poll_seconds" type="slider" label="Check Home Assistant Every (Seconds)" default="15" range="5,5,120" option="int"/>
+  </category>
+  <category label="Bluetooth">
+    <setting id="bt_enabled" type="bool" label="Bluetooth Watch Switched On" default="true"/>
+    <setting id="bt_reconnect" type="bool" label="Reconnect the Harmony Keyboard When It Drops" default="true"/>
+    <setting id="bt_device_name" type="text" label="Bluetooth Device Name" default="Harmony Keyboard"/>
+    <setting id="bt_interval" type="slider" label="Check the Connection Every (Seconds)" default="30" range="15,15,300" option="int"/>
+    <setting id="bt_fresh_start" type="bool" label="Start a Fresh Bluetooth Link When Kodi Starts" default="true"/>
+    <setting id="bt_quick_seconds" type="slider" label="Check Every 5 Seconds for the First (Seconds)" default="120" range="0,30,600" option="int"/>
+    <setting id="bt_reset_adapter" type="bool" label="Switch Bluetooth Off and On If Reconnecting Fails" default="true"/>
+    <setting id="bt_keep_awake" type="bool" label="Turn Off USB Power-Saving for the Dongle" default="true"/>
+  </category>
+  <category label="Reporting">
+    <setting id="status_entity" type="text" label="Status Sensor in Home Assistant" default="sensor.kodi_harmony_helper"/>
+    <setting id="status_name" type="text" label="Status Sensor Name" default="Kodi - Harmony Helper"/>
+    <setting id="logbook" type="bool" label="Write Shutdowns to the Home Assistant Logbook" default="true"/>
+    <setting id="notify" type="bool" label="Show the Countdown on Screen" default="true"/>
+    <setting id="show_problems" type="bool" label="Show Connection Problems on Screen" default="true"/>
+    <setting id="debug_logging" type="bool" label="Detailed Logging (Every Check, for Chasing a Problem)" default="false"/>
+    <setting id="test_mode" type="bool" label="Test Mode (Report Only, Never Shut Down)" default="false"/>
+  </category>
+</settings>

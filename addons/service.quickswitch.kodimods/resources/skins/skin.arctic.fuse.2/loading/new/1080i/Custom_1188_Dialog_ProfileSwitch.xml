@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- "Please wait" screen while Kodi loads the profile picker.
+     Uses a visible condition so Kodi treats it as modeless: a modal dialog would stop the picker from opening. -->
+<window type="dialog" id="1188" modality="modeless">
+    <visible>!String.IsEmpty(Window(Home).Property(ProfileSwitching)) + !Window.IsActive(loginscreen)</visible>
+    <zorder>999</zorder>
+    <controls>
+        <include content="Hub_Widget_Splash">
+            <param name="condition">true</param>
+            <param name="label">Switching Profile, Please Wait</param>
+            <param name="busyspinner">false</param>
+        </include>
+    </controls>
+</window>

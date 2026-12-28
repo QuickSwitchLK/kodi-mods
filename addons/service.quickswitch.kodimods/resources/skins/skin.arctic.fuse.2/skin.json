@@ -1,0 +1,9 @@
+{
+    "name": "Arctic Fuse 2",
+    "versions": ["2.12.12"],
+    "mods": {
+        "pin":     {"name": "Profile PIN Fix"},
+        "loading": {"name": "Loading Messages"},
+        "wall":    {"name": "Wall Poster With Titles", "rebuild_views": true}
+    }
+}

@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Builds the Kodi repository in repo/ from the add-ons in addons/ and repository.quickswitch.kodimods/.
+
+  python3 build.py           build it (run after changing an add-on and raising its version)
+  python3 build.py --check   only say whether repo/ is up to date and nothing private slipped in
+
+Zips come out the same every time, so building again without a change leaves nothing to commit.
+"""
+import hashlib, io, os, re, sys, zipfile
+import xml.etree.ElementTree as ET
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "repo")
+REPOSITORY = "repository.quickswitch.kodimods"
+DATE = (2026, 1, 1, 0, 0, 0)
+# this repository is public: addresses on a home network, logins and tokens must never be in it
+PRIVATE = re.compile(rb"\b(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.?\d*\b|smb://[^\s\"'<]*@|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_"
+                     rb"|eyJ[A-Za-z0-9_-]{20,}|(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}|BEGIN [A-Z ]*PRIVATE KEY")
+
+
+def zipped(folder):
+    top, buf = os.path.basename(folder), io.BytesIO()
+    names = sorted(os.path.relpath(os.path.join(b, f), folder).replace(os.sep, "/") for b, _, fs in os.walk(folder)
+                   for f in fs if "__pycache__" not in b)
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:
+        for name in names:
+            info = zipfile.ZipInfo(top + "/" + name, DATE)
+            info.external_attr = 0o644 << 16
+            with open(os.path.join(folder, name), "rb") as f:
+                z.writestr(info, f.read())
+    return buf.getvalue()
+
+
+def build():
+    files, listing = {}, ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', "<addons>"]
+    folders = [os.path.join(HERE, "addons", d) for d in os.listdir(os.path.join(HERE, "addons"))] + [os.path.join(HERE, REPOSITORY)]
+    for folder in sorted(folders, key=os.path.basename):
+        with open(os.path.join(folder, "addon.xml"), encoding="utf-8") as f:
+            text = f.read()
+        root = ET.fromstring(text.encode("utf-8"))
+        if root.get("id") != os.path.basename(folder):
+            sys.exit("the folder name must match the add-on id: " + folder)
+        name = "{0}/{0}-{1}.zip".format(root.get("id"), root.get("version"))
+        files[name] = zipped(folder)
+        with open(os.path.join(folder, "icon.png"), "rb") as f:
+            files[root.get("id") + "/icon.png"] = f.read()
+        listing.append(re.sub(r"^\s*<\?xml[^>]*\?>\s*", "", text).strip())
+    files["addons.xml"] = ("\n".join(listing) + "\n</addons>\n").encode("utf-8")
+    files["addons.xml.md5"] = hashlib.md5(files["addons.xml"]).hexdigest().encode()
+    return files
+
+
+def private():
+    found = []
+    for base, dirs, names in os.walk(HERE):
+        dirs[:] = [d for d in dirs if d != ".git"]
+        for name in names:
+            path = os.path.join(base, name)
+            if name.endswith((".png", ".zip")) or path == os.path.abspath(__file__):
+                continue
+            with open(path, "rb") as f:
+                for m in PRIVATE.finditer(f.read()):
+                    found.append(os.path.relpath(path, HERE) + ": " + m[0].decode()[:12] + "...")
+    return found
+
+
+if __name__ == "__main__":
+    bad = private()
+    if bad:
+        sys.exit("Looks private, not for this repository:\n  " + "\n  ".join(bad))
+    files = build()
+    now = {os.path.relpath(os.path.join(b, f), OUT).replace(os.sep, "/") for b, _, fs in os.walk(OUT) for f in fs}
+    def current(n):
+        with open(os.path.join(OUT, n), "rb") as f:
+            return f.read()
+    stale = sorted([n for n in files if n not in now or current(n) != files[n]] + [n for n in now if n not in files])
+    if "--check" in sys.argv:
+        sys.exit("repo/ is out of date, run build.py: " + ", ".join(stale) if stale else 0)
+    for n in stale:
+        path = os.path.join(OUT, n)
+        if n not in files:
+            os.remove(path)
+            continue
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(files[n])
+    print("built:", ", ".join(stale) or "nothing changed")

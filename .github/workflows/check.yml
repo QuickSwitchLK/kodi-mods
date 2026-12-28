@@ -1,0 +1,11 @@
+# Fails if repo/ wasn't rebuilt after a change, or if anything private slipped in.
+name: Check
+on: push
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 build.py --check

@@ -1,0 +1,4 @@
+The files in this folder are changed (new) and unchanged (original) copies of files from Arctic Fuse 2 by jurialmunkey:
+https://github.com/jurialmunkey/skin.arctic.fuse.2
+They stay under the skin's own licence, Creative Commons Attribution-NonCommercial-ShareAlike 4.0:
+https://creativecommons.org/licenses/by-nc-sa/4.0/

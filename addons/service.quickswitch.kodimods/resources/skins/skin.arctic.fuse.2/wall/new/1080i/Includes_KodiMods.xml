@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Kodi Mods for Arctic Fuse 2: the "Wall Poster With Titles" view (view 525).
+
+    A copy of the skin's own Wall Poster view with smaller posters and the title underneath. It uses the skin's own poster, so the
+    ratings, watched ticks, progress and highlight all come along, and it follows the skin's fonts and colours.
+    Long titles are cut off with dots; only the highlighted one scrolls.
+
+    To change the size, edit the numbers below. 1800 divided by the first number is how many fit across (200 = 9, 225 = 8, 257.14 = 7).
+-->
+<includes>
+    <constant name="view_postertitle_itemlayout_w">225</constant> <!-- space for each poster, across -->
+    <constant name="view_postertitle_itemlayout_h">344</constant> <!-- space for each poster and title, down -->
+    <constant name="view_postertitle_item_w">189</constant>       <!-- poster width -->
+    <constant name="view_postertitle_item_h">270</constant>       <!-- poster height -->
+
+    <include name="View_525_PosterTitle_Wall">
+        <include content="View_Wall_Include">
+            <param name="id">525</param>
+            <param name="include">List_PosterTitle_Row</param>
+            <param name="viewtype_label">Wall Poster With Titles</param>
+            <param name="visible">$EXP[Exp_View_525]</param>
+        </include>
+    </include>
+
+    <include name="List_PosterTitle_Row">
+        <param name="focusedlayout_special">false</param>
+        <param name="control">panel</param>
+        <param name="orientation">horizontal</param>
+        <definition>
+            <include content="List_Core">
+                <param name="orientation">$PARAM[orientation]</param>
+                <param name="control">$PARAM[control]</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="item_w">view_postertitle_item_w</param>
+                <param name="item_h">view_postertitle_item_h</param>
+                <param name="itemlayout_w">view_postertitle_itemlayout_w</param>
+                <param name="itemlayout_h">view_postertitle_itemlayout_h</param>
+                <param name="itemlayout_include">Layout_PosterTitle</param>
+                <param name="focusedlayout_special">$PARAM[focusedlayout_special]</param>
+                <param name="offset_y">$PARAM[offset_y]</param>
+                <param name="offset_x">$PARAM[offset_x]</param>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
+    <include name="Layout_PosterTitle">
+        <param name="selected">false</param>
+        <param name="indicator">true</param>
+        <param name="listitem">ListItem</param>
+        <definition>
+            <include content="Layout_Poster">
+                <param name="selected">$PARAM[selected]</param>
+                <param name="item_w">$PARAM[item_w]</param>
+                <param name="item_h">$PARAM[item_h]</param>
+                <param name="id">$PARAM[id]</param>
+                <param name="indicator">$PARAM[indicator]</param>
+                <param name="listitem">$PARAM[listitem]</param>
+            </include>
+            <control type="label">
+                <top>286</top> <!-- poster height + 16 -->
+                <left>-10</left>
+                <width>209</width> <!-- poster width + 20 -->
+                <height>32</height>
+                <font>font_mini</font>
+                <include content="Object_AutoScrollLabel" condition="$PARAM[selected]" />
+                <textcolor>main_fg_70</textcolor>
+                <align>center</align>
+                <aligny>center</aligny>
+                <label>$INFO[$PARAM[listitem].Label]</label>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Object_AutoScrollLabel">
+        <definition>
+            <textcolor>main_fg_100</textcolor>
+            <scroll>true</scroll>
+            <scrollspeed>40</scrollspeed>
+        </definition>
+    </include>
+</includes>
