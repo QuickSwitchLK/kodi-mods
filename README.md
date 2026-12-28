@@ -29,7 +29,7 @@ Each one has a switch in the add-on's settings. Switching it off puts the skin's
 
 1. On every box, choose the same folder and give the box a name.
 2. On the box you make your changes on, switch on **This Is the Master** and press **Share My Setup**.
-3. The others ask when there's a new setup, and you tick what to take: menus, skin settings, add-ons, sources and passwords, advanced settings.
+3. The others ask when there's a new setup, and you tick what to take: menus, skin settings, Kodi Mods settings, add-ons, sources and passwords, advanced settings.
 
 Every box keeps its own dated backups in the folder, and **Go Back to a Backup** puts one back. Add-on settings, sources and advanced settings can hold real passwords, so keep the folder private. PINs and Trakt sign-ins are never saved. Profiles have to exist on the other box first, with the same names.
 

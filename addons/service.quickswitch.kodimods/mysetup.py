@@ -37,6 +37,8 @@ SKIN_SETTINGS = SKIN + "/settings.xml"
 MASTER, SHARED, BACKUPS, INFO = " (Master)", "Shared Setup/", "Backups/", "setup.json"
 MENUS_AND_SKIN, ADDONS, WHOLE, SOURCES = "/Menus and Skin/", "/Add-ons/", "Whole Box/", "Whole Box/Sources and Passwords/"
 DATA = "special://masterprofile/addon_data/{}/".format(mods.ADDON_ID)
+# this add-on's own settings that travel: never the folder, the box's name or the Master switch
+MOD_CHOICES = tuple(k for k in mods.SHARED if k.startswith("mod_")) + ("posters_across",)
 LAST = DATA + "last backup/"  # the newest backup is on the box as well, for when the folder can't be reached
 KEEP = 10  # backups per box
 STAMP = "%Y-%m-%d %H.%M.%S"
@@ -344,7 +346,7 @@ def collect(why, say):
     if not any(NODES + SKIN in rel for rel in files):
         raise Problem("No Arctic Fuse 2 menus were found on this box, so nothing was saved.")
     return {"saved": time.strftime(STAMP), "box": box_name(), "skin": xbmcaddon.Addon(SKIN).getAddonInfo("version"),
-            "profiles": found, "addons": addons, "why": why, "whole": True}, files
+            "profiles": found, "addons": addons, "why": why, "whole": True, "mods": {k: setting(k) for k in MOD_CHOICES}}, files
 
 
 def put(folder, info, files, say=None, start=0, end=0):
@@ -456,6 +458,8 @@ def items(info, files, all_on):
         add("menus", "Menus, Rows and Views", "Your Home Screen", True)
     if any(f.endswith(MENUS_AND_SKIN + SKIN_SETTINGS) for f in ours):
         add("skin", "Arctic Fuse Settings", "Colours and More", True)
+    if out and mod_choices(info):
+        add("mods", "Kodi Mods Settings", "Posters Across and Fixes", True)
     for addon, name in sorted(info["addons"].items(), key=lambda a: a[1].lower()):
         if addon in NOT_ADDONS:
             continue
@@ -502,6 +506,20 @@ def choose(title, info, files, all_on=False):
 
 
 # --- putting a setup on ---
+def mod_choices(info):
+    """The Kodi Mods settings in a setup that this version knows about."""
+    return {k: v for k, v in info.get("mods", {}).items() if k in MOD_CHOICES and v}
+
+
+def use_mod_choices(info):
+    """The service sees the change and puts the right skin files in place, or does it after the restart."""
+    addon = xbmcaddon.Addon(mods.ADDON_ID)
+    for key, value in mod_choices(info).items():
+        if addon.getSetting(key) != value:
+            addon.setSetting(key, value)
+    mods.Mods().save_shared()
+
+
 def quoted(value):
     return '"{}"'.format(value.replace("\\", "\\\\").replace('"', '\\"'))
 
@@ -617,6 +635,8 @@ def put_on(info, files, picked, say):
     for i, (path, d) in enumerate(later):  # last, just before the restart, so nothing that's running writes over them
         counted(say, 89, 99, "Add-on Settings,", i, len(later))
         write(path, keep_sign_ins(d, read(path)) if path.endswith("/settings.xml") else d)
+    if "mods" in picked:
+        use_mod_choices(info)
     parts = []  # what the restart is for
     if any(p.startswith("addon:") for p in picked):
         parts.append("the add-on settings")

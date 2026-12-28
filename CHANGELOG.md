@@ -1,5 +1,9 @@
 # Changelog
 
+## Kodi Mods 1.4.0 – 29 Dec 2026
+
+- **My Setup** also shares the Kodi Mods settings: Posters Across and the switch for each fix, as one line in the tick list. The folder, this box's name and the Master switch always stay with each box. The Master has to share again for the others to see it.
+
 ## Kodi Mods 1.3.0 – 29 Dec 2026
 
 - New: **Small Please Wait Box**. The skin's "Generating content" message is a small box with a spinner in the top right corner, instead of a panel with a Cancel button sliding in. Every other message still uses the skin's own panel. It can be switched off in the settings.
