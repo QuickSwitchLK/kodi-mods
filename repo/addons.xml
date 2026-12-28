@@ -1,5 +1,24 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
+<addon id="plugin.video.quickswitch.ufcevents" name="UFC Events" version="1.0.0" provider-name="QuickSwitchLK">
+  <requires>
+    <import addon="xbmc.python" version="3.0.1"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="plugin.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Your UFC movies as one card per event, newest first, with the main card and prelims inside.</summary>
+    <description lang="en_GB">Reads the UFC movies already in your Kodi library and groups the main card, prelims and early prelims of each event into one folder, newest event first. Made for home screen rows. Also holds playlists for the usual movie rows with UFC left out.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <source>https://github.com/QuickSwitchLK/kodi-mods</source>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+    <news>1.0.0 - First version.</news>
+  </extension>
+</addon>
 <addon id="repository.quickswitch.kodimods" name="Kodi Mods Repository" version="1.0.0" provider-name="QuickSwitchLK">
   <extension point="xbmc.addon.repository" name="Kodi Mods Repository">
     <dir>

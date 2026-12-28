@@ -1,0 +1,17 @@
+{
+    "info": "get_filter_dir",
+    "library": "video",
+    "paths": [
+        "plugin://plugin.video.youtube/kodion/search/query/?q=UFC+Press+Conference&type=video&category_label=UFC+Press+Conference"
+    ],
+    "names": [
+        "UFC Press Conference"
+    ],
+    "sort_by": "",
+    "filter_key": "title",
+    "filter_operator": "contains",
+    "filter_value": "press",
+    "exclude_key": "title",
+    "exclude_operator": "contains",
+    "exclude_value": "highlight"
+}

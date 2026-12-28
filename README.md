@@ -26,6 +26,14 @@ Each one has a switch in the add-on's settings. Switching it off puts the skin's
 
 To use the new view: open Movies or TV Shows, press down to the row of buttons at the bottom, choose **View**, then **Wall Poster with Titles**.
 
+### UFC Events
+
+Turns the UFC movies in your Kodi library into one card per event, newest first, with the main card, prelims and early prelims inside. Parts are matched by release date and the name before the colon ("UFC 300: …").
+
+For the Arctic Fuse 2 home screen, add a row with the path `plugin://plugin.video.quickswitch.ufcevents/` and a **Stacked Folder** row straight after it, which then shows the parts of the highlighted event.
+
+It also has Unwatched, In Progress, Top Rated and Random Movies playlists with UFC left out, in `special://home/addons/plugin.video.quickswitch.ufcevents/resources/playlists/`.
+
 ### Harmony Helper
 
 For a Kodi box used with a Logitech Harmony Hub and Home Assistant. Shuts the box down when the Harmony moves to something else, and keeps the hub's Bluetooth keyboard link connected. Fill in your own Home Assistant address, token and Harmony entity in its settings. They stay on your box.

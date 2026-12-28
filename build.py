@@ -14,7 +14,7 @@ OUT = os.path.join(HERE, "repo")
 REPOSITORY = "repository.quickswitch.kodimods"
 DATE = (2026, 1, 1, 0, 0, 0)
 # this repository is public: addresses on a home network, logins and tokens must never be in it
-PRIVATE = re.compile(rb"\b(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.?\d*\b|smb://[^\s\"'<]*@|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_"
+PRIVATE = re.compile(rb"\b(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.?\d*\b|(?i:(?:smb|nfs|ftp|sftp|https?)(?::|%3a)(?:/|%2f){2}[^\s\"'<>/@]{1,80}(?::|%3a)[^\s\"'<>/]{1,80}(?:@|%40))|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_"
                      rb"|eyJ[A-Za-z0-9_-]{20,}|(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}|BEGIN [A-Z ]*PRIVATE KEY")
 
 

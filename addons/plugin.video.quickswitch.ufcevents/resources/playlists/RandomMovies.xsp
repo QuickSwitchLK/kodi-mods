@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<smartplaylist type="movies">
+    <name>Random Movies (No UFC)</name>
+    <match>all</match>
+    <rule field="title" operator="doesnotcontain">
+        <value>UFC</value>
+    </rule>
+    <rule field="lastplayed" operator="notinthelast">
+        <value>14 Days</value>
+    </rule>
+    <order direction="ascending">random</order>
+</smartplaylist>
