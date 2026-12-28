@@ -9,4 +9,10 @@
     <setting id="notify" type="bool" label="Say So on Screen When Something Changes" default="true"/>
     <setting type="action" label="Check Now" action="RunScript(service.quickswitch.kodimods)" option="close"/>
   </category>
+  <category label="My Setup">
+    <setting id="setup_folder" type="folder" source="" option="writeable" label="Folder" default=""/>
+    <setting type="lsep" label="Menus, Rows, Views and Skin Settings. Never PINs or Passwords"/>
+    <setting type="action" label="Save My Setup" action="RunScript(service.quickswitch.kodimods,save)" option="close"/>
+    <setting type="action" label="Put My Setup on This Box" action="RunScript(service.quickswitch.kodimods,restore)" option="close"/>
+  </category>
 </settings>

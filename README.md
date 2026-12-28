@@ -24,6 +24,8 @@ For **Arctic Fuse 2 version 2.12.12**. It checks the skin each time Kodi starts,
 
 Each one has a switch in the add-on's settings. Switching it off puts the skin's own files back, so do that **before** uninstalling the add-on.
 
+**My Setup** (in the add-on's settings) saves every profile's menus, rows, views and Arctic Fuse 2 settings to a folder you choose, and puts them back on this or another box. PINs and passwords are never saved. Profiles have to exist on the other box first, with the same names.
+
 To use the new view: open Movies or TV Shows, press down to the row of buttons at the bottom, choose **View**, then **Wall Poster with Text**.
 
 It also has New and Random playlists of Family movies, Family TV shows and Children's TV shows for home screen rows, in `special://home/addons/service.quickswitch.kodimods/resources/playlists/`. They look for the genre by name, so they keep working when the library is rebuilt.

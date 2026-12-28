@@ -1,5 +1,12 @@
 # Changelog
 
+## Kodi Mods 1.1.0 – 29 Dec 2026
+
+- **My Setup** (in the add-on's settings): choose a folder, on a NAS for example, then **Save My Setup** or **Put My Setup on This Box**. It covers every profile's Arctic Fuse 2 menus, rows, views, highlight colours and skin settings.
+- Each profile has its own named folder, the last 5 saves are kept, and restoring asks first and keeps a copy of what was there.
+- Never saved: PINs, Kodi's saved passwords and other add-ons' logins. A login inside an address in a menu file is taken out.
+- The skin builds its menus again by itself after a restore.
+
 ## Kodi Mods 1.0.4 – 29 Dec 2026
 
 - Family and Children's TV shows are separate playlists now, each with a new and a random one. 1.0.3 put them together.

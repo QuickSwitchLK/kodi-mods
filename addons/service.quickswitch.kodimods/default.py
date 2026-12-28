@@ -1,8 +1,15 @@
 # -*- coding: utf-8 -*-
-"""Kodi Mods, opened from the add-ons menu or the Check Now button: check straight away and say what happened."""
+"""Kodi Mods, opened from the add-ons menu or a button in its settings.
+No argument: check the skin straight away and say what happened. "save" or "restore": My Setup."""
+import sys
+
 import xbmc
 
 import mods
 
 if __name__ == "__main__":
-    mods.run(xbmc.Monitor(), always_say=True)
+    if len(sys.argv) > 1 and sys.argv[1] in ("save", "restore"):
+        import mysetup
+        mysetup.run(sys.argv[1])
+    else:
+        mods.run(xbmc.Monitor(), always_say=True)
