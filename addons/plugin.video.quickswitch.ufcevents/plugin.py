@@ -2,7 +2,7 @@
 """
 UFC Events.
   plugin://plugin.video.quickswitch.ufcevents/                 one folder per event, newest first
-  plugin://plugin.video.quickswitch.ufcevents/?event=<key>     that event's main card, prelims and early prelims
+  plugin://plugin.video.quickswitch.ufcevents/?event=<key>     that event's early prelims, prelims and main card
   &limit=<n>                                                   only the newest n events (default 50, 0 for all)
 """
 import json

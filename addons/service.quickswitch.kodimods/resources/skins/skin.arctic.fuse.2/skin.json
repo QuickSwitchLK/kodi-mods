@@ -4,6 +4,7 @@
     "mods": {
         "pin":     {"name": "Profile PIN Fix"},
         "loading": {"name": "Loading Messages"},
+        "smallbox": {"name": "Small Please Wait Box"},
         "wall":    {"name": "Wall Poster with Text", "rebuild_views": true}
     }
 }

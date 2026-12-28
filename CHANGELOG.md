@@ -1,5 +1,13 @@
 # Changelog
 
+## Kodi Mods 1.3.0 – 29 Dec 2026
+
+- New: **Small Please Wait Box**. The skin's "Generating content" message is a small box with a spinner in the top right corner, instead of a panel with a Cancel button sliding in. Every other message still uses the skin's own panel. It can be switched off in the settings.
+
+## UFC Events 1.0.1 – 29 Dec 2026
+
+- Inside an event, the parts run early prelims, prelims, main card. The event's own card still shows the main card's poster.
+
 ## Kodi Mods 1.2.2 – 29 Dec 2026
 
 - **My Setup** progress keeps moving: a count of the files and settings going in, seconds while the skin builds its menus, then a count of the add-on settings. The box comes back after the skin reloads.

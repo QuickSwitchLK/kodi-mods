@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+
+    <!-- Kodi Mods: the "Skin Variables, Generating content..." message is a small box in the corner. Every other dialog is the skin's own. -->
+    <controls>
+        <control type="group">
+            <!-- faded out rather than hidden: a hidden textbox never fills in its text, so there would be nothing to check -->
+            <animation effect="fade" start="100" end="0" time="0" condition="Window.IsActive(progressdialog) + [String.IsEmpty(Control.GetLabel(1)) | String.StartsWith(Control.GetLabel(1),Skin Variables)]">Conditional</animation>
+            <include>Dialog_Confirm_Side</include>
+        </control>
+
+        <!-- the skin's own small box, kept in the top right corner -->
+        <control type="group">
+            <visible>Window.IsActive(progressdialog) + String.StartsWith(Control.GetLabel(1),Skin Variables) + !Window.IsActive(DialogExtendedProgressBar.xml)</visible>
+            <animation effect="fade" start="0" end="100" time="300">Visible</animation>
+            <include>Dimension_DialogNotification</include>
+            <include content="Furniture_Busy_FloatingText">
+                <param name="mainlabel">Updating the Menus</param>
+                <param name="minilabel">$INFO[Control.GetLabel(9)]</param>
+            </include>
+            <include content="Furniture_Busy_Base">
+                <param name="hasspinner">true</param>
+                <param name="spinspinner">true</param>
+                <param name="icon">special://skin/extras/icons/kodi.png</param>
+            </include>
+        </control>
+    </controls>
+</window>

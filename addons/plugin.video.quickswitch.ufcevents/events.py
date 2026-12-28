@@ -13,7 +13,7 @@ def part(movie):
 
 
 def group(movies):
-    """List of events, newest first: {"key", "date", "main", "parts"}. Parts run main card, prelims, early prelims.
+    """List of events, newest first: {"key", "date", "main", "parts"}. Parts run early prelims, prelims, main card.
 
     Parts belong together when they share a release date and the name before the colon ("UFC 300"). Movies with no
     colon or no date still get a card of their own.
@@ -27,7 +27,7 @@ def group(movies):
         events.setdefault((date, name), []).append(m)
     out = []
     for (date, name), parts in events.items():
-        parts.sort(key=lambda m: (part(m), m["title"]))
-        out.append({"key": "{}|{}".format(date, name), "date": date, "main": parts[0], "parts": parts})
+        parts.sort(key=lambda m: (-part(m), m["title"]))
+        out.append({"key": "{}|{}".format(date, name), "date": date, "main": next((m for m in parts if part(m) == 1), parts[-1]), "parts": parts})
     out.sort(key=lambda e: (e["date"], e["key"]), reverse=True)
     return out

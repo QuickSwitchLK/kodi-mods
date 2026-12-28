@@ -1,5 +1,24 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
+<addon id="plugin.video.quickswitch.ufcevents" name="UFC Events" version="1.0.1" provider-name="QuickSwitchLK">
+  <requires>
+    <import addon="xbmc.python" version="3.0.1"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="plugin.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Your UFC movies as one card per event, newest first, with the main card and prelims inside.</summary>
+    <description lang="en_GB">Reads the UFC movies already in your Kodi library and groups the main card, prelims and early prelims of each event into one folder, newest event first. Made for home screen rows. Also holds playlists for the usual movie rows with UFC left out.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <source>https://github.com/QuickSwitchLK/kodi-mods</source>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+    <news>1.0.1 - Inside an event: early prelims, then prelims, then the main card.</news>
+  </extension>
+</addon>
 <addon id="plugin.video.quickswitch.ufcevents" name="UFC Events" version="1.0.0" provider-name="QuickSwitchLK">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
@@ -64,6 +83,26 @@
     <news>2.2.0 - Moved to the Kodi Mods repository. Copies the settings from the older version and switches it off. No other changes.</news>
   </extension>
 </addon>
+<addon id="service.quickswitch.kodimods" name="Kodi Mods" version="1.3.0" provider-name="QuickSwitchLK">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.service" library="service.py"/>
+  <extension point="xbmc.python.script" library="default.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Adds small fixes and extras to the Arctic Fuse 2 skin, and puts them back if they go missing.</summary>
+    <description lang="en_GB">Checks the Arctic Fuse 2 skin each time Kodi starts and puts these in place:[CR][CR]Profile PIN Fix: the first profile switch after a start always asks for the PIN.[CR]Loading Messages: says so while Kodi switches and loads profiles.[CR]Wall Poster with Text: a new view with smaller posters and the title underneath.[CR]My Setup: share one box's menus, skin and add-on settings with the others through a folder on a NAS, with backups to go back to.[CR][CR]The first three can be switched off in the settings, which puts the skin's own files back. Only works with Arctic Fuse 2 version 2.12.12.</description>
+    <platform>all</platform>
+    <license>MIT (add-on code), CC BY-NC-SA 4.0 (skin files, by jurialmunkey)</license>
+    <source>https://github.com/QuickSwitchLK/kodi-mods</source>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+    <news>1.3.0 - Small Please Wait Box: when the skin updates its menus, a small box with a spinner in the corner instead of the big panel.</news>
+  </extension>
+</addon>
 <addon id="service.quickswitch.kodimods" name="Kodi Mods" version="1.2.2" provider-name="QuickSwitchLK">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
@@ -122,26 +161,6 @@
       <icon>icon.png</icon>
     </assets>
     <news>1.2.0 - My Setup: one box is the Master and shares its setup. The other boxes are told, and choose what to take. Every box has its own dated backups to go back to.</news>
-  </extension>
-</addon>
-<addon id="service.quickswitch.kodimods" name="Kodi Mods" version="1.1.0" provider-name="QuickSwitchLK">
-  <requires>
-    <import addon="xbmc.python" version="3.0.0"/>
-  </requires>
-  <extension point="xbmc.service" library="service.py"/>
-  <extension point="xbmc.python.script" library="default.py">
-    <provides>executable</provides>
-  </extension>
-  <extension point="xbmc.addon.metadata">
-    <summary lang="en_GB">Adds small fixes and extras to the Arctic Fuse 2 skin, and puts them back if they go missing.</summary>
-    <description lang="en_GB">Checks the Arctic Fuse 2 skin each time Kodi starts and puts these in place:[CR][CR]Profile PIN Fix: the first profile switch after a start always asks for the PIN.[CR]Loading Messages: says so while Kodi switches and loads profiles.[CR]Wall Poster with Text: a new view with smaller posters and the title underneath.[CR]My Setup: saves every profile's menus and skin settings to a folder and puts them back.[CR][CR]The first three can be switched off in the settings, which puts the skin's own files back. Only works with Arctic Fuse 2 version 2.12.12.</description>
-    <platform>all</platform>
-    <license>MIT (add-on code), CC BY-NC-SA 4.0 (skin files, by jurialmunkey)</license>
-    <source>https://github.com/QuickSwitchLK/kodi-mods</source>
-    <assets>
-      <icon>icon.png</icon>
-    </assets>
-    <news>1.1.0 - My Setup: save every profile's menus, rows, views and Arctic Fuse 2 settings to a folder, on a NAS for example, and put them back on this or another box.</news>
   </extension>
 </addon>
 </addons>
