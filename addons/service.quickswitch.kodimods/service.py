@@ -18,6 +18,10 @@ class Monitor(xbmc.Monitor):
 
 if __name__ == "__main__":
     monitor = Monitor()
+    try:
+        mods.forget_menus()
+    except Exception as e:
+        mods.log("Forgetting the last profile's menus failed: {!r}".format(e), xbmc.LOGERROR)
     if not monitor.waitForAbort(5):
         mods.Mods().load_shared()
         first = True

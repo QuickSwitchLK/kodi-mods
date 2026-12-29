@@ -243,6 +243,21 @@ def reload_skin(monitor, rebuild):
     return True
 
 
+def forget_menus():
+    """Arctic Fuse 2's menu editor keeps the menus in memory, and they stay there when another profile opens. Changing a menu then
+    saved the last profile's one over this profile's. Without them in memory it reads this profile's own files again.
+    Kodi starts add-ons again for each profile, so this runs every time one opens."""
+    home, folder = xbmcgui.Window(10000), xbmcvfs.translatePath("special://skin/shortcuts/")
+    skin, names = xbmc.getSkinDir(), set()
+    for place in (folder, xbmcvfs.translatePath("special://profile/addon_data/script.skinvariables/nodes/{}/".format(skin)),
+                  xbmcvfs.translatePath("special://masterprofile/addon_data/script.skinvariables/nodes/{}/".format(skin))):
+        if os.path.isdir(place):
+            names.update(n for n in os.listdir(place) if n.startswith("skinvariables-shortcut-") and n.endswith(".json"))
+    for name in names:
+        home.clearProperty("SkinVariables.ShortcutsNode.{}-{}".format(skin, name))
+    home.setProperty("SkinVariables.ShortcutsNode.Reload", str(time.time()))
+
+
 def folder_pictures(mods):
     """The pictures on the list of sources. They need a restart, because Kodi only reads that list when a profile opens."""
     try:

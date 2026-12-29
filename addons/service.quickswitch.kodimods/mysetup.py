@@ -703,6 +703,10 @@ def do_goback(say):
     try:
         mine = own_folder()
         found = [(b.split(" - ", 1), mine + BACKUPS + b + "/") for b in backups(mine)]
+        shared = load_json(mine + SHARED + INFO) if is_master() else {}
+        if shared.get("profiles"):  # what the other boxes get is also a copy of this one
+            found.append(([shared["saved"], "Shared"], mine + SHARED))
+            found.sort(key=lambda f: f[0][0], reverse=True)
         last = load_json(LAST + INFO)
         if last.get("profiles") and last["saved"] not in [w[0] for w, _ in found]:  # one that never made it to the folder
             found.append(([last["saved"], last["why"] + " (On This Box)"], LAST))
@@ -722,7 +726,18 @@ def do_goback(say):
         return ""
     say(5, "Reading")
     info, files = load(found[which][1], say, "Reading")
-    picked, notes = choose("What Should Go Back?", info, files, all_on=True)
+    how = xbmcgui.Dialog().select("What Should Go Back?", ["Just the Menus, Rows and Views", "Let Me Choose"])
+    if how < 0:
+        return ""
+    picked, notes = (["menus"], "") if how == 0 else choose("What Should Go Back?", info, files, all_on=True)
+    if picked and len(info["profiles"]) > 1:
+        names = list(info["profiles"])
+        which = xbmcgui.Dialog().select("For Which Profile?", ["Only " + n for n in names] + ["All of Them"])
+        if which < 0:
+            return ""
+        if which < len(names):
+            info["profiles"] = {names[which]: info["profiles"][names[which]]}
+            notes = "[CR]".join(n for n in (notes, "Only for {}.".format(names[which])) if n)
     if not picked or not xbmcgui.Dialog().yesno(
             "Go Back to This Backup?", "{} thing{} will go back to how they were on {}. What's here now is backed up first.{}".format(
                 len(picked), "" if len(picked) == 1 else "s", nice(info["saved"]), "[CR]" + notes if notes else ""), nolabel="Cancel", yeslabel="Go Ahead"):

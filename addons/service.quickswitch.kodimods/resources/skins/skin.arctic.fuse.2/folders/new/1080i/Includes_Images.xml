@@ -291,6 +291,7 @@
     </variable>
 
     <variable name="Image_CropLogo">
+        <value condition="$EXP[Exp_KodiMods_RowBelow]">$VAR[Image_KodiMods_RowCropLogo]</value>
         <!-- Kodi Mods: Folder Pictures -->
         <value condition="String.Contains(ListItem.Art(thumb),kodimods/resources/folders/)">$INFO[ListItem.Art(thumb),,-logo.png]</value>
         <value condition="!String.IsEmpty(Window(Home).Property(TMDBHelper.ListItem.CropImage))">$INFO[Window(Home).Property(TMDBHelper.ListItem.CropImage)]</value>
@@ -309,6 +310,168 @@
         <value condition="!String.IsEmpty(Container(7000).ListItem.Icon)">$INFO[Container(7000).ListItem.Icon]</value>
     </variable>
 
+    <!-- Kodi Mods: up on the home menu, the row underneath has one of our pictures -->
+    <expression name="Exp_KodiMods_RowBelow">[[Window.IsVisible(home) + Control.HasFocus(300)] + [[String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),601) + String.Contains(Container(601).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),602) + String.Contains(Container(602).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),603) + String.Contains(Container(603).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),604) + String.Contains(Container(604).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),605) + String.Contains(Container(605).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1601) + String.Contains(Container(1601).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1602) + String.Contains(Container(1602).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1603) + String.Contains(Container(1603).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1604) + String.Contains(Container(1604).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1605) + String.Contains(Container(1605).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2601) + String.Contains(Container(2601).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2602) + String.Contains(Container(2602).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2603) + String.Contains(Container(2603).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2604) + String.Contains(Container(2604).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2605) + String.Contains(Container(2605).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3601) + String.Contains(Container(3601).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3602) + String.Contains(Container(3602).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3603) + String.Contains(Container(3603).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3604) + String.Contains(Container(3604).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3605) + String.Contains(Container(3605).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4601) + String.Contains(Container(4601).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4602) + String.Contains(Container(4602).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4603) + String.Contains(Container(4603).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4604) + String.Contains(Container(4604).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4605) + String.Contains(Container(4605).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5601) + String.Contains(Container(5601).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5602) + String.Contains(Container(5602).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5603) + String.Contains(Container(5603).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5604) + String.Contains(Container(5604).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5605) + String.Contains(Container(5605).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6601) + String.Contains(Container(6601).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6602) + String.Contains(Container(6602).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6603) + String.Contains(Container(6603).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6604) + String.Contains(Container(6604).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6605) + String.Contains(Container(6605).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7601) + String.Contains(Container(7601).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7602) + String.Contains(Container(7602).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7603) + String.Contains(Container(7603).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7604) + String.Contains(Container(7604).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7605) + String.Contains(Container(7605).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8601) + String.Contains(Container(8601).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8602) + String.Contains(Container(8602).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8603) + String.Contains(Container(8603).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8604) + String.Contains(Container(8604).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8605) + String.Contains(Container(8605).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9601) + String.Contains(Container(9601).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9602) + String.Contains(Container(9602).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9603) + String.Contains(Container(9603).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9604) + String.Contains(Container(9604).ListItem.Art(thumb),kodimods/resources/folders/)] | [String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9605) + String.Contains(Container(9605).ListItem.Art(thumb),kodimods/resources/folders/)]]]</expression>
+
+    <variable name="Image_KodiMods_RowBackground">
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),601)">$INFO[Container(601).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),602)">$INFO[Container(602).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),603)">$INFO[Container(603).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),604)">$INFO[Container(604).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),605)">$INFO[Container(605).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1601)">$INFO[Container(1601).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1602)">$INFO[Container(1602).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1603)">$INFO[Container(1603).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1604)">$INFO[Container(1604).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1605)">$INFO[Container(1605).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2601)">$INFO[Container(2601).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2602)">$INFO[Container(2602).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2603)">$INFO[Container(2603).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2604)">$INFO[Container(2604).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2605)">$INFO[Container(2605).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3601)">$INFO[Container(3601).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3602)">$INFO[Container(3602).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3603)">$INFO[Container(3603).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3604)">$INFO[Container(3604).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3605)">$INFO[Container(3605).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4601)">$INFO[Container(4601).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4602)">$INFO[Container(4602).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4603)">$INFO[Container(4603).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4604)">$INFO[Container(4604).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4605)">$INFO[Container(4605).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5601)">$INFO[Container(5601).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5602)">$INFO[Container(5602).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5603)">$INFO[Container(5603).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5604)">$INFO[Container(5604).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5605)">$INFO[Container(5605).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6601)">$INFO[Container(6601).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6602)">$INFO[Container(6602).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6603)">$INFO[Container(6603).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6604)">$INFO[Container(6604).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6605)">$INFO[Container(6605).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7601)">$INFO[Container(7601).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7602)">$INFO[Container(7602).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7603)">$INFO[Container(7603).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7604)">$INFO[Container(7604).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7605)">$INFO[Container(7605).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8601)">$INFO[Container(8601).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8602)">$INFO[Container(8602).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8603)">$INFO[Container(8603).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8604)">$INFO[Container(8604).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8605)">$INFO[Container(8605).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9601)">$INFO[Container(9601).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9602)">$INFO[Container(9602).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9603)">$INFO[Container(9603).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9604)">$INFO[Container(9604).ListItem.Art(thumb),,-blur.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9605)">$INFO[Container(9605).ListItem.Art(thumb),,-blur.jpg]</value>
+    </variable>
+
+    <variable name="Image_KodiMods_RowForeground">
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),601)">$INFO[Container(601).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),602)">$INFO[Container(602).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),603)">$INFO[Container(603).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),604)">$INFO[Container(604).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),605)">$INFO[Container(605).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1601)">$INFO[Container(1601).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1602)">$INFO[Container(1602).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1603)">$INFO[Container(1603).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1604)">$INFO[Container(1604).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1605)">$INFO[Container(1605).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2601)">$INFO[Container(2601).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2602)">$INFO[Container(2602).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2603)">$INFO[Container(2603).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2604)">$INFO[Container(2604).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2605)">$INFO[Container(2605).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3601)">$INFO[Container(3601).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3602)">$INFO[Container(3602).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3603)">$INFO[Container(3603).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3604)">$INFO[Container(3604).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3605)">$INFO[Container(3605).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4601)">$INFO[Container(4601).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4602)">$INFO[Container(4602).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4603)">$INFO[Container(4603).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4604)">$INFO[Container(4604).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4605)">$INFO[Container(4605).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5601)">$INFO[Container(5601).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5602)">$INFO[Container(5602).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5603)">$INFO[Container(5603).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5604)">$INFO[Container(5604).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5605)">$INFO[Container(5605).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6601)">$INFO[Container(6601).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6602)">$INFO[Container(6602).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6603)">$INFO[Container(6603).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6604)">$INFO[Container(6604).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6605)">$INFO[Container(6605).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7601)">$INFO[Container(7601).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7602)">$INFO[Container(7602).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7603)">$INFO[Container(7603).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7604)">$INFO[Container(7604).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7605)">$INFO[Container(7605).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8601)">$INFO[Container(8601).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8602)">$INFO[Container(8602).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8603)">$INFO[Container(8603).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8604)">$INFO[Container(8604).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8605)">$INFO[Container(8605).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9601)">$INFO[Container(9601).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9602)">$INFO[Container(9602).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9603)">$INFO[Container(9603).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9604)">$INFO[Container(9604).ListItem.Art(thumb),,-background.jpg]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9605)">$INFO[Container(9605).ListItem.Art(thumb),,-background.jpg]</value>
+    </variable>
+
+    <variable name="Image_KodiMods_RowCropLogo">
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),601)">$INFO[Container(601).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),602)">$INFO[Container(602).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),603)">$INFO[Container(603).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),604)">$INFO[Container(604).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),605)">$INFO[Container(605).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1601)">$INFO[Container(1601).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1602)">$INFO[Container(1602).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1603)">$INFO[Container(1603).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1604)">$INFO[Container(1604).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),1605)">$INFO[Container(1605).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2601)">$INFO[Container(2601).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2602)">$INFO[Container(2602).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2603)">$INFO[Container(2603).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2604)">$INFO[Container(2604).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),2605)">$INFO[Container(2605).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3601)">$INFO[Container(3601).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3602)">$INFO[Container(3602).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3603)">$INFO[Container(3603).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3604)">$INFO[Container(3604).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),3605)">$INFO[Container(3605).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4601)">$INFO[Container(4601).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4602)">$INFO[Container(4602).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4603)">$INFO[Container(4603).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4604)">$INFO[Container(4604).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),4605)">$INFO[Container(4605).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5601)">$INFO[Container(5601).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5602)">$INFO[Container(5602).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5603)">$INFO[Container(5603).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5604)">$INFO[Container(5604).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),5605)">$INFO[Container(5605).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6601)">$INFO[Container(6601).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6602)">$INFO[Container(6602).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6603)">$INFO[Container(6603).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6604)">$INFO[Container(6604).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),6605)">$INFO[Container(6605).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7601)">$INFO[Container(7601).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7602)">$INFO[Container(7602).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7603)">$INFO[Container(7603).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7604)">$INFO[Container(7604).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),7605)">$INFO[Container(7605).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8601)">$INFO[Container(8601).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8602)">$INFO[Container(8602).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8603)">$INFO[Container(8603).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8604)">$INFO[Container(8604).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),8605)">$INFO[Container(8605).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9601)">$INFO[Container(9601).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9602)">$INFO[Container(9602).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9603)">$INFO[Container(9603).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9604)">$INFO[Container(9604).ListItem.Art(thumb),,-logo.png]</value>
+        <value condition="String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9605)">$INFO[Container(9605).ListItem.Art(thumb),,-logo.png]</value>
+    </variable>
+
     <!-- Kodi Mods: Folder Pictures, the wide one for the panel in List Basic -->
     <variable name="Image_KodiMods_Panel">
         <value condition="String.Contains(ListItem.Art(thumb),kodimods/resources/folders/)">$INFO[ListItem.Art(thumb),,-wide.jpg]</value>
@@ -316,6 +479,7 @@
     </variable>
 
     <variable name="Image_Background">
+        <value condition="$EXP[Exp_KodiMods_RowBelow]">$VAR[Image_KodiMods_RowBackground]</value>
         <!-- Kodi Mods: Folder Pictures -->
         <value condition="String.Contains(ListItem.Art(thumb),kodimods/resources/folders/)">$INFO[ListItem.Art(thumb),,-blur.jpg]</value>
         <value condition="$EXP[Exp_BackgroundArtwork_IsSimple]">$INFO[Window(Home).Property(TMDbHelper.SimpleBackground.BlurImage)]</value>
@@ -323,6 +487,7 @@
     </variable>
 
     <variable name="Image_Foreground">
+        <value condition="$EXP[Exp_KodiMods_RowBelow]">$VAR[Image_KodiMods_RowForeground]</value>
         <!-- Kodi Mods: Folder Pictures -->
         <value condition="String.Contains(ListItem.Art(thumb),kodimods/resources/folders/) + [Control.IsVisible(552) | Control.IsVisible(553)]">$INFO[ListItem.Art(thumb),,-blur.jpg]</value>
         <value condition="String.Contains(ListItem.Art(thumb),kodimods/resources/folders/)">$INFO[ListItem.Art(thumb),,-background.jpg]</value>

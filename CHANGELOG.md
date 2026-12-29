@@ -1,5 +1,11 @@
 # Changelog
 
+## Kodi Mods 1.7.3 – 29 Dec 2026
+
+- **Menus no longer cross over between profiles.** Arctic Fuse 2's menu editor keeps the menu in memory when another profile opens. Changing a menu then saved the first profile's menu over the second's. It's now cleared every time a profile opens.
+- **Go Back to a Backup** can bring back just the menus, and just one profile. On the Master, the setup it last shared is in the list too.
+- **Folder Pictures:** the background and title logo stay on screen when you go back up to the home menu, instead of changing to plain text.
+
 ## Kodi Mods 1.7.2 – 29 Dec 2026
 
 - Folder Pictures now work in rows of folders made by hand in the skin's menus. The background and title logo didn't show there, because the skin saves a picked picture's address in a form they can't be worked out from. That's tidied up at each start.
