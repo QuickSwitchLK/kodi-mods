@@ -37,6 +37,12 @@ if __name__ == "__main__":
                     mysetup.at_start(monitor)
                 except Exception as e:
                     mods.log("Looking for a new setup failed: {!r}".format(e), xbmc.LOGERROR)
+            try:
+                if mods.Mods().on("folders") and mods.Mods().on("infolders"):
+                    import infolders
+                    infolders.check(monitor)
+            except Exception as e:  # only the kind of error: the text could hold an address
+                mods.log("Copying pictures into folders failed: " + type(e).__name__, xbmc.LOGERROR)
             while not monitor.changed.is_set():
                 if monitor.waitForAbort(2):
                     raise SystemExit

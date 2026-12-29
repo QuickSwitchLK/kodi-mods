@@ -27,7 +27,7 @@ For **Arctic Fuse 2 version 2.12.12**. It checks the skin each time Kodi starts,
 
 Each one has a switch in the add-on's settings. Switching it off puts the skin's own files back, so do that **before** uninstalling the add-on.
 
-Folder Pictures also works for real folders that hold their own pictures. **[Get Folder Pictures](folder-pictures/README.md)** copies a set in with a double-click.
+Folder Pictures also works for real folders that hold their own pictures. It copies a set into the Movies, Pictures, Reality TV and Scenes folders inside a source called My Multimedia, and never replaces a picture you put there yourself. If Kodi can't write there, **[Get Folder Pictures](folder-pictures/README.md)** does it from a Windows PC with a double-click.
 
 **My Setup** (in the add-on's settings) shares one box's setup with your others through a folder, on a NAS for example:
 

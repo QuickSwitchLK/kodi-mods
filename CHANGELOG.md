@@ -1,5 +1,12 @@
 # Changelog
 
+## Kodi Mods 1.8.0 – 29 Dec 2026
+
+- **Folder Pictures** now copies its pictures into real folders by itself. Each time a profile with a source called **My Multimedia** opens, it looks for the folders it has pictures for (Movies, Pictures, Reality TV and Scenes) and copies in any that are missing.
+- It replaces its own older pictures with newer ones. A picture somebody else put there is left alone, and nothing is ever deleted.
+- If Kodi's login can only read there, it says so once and leaves the folder as it is.
+- There's a switch for it in the settings: **Copy Pictures into the My Multimedia Folders**.
+
 ## Folder Pictures Script – 29 Dec 2026
 
 - New: **[Get Folder Pictures](folder-pictures/README.md)**, a file for Windows. Put it in the folder that holds your folders and double-click it, and it copies in the newest pictures. The pictures are in this repository now.

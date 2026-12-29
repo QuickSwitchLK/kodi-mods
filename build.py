@@ -32,6 +32,26 @@ def zipped(folder):
     return buf.getvalue()
 
 
+def folder_pictures():
+    """The pictures for real folders are in two places, and Kodi Mods has to know every one it ever sent out."""
+    top, script = os.path.join(HERE, "addons", "service.quickswitch.kodimods", "resources", "infolders"), os.path.join(HERE, "folder-pictures")
+    with open(os.path.join(top, "ours.txt")) as f:
+        ours, wrong = f.read().split(), []
+    for base, _, names in os.walk(top):
+        for name in names:
+            rel = os.path.relpath(os.path.join(base, name), top)
+            if rel == "ours.txt":
+                continue
+            with open(os.path.join(top, rel), "rb") as f:
+                data = f.read()
+            if hashlib.sha256(data).hexdigest() not in ours:
+                wrong.append(rel + ": add its sha256 to ours.txt, and keep the old ones")
+            other = os.path.join(script, rel)
+            if not os.path.isfile(other) or open(other, "rb").read() != data:
+                wrong.append(rel + ": not the same as in folder-pictures/")
+    return wrong
+
+
 def older(addon, version):
     """Zips of earlier versions that are already in repo/, newest first."""
     number = lambda v: tuple(int(x) for x in v.split("."))
@@ -85,6 +105,9 @@ if __name__ == "__main__":
     bad = private()
     if bad:
         sys.exit("Looks private, not for this repository:\n  " + "\n  ".join(bad))
+    wrong = folder_pictures()
+    if wrong:
+        sys.exit("Folder pictures:\n  " + "\n  ".join(wrong))
     files = build()
     now = {os.path.relpath(os.path.join(b, f), OUT).replace(os.sep, "/") for b, _, fs in os.walk(OUT) for f in fs}
     def current(n):
