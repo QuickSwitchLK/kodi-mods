@@ -1,5 +1,9 @@
 # Changelog
 
+## Folder Pictures Script – 29 Dec 2026
+
+- New: **[Get Folder Pictures](folder-pictures/README.md)**, a file for Windows. Put it in the folder that holds your folders and double-click it, and it copies in the newest pictures. The pictures are in this repository now.
+
 ## Kodi Mods 1.7.5 – 29 Dec 2026
 
 - **Folder Pictures** have wide pictures for rows set to **Landscape**. Before, those rows only had the square to show.
