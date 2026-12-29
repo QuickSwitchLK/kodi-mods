@@ -22,6 +22,7 @@ For **Arctic Fuse 2 version 2.12.12**. It checks the skin each time Kodi starts,
 | Loading Messages | "Please Wait" on screen while Kodi switches and loads profiles |
 | Small Please Wait Box | A small box with a spinner in the corner while the skin updates its menus, instead of the big panel with Cancel |
 | Letters While You Skip | # and A to Z in place of the scroll bar while you skip by letter, with the letter you're on lit up |
+| Folder Pictures | A neon square, background and title logo for each source in Files that has a name it knows |
 | Wall Poster with Text | A new view: smaller posters, 7, 8 or 9 across, with the title underneath. Long titles scroll when highlighted |
 
 Each one has a switch in the add-on's settings. Switching it off puts the skin's own files back, so do that **before** uninstalling the add-on.

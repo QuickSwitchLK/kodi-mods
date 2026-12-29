@@ -1,5 +1,12 @@
 # Changelog
 
+## Kodi Mods 1.7.0 – 29 Dec 2026
+
+- New: **Folder Pictures**. The list of sources in Files gets a neon square for each one, with its own background and title logo when you land on it. Works in every view, in every profile on the box.
+- It goes by the source's name. A source it doesn't know, or one with a picture somebody chose, is left alone.
+- Nothing is put in the shared folders. Kodi reads its list of sources when it starts, so it asks for one restart.
+- Switching it off takes the pictures out again and puts the skin's own files back.
+
 ## Kodi Mods 1.6.0 – 29 Dec 2026
 
 - New in **My Setup**: **Set Up a New Box**. From a fresh Kodi with Arctic Fuse 2 and this add-on, it asks for the folder and which box this is, installs the add-ons you tick, makes the Master's profiles, and puts on its menus, settings, logins, dates and Celsius.

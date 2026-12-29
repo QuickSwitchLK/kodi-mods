@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="service.quickswitch.kodimods" name="Kodi Mods" version="1.6.0" provider-name="QuickSwitchLK">
+<addon id="service.quickswitch.kodimods" name="Kodi Mods" version="1.7.0" provider-name="QuickSwitchLK">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -16,6 +16,6 @@
     <assets>
       <icon>icon.png</icon>
     </assets>
-    <news>1.6.0 - Set Up a New Box: installs the add-ons you tick, makes the profiles and puts the shared setup on, from a fresh Kodi. The Master has to share again first.</news>
+    <news>1.7.0 - Folder Pictures: a neon picture, background and title logo for your sources in Files. Restart Kodi once after it says so.</news>
   </extension>
 </addon>

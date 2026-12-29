@@ -23,7 +23,7 @@ import letters
 ADDON_ID = "service.quickswitch.kodimods"
 # files that change with the number of posters across
 SIZED = ("Includes_KodiMods.xml", "skinviewtypes.json")
-SHARED = ("mod_pin", "mod_loading", "mod_smallbox", "mod_letters", "mod_wall", "posters_across", "notify", "setup_folder", "box_name",
+SHARED = ("mod_pin", "mod_loading", "mod_smallbox", "mod_letters", "mod_wall", "mod_folders", "posters_across", "notify", "setup_folder", "box_name",
           "is_master", "tell_new")
 # space across, space down, poster width, poster height
 # space down stays at 350, the same as the skin's own Wall Poster view: exactly two rows, with no slice of a third underneath
@@ -243,8 +243,23 @@ def reload_skin(monitor, rebuild):
     return True
 
 
+def folder_pictures(mods):
+    """The pictures on the list of sources. They need a restart, because Kodi only reads that list when a profile opens."""
+    try:
+        import folders
+        if folders.check(mods.on("folders")):
+            mods.notify("Restart Kodi to {} the Folder Pictures".format("see" if mods.on("folders") else "remove"))
+    except Exception as e:  # the skin changes still go ahead
+        log("Folder Pictures failed: {!r}".format(type(e)), xbmc.LOGERROR)
+
+
 def run(monitor, always_say=False):
     mods = Mods()
+    skins(mods, monitor, always_say)
+    folder_pictures(mods)
+
+
+def skins(mods, monitor, always_say):
     for skin_id, r in mods.check():
         if r["problem"]:
             log(r["problem"], xbmc.LOGWARNING)
