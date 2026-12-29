@@ -1,5 +1,10 @@
 # Changelog
 
+## Kodi Mods 1.7.4 – 29 Dec 2026
+
+- **Folder Pictures** also work for real folders that hold their own pictures, both in a row on the home screen or a hub page and inside Files. The folder needs all five: `folder.jpg` (square), `fanart.jpg` (background), `fanart-soft.jpg` (soft glow), `banner.jpg` and `clearlogo.png` (title logo). Don't add a `poster.jpg`.
+- **Known limit:** the skin can't check whether `clearlogo.png` is there. In a row, a folder that has `folder.jpg` but no `clearlogo.png` shows no large title. The name under its square still shows.
+
 ## Kodi Mods 1.7.3 – 29 Dec 2026
 
 - **Menus no longer cross over between profiles.** Arctic Fuse 2's menu editor keeps the menu in memory when another profile opens. Changing a menu then saved the first profile's menu over the second's. It's now cleared every time a profile opens.

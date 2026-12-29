@@ -81,7 +81,7 @@
         <param name="colordiffuse">main_fg</param>
         <param name="container" />
         <param name="width">info_title_w</param>
-        <param name="mainlogo_visible">[!String.IsEmpty(Window(Home).Property(TMDBHelper.ListItem.CropImage)) | String.Contains(ListItem.Art(thumb),kodimods/resources/folders/) | $EXP[Exp_KodiMods_RowBelow]]</param>
+        <param name="mainlogo_visible">[!String.IsEmpty(Window(Home).Property(TMDBHelper.ListItem.CropImage)) | String.Contains(ListItem.Art(thumb),kodimods/resources/folders/) | $EXP[Exp_KodiMods_RowBelow] | $EXP[Exp_KodiMods_FolderLogo]]</param>
         <param name="mainlogo_texture">$VAR[Image_CropLogo]</param>
         <param name="left">0</param>
         <definition>
