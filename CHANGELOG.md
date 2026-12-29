@@ -1,5 +1,9 @@
 # Changelog
 
+## Kodi Mods 1.10.1 – 30 Dec 2026
+
+- **Fixed:** a folder further down inside a menu row, such as a locked one, kept asking for its old picture after 1.10.0. Every level of a menu is checked now.
+
 ## Kodi Mods 1.10.0 – 29 Dec 2026
 
 - **Folder Pictures** knows 12 more folder names: My New TV Series, My New Music, My New Radarr, Lidarr, Sportarr and JDownloader Downloads, My New Game ROMs, and My Clean TV Series, Music, Books, UFC and Entertainment.

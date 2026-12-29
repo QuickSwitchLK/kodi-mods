@@ -101,9 +101,8 @@ def menu_items(node, on, plain):
     elif not on and OURS in unquote(icon):
         node["icon"] = plain.get(key, "special://skin/media/DefaultNetwork.png")
         count += 1
-    for part in ("submenu", "widgets"):
-        count += menu_items(node.get(part), on, plain)
-    return count
+    # everything inside it as well: some add-ons keep a menu's own items further down than submenu and widgets
+    return count + sum(menu_items(x, on, plain) for x in list(node.values()) if isinstance(x, (dict, list)))
 
 
 def menus(folder, on, mysetup):
