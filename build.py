@@ -82,6 +82,16 @@ def build():
                 data = files[root.get("id") + "/" + old] = f.read()
             text = zipfile.ZipFile(io.BytesIO(data)).read(root.get("id") + "/addon.xml").decode("utf-8")
             listing.append(re.sub(r"^\s*<\?xml[^>]*\?>\s*", "", text).strip())
+    ready = {}
+    for addon in os.listdir(OUT) if os.path.isdir(OUT) else []:
+        if addon in [os.path.basename(f) for f in folders] or not os.path.isdir(os.path.join(OUT, addon)):
+            continue
+        for name in os.listdir(os.path.join(OUT, addon)):
+            with open(os.path.join(OUT, addon, name), "rb") as f:
+                files[addon + "/" + name] = f.read()
+            if name.endswith(".zip"):
+                ready[addon + "/" + name] = zipfile.ZipFile(os.path.join(OUT, addon, name)).read(addon + "/addon.xml").decode("utf-8")
+    listing += [re.sub(r"^\s*<\?xml[^>]*\?>\s*", "", ready[name]).strip() for name in sorted(ready, reverse=True)]
     files["addons.xml"] = ("\n".join(listing) + "\n</addons>\n").encode("utf-8")
     files["addons.xml.md5"] = hashlib.md5(files["addons.xml"]).hexdigest().encode()
     return files

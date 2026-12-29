@@ -1,5 +1,9 @@
 # Changelog
 
+## Kodi Mods 1.8.1 – 29 Dec 2026
+
+- An add-on can ask for its settings to stay on the box. Sharing, backups and the list of add-ons for a new box all leave it out.
+
 ## Kodi Mods 1.8.0 – 29 Dec 2026
 
 - **Folder Pictures** now copies its pictures into real folders by itself. Each time a profile with a source called **My Multimedia** opens, it looks for the folders it has pictures for (Movies, Pictures, Reality TV and Scenes) and copies in any that are missing.

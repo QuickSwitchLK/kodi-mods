@@ -305,6 +305,11 @@ def skin_files(data):
             yield name
 
 
+def stays_here(addon):
+    """An add-on with this file in it asks for its settings never to leave the box."""
+    return xbmcvfs.exists("special://home/addons/{}/resources/not-shared".format(addon))
+
+
 def addon_files(folder):
     names = [n for n in files_in(folder, SKIP_FOLDERS) if n != "status.json" and n.lower().endswith(SMALL_FILES) and not re.search(r'[<>:"|?*\\]', n)]
     return [n for n in names if xbmcvfs.Stat(folder + n).st_size() <= BIGGEST][:MOST]
@@ -340,7 +345,7 @@ def collect(why, say):
         for rel in skin_files(data):
             files[sub + MENUS_AND_SKIN + rel] = cleaned(rel, read(data + rel))
         for addon in sorted(folders_in(data)):
-            if addon in names and addon not in NOT_ADDONS and not addon.startswith(("skin.", "resource.")):
+            if addon in names and addon not in NOT_ADDONS and not addon.startswith(("skin.", "resource.")) and not stays_here(addon):
                 for rel in addon_files(data + addon + "/"):
                     content = read(data + addon + "/" + rel)
                     if rel == "settings.xml":

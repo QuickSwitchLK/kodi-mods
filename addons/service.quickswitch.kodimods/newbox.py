@@ -76,7 +76,7 @@ def added_by_hand():
     return {a["addonid"]: names.get(a["addonid"], a["addonid"]) for a in every
             if not a["path"].startswith(own) and a["addonid"] not in came_along and a["addonid"] not in ms.NOT_ADDONS + ms.BOX_ONLY
             and not a["addonid"].startswith(("skin.", "script.module.", "resource.language.", "repository.xbmc"))
-            and a["type"] != "xbmc.python.module"}
+            and a["type"] != "xbmc.python.module" and not ms.stays_here(a["addonid"])}
 
 
 # --- on the new box ---
