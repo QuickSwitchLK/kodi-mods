@@ -1,5 +1,10 @@
 # Changelog
 
+## Kodi Mods 1.7.5 – 29 Dec 2026
+
+- **Folder Pictures** have wide pictures for rows set to **Landscape**. Before, those rows only had the square to show.
+- Real folders that hold their own pictures need one more file for this: `landscape.jpg`.
+
 ## Kodi Mods 1.7.4 – 29 Dec 2026
 
 - **Folder Pictures** also work for real folders that hold their own pictures, both in a row on the home screen or a hub page and inside Files. The folder needs all five: `folder.jpg` (square), `fanart.jpg` (background), `fanart-soft.jpg` (soft glow), `banner.jpg` and `clearlogo.png` (title logo). Don't add a `poster.jpg`.
