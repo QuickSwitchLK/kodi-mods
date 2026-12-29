@@ -1,5 +1,13 @@
 # Changelog
 
+## Kodi Mods 1.6.0 – 29 Dec 2026
+
+- New in **My Setup**: **Set Up a New Box**. From a fresh Kodi with Arctic Fuse 2 and this add-on, it asks for the folder and which box this is, installs the add-ons you tick, makes the Master's profiles, and puts on its menus, settings, logins, dates and Celsius.
+- **Never copied:** PINs, Trakt sign-ins, sound, screen and Harmony Helper. The new profiles start with the sound and screen settings the new box already has.
+- It stops before changing anything if the two boxes have different versions of Kodi, and asks if the skin is a different version.
+- If the profiles aren't there after the restart, it offers to try again, or shows how to add them by hand.
+- **Share My Setup** has to be pressed again on the Master first, because the button needs a few more details in there.
+
 ## Kodi Mods 1.5.2 – 29 Dec 2026
 
 - **Small Please Wait Box** now says Generating Content, Please Wait. The big panel no longer flashes up for a moment as it closes.

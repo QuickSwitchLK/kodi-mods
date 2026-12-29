@@ -133,6 +133,26 @@
     <news>2.2.0 - Moved to the Kodi Mods repository. Copies the settings from the older version and switches it off. No other changes.</news>
   </extension>
 </addon>
+<addon id="service.quickswitch.kodimods" name="Kodi Mods" version="1.6.0" provider-name="QuickSwitchLK">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.service" library="service.py"/>
+  <extension point="xbmc.python.script" library="default.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Adds small fixes and extras to the Arctic Fuse 2 skin, and puts them back if they go missing.</summary>
+    <description lang="en_GB">Checks the Arctic Fuse 2 skin each time Kodi starts and puts these in place:[CR][CR]Profile PIN Fix: the first profile switch after a start always asks for the PIN.[CR]Loading Messages: says so while Kodi switches and loads profiles.[CR]Wall Poster with Text: a new view with smaller posters and the title underneath.[CR]My Setup: share one box's menus, skin and add-on settings with the others through a folder on a NAS, with backups to go back to.[CR][CR]The first three can be switched off in the settings, which puts the skin's own files back. Only works with Arctic Fuse 2 version 2.12.12.</description>
+    <platform>all</platform>
+    <license>MIT (add-on code), CC BY-NC-SA 4.0 (skin files, by jurialmunkey)</license>
+    <source>https://github.com/QuickSwitchLK/kodi-mods</source>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+    <news>1.6.0 - Set Up a New Box: installs the add-ons you tick, makes the profiles and puts the shared setup on, from a fresh Kodi. The Master has to share again first.</news>
+  </extension>
+</addon>
 <addon id="service.quickswitch.kodimods" name="Kodi Mods" version="1.5.2" provider-name="QuickSwitchLK">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
@@ -191,26 +211,6 @@
       <icon>icon.png</icon>
     </assets>
     <news>1.5.0 - Letters While You Skip: # and A to Z where the scroll bar goes, with the letter you are on lit up.</news>
-  </extension>
-</addon>
-<addon id="service.quickswitch.kodimods" name="Kodi Mods" version="1.4.0" provider-name="QuickSwitchLK">
-  <requires>
-    <import addon="xbmc.python" version="3.0.0"/>
-  </requires>
-  <extension point="xbmc.service" library="service.py"/>
-  <extension point="xbmc.python.script" library="default.py">
-    <provides>executable</provides>
-  </extension>
-  <extension point="xbmc.addon.metadata">
-    <summary lang="en_GB">Adds small fixes and extras to the Arctic Fuse 2 skin, and puts them back if they go missing.</summary>
-    <description lang="en_GB">Checks the Arctic Fuse 2 skin each time Kodi starts and puts these in place:[CR][CR]Profile PIN Fix: the first profile switch after a start always asks for the PIN.[CR]Loading Messages: says so while Kodi switches and loads profiles.[CR]Wall Poster with Text: a new view with smaller posters and the title underneath.[CR]My Setup: share one box's menus, skin and add-on settings with the others through a folder on a NAS, with backups to go back to.[CR][CR]The first three can be switched off in the settings, which puts the skin's own files back. Only works with Arctic Fuse 2 version 2.12.12.</description>
-    <platform>all</platform>
-    <license>MIT (add-on code), CC BY-NC-SA 4.0 (skin files, by jurialmunkey)</license>
-    <source>https://github.com/QuickSwitchLK/kodi-mods</source>
-    <assets>
-      <icon>icon.png</icon>
-    </assets>
-    <news>1.4.0 - My Setup also shares the Kodi Mods settings: Posters Across and the switch for each fix. The folder, box name and Master switch stay with each box.</news>
   </extension>
 </addon>
 </addons>

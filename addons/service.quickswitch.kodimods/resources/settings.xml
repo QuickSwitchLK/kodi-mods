@@ -19,6 +19,7 @@
     <setting type="sep"/>
     <setting type="action" label="Share My Setup" action="RunScript(service.quickswitch.kodimods,share)" option="close" visible="eq(-3,true)"/>
     <setting type="action" label="Get Setup from the Master" action="RunScript(service.quickswitch.kodimods,get)" option="close" visible="eq(-4,false)"/>
+    <setting type="action" label="Set Up a New Box" action="RunScript(service.quickswitch.kodimods,newbox)" option="close" visible="eq(-5,false)"/>
     <setting type="action" label="Back Up This Box" action="RunScript(service.quickswitch.kodimods,backup)" option="close"/>
     <setting type="action" label="Go Back to a Backup" action="RunScript(service.quickswitch.kodimods,goback)" option="close"/>
   </category>

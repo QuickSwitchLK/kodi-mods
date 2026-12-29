@@ -260,8 +260,17 @@ def master():
     return None, ""
 
 
+PLANNED = {}  # while a new box is being set up: the profiles it's about to have
+
+
+def this_profile():
+    return next(iter(PLANNED)) if PLANNED else xbmc.getInfoLabel("System.ProfileName")
+
+
 def profiles():
     """Name and folder of each profile on this box."""
+    if PLANNED:
+        return dict(PLANNED)
     tree = ET.fromstring(read("special://masterprofile/profiles.xml") or b"<profiles/>")
     found = {}
     for p in tree.findall("profile"):
@@ -322,6 +331,7 @@ def cleaned(rel, data):
 
 def collect(why, say):
     """Everything this box has, as the description and a dict of files."""
+    import newbox
     names, files, found, addons = installed(), {}, {}, {}
     for i, (name, home) in enumerate(profiles().items()):
         say(5 + 10 * i, "Reading " + name)
@@ -348,7 +358,8 @@ def collect(why, say):
     if not any(NODES + SKIN in rel for rel in files):
         raise Problem("No Arctic Fuse 2 menus were found on this box, so nothing was saved.")
     return {"saved": time.strftime(STAMP), "box": box_name(), "skin": xbmcaddon.Addon(SKIN).getAddonInfo("version"),
-            "profiles": found, "addons": addons, "why": why, "whole": True, "mods": {k: setting(k) for k in MOD_CHOICES}}, files
+            "profiles": found, "addons": addons, "why": why, "whole": True, "mods": {k: setting(k) for k in MOD_CHOICES},
+            "kodi": newbox.kodi_version(), "box_profiles": newbox.describe(), "chosen_addons": newbox.added_by_hand()}, files
 
 
 def put(folder, info, files, say=None, start=0, end=0):
@@ -446,7 +457,7 @@ def changed_settings(data):
         return {}
 
 
-def items(info, files, all_on):
+def items(info, files, all_on, new=False):
     """What can be ticked: key, name, note, ticked. And the add-ons that aren't on this box."""
     here, names, remembered = profiles(), installed(), state().get("ticks", {})
     subs = {sub: here[name] for name, sub in info["profiles"].items() if name in here}
@@ -454,7 +465,7 @@ def items(info, files, all_on):
     out, missing = [], []
 
     def add(key, name, note, ticked):
-        out.append((key, name, note, True if all_on else remembered.get(key, ticked)))
+        out.append((key, name, note, True if all_on or new else remembered.get(key, ticked)))
 
     if any(MENUS_AND_SKIN + NODES in f for f in ours):
         add("menus", "Menus, Rows and Views", "Your Home Screen", True)
@@ -462,6 +473,8 @@ def items(info, files, all_on):
         add("skin", "Arctic Fuse Settings", "Colours and More", True)
     if out and mod_choices(info):
         add("mods", "Kodi Mods Settings", "Posters Across and Fixes", True)
+    if new:
+        add("region", "Region and Weather", "Dates, Celsius and Add Source", True)
     for addon, name in sorted(info["addons"].items(), key=lambda a: a[1].lower()):
         if addon in NOT_ADDONS or (addon in BOX_ONLY and not all_on):
             continue
@@ -485,8 +498,8 @@ def items(info, files, all_on):
     return out, missing
 
 
-def choose(title, info, files, all_on=False):
-    rows, missing = items(info, files, all_on)
+def choose(title, info, files, all_on=False, new=False):
+    rows, missing = items(info, files, all_on, new)
     if not rows:
         raise Problem("None of its profiles are on this box: {}.[CR]Add them in Settings, Profiles with exactly those names, then try again.".format(
             ", ".join(info["profiles"])))
@@ -502,7 +515,7 @@ def choose(title, info, files, all_on=False):
         notes.append("Not installed on this box, so left out: {}.".format(", ".join(missing)))
     if absent:
         notes.append("Profile not on this box, so left out: {}.".format(", ".join(absent)))
-    if not all_on:
+    if not all_on and not new:
         state(ticks={r[0]: i in picked for i, r in enumerate(rows)})
     return [rows[i][0] for i in picked], "[CR]".join(notes)
 
@@ -592,7 +605,7 @@ def keep_sign_ins(new, now):
 
 def put_on(info, files, picked, say):
     """Returns what Kodi has to restart for, or nothing."""
-    here, current = profiles(), xbmc.getInfoLabel("System.ProfileName")
+    here, current = profiles(), this_profile()
     later, menus = [], []
     wanted = [(name, sub) for name, sub in info["profiles"].items() if name in here]
     for nth, (name, sub) in enumerate(wanted):
@@ -719,10 +732,18 @@ def do_goback(say):
                   "Your backup is back on this box.")
 
 
+def do_newbox(say):
+    import newbox
+    return newbox.do(say)
+
+
 # --- at start ---
 def at_start(monitor):
     """After a restart, say what was done. On the other boxes, ask about a new shared setup, once per start of Kodi."""
+    import newbox
     home = xbmcgui.Window(10000)
+    if newbox.check(monitor):
+        return
     tell = state().get("tell")
     if tell:
         state(tell="")
@@ -756,7 +777,8 @@ def at_start(monitor):
 
 
 ACTIONS = {"share": ("Share My Setup", do_share), "get": ("Get Setup from the Master", do_get),
-           "backup": ("Back Up This Box", do_backup), "goback": ("Go Back to a Backup", do_goback)}
+           "backup": ("Back Up This Box", do_backup), "goback": ("Go Back to a Backup", do_goback),
+           "newbox": ("Set Up a New Box", do_newbox)}
 
 
 class Progress(object):
