@@ -1,5 +1,12 @@
 # Changelog
 
+## Kodi Mods 1.9.1 – 29 Dec 2026
+
+- **My Setup** also brings the **Control** page (Settings, Services): the web server and remote control switches, the port, the username and the web interface.
+- The web server's password never travels. If a box has no password yet, its web server switches are left as they were, and a message at the end says which profile needs one.
+- Kodi may ask on screen before it lets other devices control the box. That's its own question, and nothing changes if you say no.
+- HTTPS stays on each box, because it needs certificate files there.
+
 ## Kodi Mods 1.9.0 – 29 Dec 2026
 
 - **My Setup brings Kodi's own settings**, for each profile: how lists look and sort, the library, files, language and region, subtitles, screensaver and a few more. A profile made by hand on another box used to be left on Kodi's defaults.

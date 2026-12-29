@@ -3,7 +3,7 @@
 Kodi's own settings, for My Setup. Each profile has its own, so a profile made by hand on another box starts with Kodi's defaults.
 
 Only the settings listed here travel. Anything about one box stays on it: sound, screen, video decoding, network, the box's name, passwords,
-locks, power, and the TV remote. A setting Kodi adds later stays put as well, until it's added here.
+locks, power, and the TV remote. The Control page (Settings, Services) travels without its password. A setting Kodi adds later stays put as well, until it's added here.
 A setting that's at Kodi's default on the Master is put back to the default on the other box.
 """
 import json
@@ -19,12 +19,16 @@ ALSO = ("videoplayer.autoplaynextitem", "videoplayer.seeksteps", "videoplayer.se
         "videoplayer.teletextenabled", "videoplayer.quitstereomodeonstop", "musicplayer.autoplaynextitem", "musicplayer.queuebydefault", "musicplayer.seeksteps",
         "musicplayer.seekdelay", "lookandfeel.soundskin", "lookandfeel.enablerssfeeds", "lookandfeel.startupaction", "lookandfeel.startupwindow",
         "weather.addon", "general.addonupdates", "general.addonnotifications", "epg.pastdaystodisplay", "epg.futuredaystodisplay", "epg.selectaction",
-        "epg.hidenoinfoavailable")
+        "epg.hidenoinfoavailable",
+        # Control. Not the password, and not HTTPS, which needs certificate files on the box
+        "services.webserver", "services.webserverport", "services.webserverauthentication", "services.webserverusername", "services.webskin",
+        "services.esenabled", "services.esallinterfaces")
+WEB, ASKS, PASSWORD = "services.webserver", "services.webserverauthentication", "services.webserverpassword"
 # scanning on every box at once does the same job several times over in one shared library, deleting files is one box's choice, and the last few are the box's own
 NOT = ("videolibrary.updateonstartup", "videolibrary.backgroundupdate", "musiclibrary.updateonstartup", "musiclibrary.backgroundupdate",
        "filelists.allowfiledeletion", "pictures.displayresolution", "slideshow.highqualitydownscaling", "subtitles.stereoscopicdepth",
        "locale.keyboardlayouts", "locale.activekeyboardlayout", "musiclibrary.exportfolder", "screensaver.disableforaudio", "screensaver.usedimonpause")
-ADDON = re.compile(r"^(?:locale\.language|weather\.addon|screensaver\.mode|lookandfeel\.soundskin|subtitles\.(?:tv|movie)|scrapers\..+|musiclibrary\.(?:albums|artists)scraper)$")
+ADDON = re.compile(r"^(?:locale\.language|weather\.addon|screensaver\.mode|lookandfeel\.soundskin|services\.webskin|subtitles\.(?:tv|movie)|scrapers\..+|musiclibrary\.(?:albums|artists)scraper)$")
 
 
 def travels(key):
@@ -90,10 +94,24 @@ def wanted(data, have):
     return {k: v for k, v in found.items() if travels(k) and (v is None or isinstance(v, str)) and not (ADDON.match(k) and v and v not in have)}
 
 
+def without_web(settings, password):
+    """Kodi won't run the web server with a login but no password, and the password never travels. So where this box has none, both switches stay as they are.
+    Returns the settings, and whether the web server is waiting for a password."""
+    waits = settings.get(WEB) == "true" and settings.get(ASKS) != "false" and not password
+    return ({k: v for k, v in settings.items() if k not in (WEB, ASKS)} if waits else settings), waits
+
+
+def password_in(data):
+    try:
+        return any(s.get("id") == PASSWORD and s.text for s in ET.fromstring(data or b"<settings/>").iter("setting"))
+    except ET.ParseError:
+        return False
+
+
 def put_live(settings):
     """The profile in use. Kodi holds these in memory and would write over the file. Returns how many changed."""
     now, count = live(), 0
-    for key, text in sorted(settings.items()):
+    for key, text in sorted(settings.items(), key=lambda s: (s[0] == WEB, s[0])):  # the web server last, once its port and name are right
         if key not in now:
             continue
         kind, value, default = now[key]
@@ -103,8 +121,8 @@ def put_live(settings):
             continue
         if want is None or want == value:
             continue
-        ask("Settings.SetSettingValue", setting=key, value=want)
-        count += 1
+        if ask("Settings.SetSettingValue", setting=key, value=want):  # Kodi asks on screen first about some of the Control ones
+            count += 1
     return count
 
 

@@ -278,7 +278,7 @@ def do(say):
         ms.PLANNED.clear()
     ms.write(LIST, profile_list(box))
     ms.state(seen=info["saved"], skipped="", newbox=[p["name"] for p in box["profiles"]])
-    xbmcgui.Dialog().ok("Ready to Restart", "Everything is in place. Press OK to restart Kodi, and the profiles will be there when it comes back.")
+    xbmcgui.Dialog().ok("Ready to Restart", "Everything is in place." + ms.password_note() + " Press OK to restart Kodi, and the profiles will be there when it comes back.")
     restart_with_profiles()
     return ""
 

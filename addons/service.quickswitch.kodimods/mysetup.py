@@ -496,7 +496,7 @@ def items(info, files, all_on, new=False):
     if any(f.endswith(MENUS_AND_SKIN + SKIN_SETTINGS) for f in ours):
         add("skin", "Arctic Fuse Settings", "Colours and More", True)
     if any(f.endswith(KODI + kodisettings.FILE) for f in ours):
-        add("kodi", "Kodi Settings", "Lists, Library, Language and Subtitles", True)
+        add("kodi", "Kodi Settings", "Lists, Library, Subtitles and Control", True)
     if any(KODI in f and not f.endswith(KODI + kodisettings.FILE) for f in ours):
         add("own", "Favourites, News Feeds and Playlists", "Each Profile's Own", True)
     if out and mod_choices(info):
@@ -640,6 +640,7 @@ def put_on(info, files, picked, say):
     """Returns what Kodi has to restart for, or nothing."""
     here, current = profiles(), this_profile()
     later, menus, live_ones = [], [], {}
+    del NO_PASSWORD[:]
     wanted = [(name, sub) for name, sub in info["profiles"].items() if name in here]
     for nth, (name, sub) in enumerate(wanted):
         low, high = 56 + 20 * nth // len(wanted), 56 + 20 * (nth + 1) // len(wanted)
@@ -673,11 +674,16 @@ def put_on(info, files, picked, say):
                     later.append((data + rel, d))
             elif f == sub + KODI + kodisettings.FILE:
                 if "kodi" in picked:
-                    settings = kodisettings.wanted(d, installed())
+                    own = read(home + "guisettings.xml")
+                    live = kodisettings.live() if name == current else {}
+                    password = live[kodisettings.PASSWORD][1] if kodisettings.PASSWORD in live else kodisettings.password_in(own)
+                    settings, waits = kodisettings.without_web(kodisettings.wanted(d, installed()), password)
+                    if waits:
+                        NO_PASSWORD.append(name)
                     if name == current and not PLANNED or home.rstrip("/") == "special://masterprofile" and PLANNED:
                         live_ones = settings
                     else:
-                        write(home + "guisettings.xml", kodisettings.put_file(read(home + "guisettings.xml"), settings))
+                        write(home + "guisettings.xml", kodisettings.put_file(own, settings))
             elif f.startswith(sub + KODI) and "own" in picked:
                 later.append((home + f[len(sub + KODI):], d))
             elif f.startswith(SOURCES + sub + "/") and "sources" in picked:
@@ -711,7 +717,17 @@ def put_on(info, files, picked, say):
     return " and ".join(", ".join(parts).rsplit(", ", 1)) if later or "no advanced" in picked or "kodi" in picked else ""
 
 
+NO_PASSWORD = []  # profiles whose web server is on for the Master, but has no password here
+
+
+def password_note():
+    return "" if not NO_PASSWORD else (
+        "[CR][CR]The web server was left as it was in {}, because its password doesn't travel. In Settings, Services, Control, type a password, then switch on remote control via HTTP.[CR][CR]".format(
+            " and ".join(NO_PASSWORD)))
+
+
 def finish(done, short, restart, what):
+    what += password_note()
     if not restart:
         return done
     state(tell=short)

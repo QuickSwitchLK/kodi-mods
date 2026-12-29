@@ -37,7 +37,7 @@ Folder Pictures also works for real folders that hold their own pictures. It cop
 
 For a fresh box, install Arctic Fuse 2 and this add-on, set the sound and screen, then press **Set Up a New Box**. It installs the add-ons you tick, makes the profiles and puts the shared setup on. PINs, Trakt sign-ins, sound and screen are never copied.
 
-Kodi's own settings come across for each profile, except the ones that belong to a box: sound, screen, video decoding, network, names, power and locks.
+Kodi's own settings come across for each profile, except the ones that belong to a box: sound, screen, video decoding, network, names, power and locks. The Control page (Settings, Services) comes too, without the web server's password.
 
 Every box keeps its own dated backups in the folder, and **Go Back to a Backup** puts one back. Add-on settings, sources and advanced settings can hold real passwords, so keep the folder private. PINs and Trakt sign-ins are never saved. Profiles have to exist on the other box first, with the same names.
 
