@@ -1,5 +1,13 @@
 # Changelog
 
+## Kodi Mods 1.9.0 – 29 Dec 2026
+
+- **My Setup brings Kodi's own settings**, for each profile: how lists look and sort, the library, files, language and region, subtitles, screensaver and a few more. A profile made by hand on another box used to be left on Kodi's defaults.
+- It also brings favourites, news feeds, playlists, and the network locations that go with the sources.
+- **What stays on each box:** sound, screen, video decoding, network, names, PINs and passwords for Kodi's own services, power, and scanning the library at startup. Whether files can be deleted stays as well.
+- **Sources and Passwords** is ticked by itself when a profile on this box has no logins saved. Before, it was easy to miss, and that profile couldn't open the NAS.
+- The Master has to share again before the others can get these.
+
 ## Kodi Mods 1.8.1 – 29 Dec 2026
 
 - An add-on can ask for its settings to stay on the box. Sharing, backups and the list of add-ons for a new box all leave it out.

@@ -9,12 +9,13 @@ there's a new one, and take what they want from it. Every box keeps its own date
         setup.json                      when, which box, and what's in it
         <profile>/Menus and Skin/...    Arctic Fuse 2 menus, rows, views, colours and settings
         <profile>/Add-ons/<add-on>/...  small settings files of each installed add-on
-        Whole Box/...                   advancedsettings.xml, and each profile's sources and saved passwords
+        <profile>/Kodi/...              Kodi's own settings that suit every box, favourites, news feeds and playlists
+        Whole Box/...                   advancedsettings.xml, each profile's sources, network locations and saved passwords
       Backups/<date and time - why>/... the same inside
     <another box>/Backups/...
 
 The folder holds real passwords (Whole Box and Add-ons), so it should only be open to the owner and Kodi.
-Left out: profile PINs, Trakt sign-ins (sharing one signs the other box out), screen and sound settings, pictures, databases and caches.
+Left out: profile PINs, Trakt sign-ins (sharing one signs the other box out), what kodisettings.py leaves on each box (screen, sound, network), pictures, databases and caches.
 """
 import json
 import re
@@ -28,6 +29,7 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
+import kodisettings
 import mods
 
 SKIN = "skin.arctic.fuse.2"
@@ -35,7 +37,9 @@ NODES = "script.skinvariables/nodes/"
 VIEWS = "script.skinvariables/{}-viewtypes.json".format(SKIN)
 SKIN_SETTINGS = SKIN + "/settings.xml"
 MASTER, SHARED, BACKUPS, INFO = " (Master)", "Shared Setup/", "Backups/", "setup.json"
-MENUS_AND_SKIN, ADDONS, WHOLE, SOURCES = "/Menus and Skin/", "/Add-ons/", "Whole Box/", "Whole Box/Sources and Passwords/"
+MENUS_AND_SKIN, ADDONS, KODI, WHOLE, SOURCES = "/Menus and Skin/", "/Add-ons/", "/Kodi/", "Whole Box/", "Whole Box/Sources and Passwords/"
+OWN_FILES = ("favourites.xml", "RssFeeds.xml")
+LOGIN_FILES = ("sources.xml", "mediasources.xml", "passwords.xml")
 DATA = "special://masterprofile/addon_data/{}/".format(mods.ADDON_ID)
 # only for the box it's on: kept in backups, never offered from another box
 BOX_ONLY = ("service.quickswitch.harmonyhelper",)
@@ -315,6 +319,16 @@ def addon_files(folder):
     return [n for n in names if xbmcvfs.Stat(folder + n).st_size() <= BIGGEST][:MOST]
 
 
+def kodi_files(home):
+    """A profile's favourites, news feeds and small playlists."""
+    for name in OWN_FILES:
+        if xbmcvfs.exists(home + name):
+            yield name
+    names = [n for n in files_in(home + "playlists/") if n.lower().endswith((".xsp", ".m3u", ".m3u8", ".pls")) and not re.search(r'[<>:"|?*\\]', n)]
+    for name in [n for n in names if xbmcvfs.Stat(home + "playlists/" + n).st_size() <= BIGGEST][:MOST]:
+        yield "playlists/" + name
+
+
 def without(data, pattern):
     """A settings file without the settings whose names match."""
     tree = ET.fromstring(data)
@@ -355,7 +369,12 @@ def collect(why, say):
                             continue
                     files[sub + ADDONS + addon + "/" + rel] = content
                     addons[addon] = names[addon]
-        for rel in ("sources.xml", "passwords.xml"):
+        settings = kodisettings.collect(read(home + "guisettings.xml"), name == this_profile())
+        if settings:
+            files[sub + KODI + kodisettings.FILE] = settings
+        for rel in kodi_files(home):
+            files[sub + KODI + rel] = read(home + rel)
+        for rel in LOGIN_FILES:
             if xbmcvfs.exists(home + rel):
                 files[SOURCES + sub + "/" + rel] = read(home + rel)
     if xbmcvfs.exists("special://masterprofile/advancedsettings.xml"):
@@ -476,6 +495,10 @@ def items(info, files, all_on, new=False):
         add("menus", "Menus, Rows and Views", "Your Home Screen", True)
     if any(f.endswith(MENUS_AND_SKIN + SKIN_SETTINGS) for f in ours):
         add("skin", "Arctic Fuse Settings", "Colours and More", True)
+    if any(f.endswith(KODI + kodisettings.FILE) for f in ours):
+        add("kodi", "Kodi Settings", "Lists, Library, Language and Subtitles", True)
+    if any(KODI in f and not f.endswith(KODI + kodisettings.FILE) for f in ours):
+        add("own", "Favourites, News Feeds and Playlists", "Each Profile's Own", True)
     if out and mod_choices(info):
         add("mods", "Kodi Mods Settings", "Posters Across and Fixes", True)
     if new:
@@ -494,8 +517,13 @@ def items(info, files, all_on, new=False):
                     new = changed_settings(files[f])
                     different = different or bool(now) and any(new.get(k) != v for k, v in changed_settings(now).items())
             add("addon:" + addon, name, "Different on This Box" if different else "Add-on Settings", not different)
-    if any(f.startswith(SOURCES) and f.split("/")[2] in subs for f in files):
-        add("sources", "Sources and Passwords", "With Logins", False)
+    logins = {f.split("/")[2] for f in files if f.startswith(SOURCES) and f.split("/")[2] in subs}
+    if logins:
+        # a profile made by hand has none, and can't open the NAS without them
+        bare = any(SOURCES + sub + "/passwords.xml" in files and not xbmcvfs.exists(subs[sub] + "passwords.xml") for sub in logins)
+        add("sources", "Sources and Passwords", "A Profile Here Has No Logins" if bare else "With Logins", bare)
+        if bare:
+            out[-1] = out[-1][:3] + (True,)
     if WHOLE + "advancedsettings.xml" in files:
         add("advanced", "Advanced Settings", "With Database Login", False)
     elif all_on and info.get("whole") and xbmcvfs.exists("special://masterprofile/advancedsettings.xml"):
@@ -611,7 +639,7 @@ def keep_sign_ins(new, now):
 def put_on(info, files, picked, say):
     """Returns what Kodi has to restart for, or nothing."""
     here, current = profiles(), this_profile()
-    later, menus = [], []
+    later, menus, live_ones = [], [], {}
     wanted = [(name, sub) for name, sub in info["profiles"].items() if name in here]
     for nth, (name, sub) in enumerate(wanted):
         low, high = 56 + 20 * nth // len(wanted), 56 + 20 * (nth + 1) // len(wanted)
@@ -643,12 +671,24 @@ def put_on(info, files, picked, say):
                 rel = f[len(sub + ADDONS):]
                 if "addon:" + rel.split("/", 1)[0] in picked:
                     later.append((data + rel, d))
+            elif f == sub + KODI + kodisettings.FILE:
+                if "kodi" in picked:
+                    settings = kodisettings.wanted(d, installed())
+                    if name == current and not PLANNED or home.rstrip("/") == "special://masterprofile" and PLANNED:
+                        live_ones = settings
+                    else:
+                        write(home + "guisettings.xml", kodisettings.put_file(read(home + "guisettings.xml"), settings))
+            elif f.startswith(sub + KODI) and "own" in picked:
+                later.append((home + f[len(sub + KODI):], d))
             elif f.startswith(SOURCES + sub + "/") and "sources" in picked:
                 later.append((home + f.rsplit("/", 1)[1], d))
     if "advanced" in picked and WHOLE + "advancedsettings.xml" in files:
         later.append(("special://masterprofile/advancedsettings.xml", files[WHOLE + "advancedsettings.xml"]))
     if "no advanced" in picked:
         xbmcvfs.delete("special://masterprofile/advancedsettings.xml")
+    if live_ones:
+        say(76, "Kodi Settings")
+        mods.log("Kodi settings changed in this profile: {}".format(kodisettings.put_live(live_ones)))
     if menus:
         say(76, "Building the Menus")
         rebuild(menus, say)
@@ -660,11 +700,15 @@ def put_on(info, files, picked, say):
     parts = []  # what the restart is for
     if any(p.startswith("addon:") for p in picked):
         parts.append("the add-on settings")
+    if "own" in picked:
+        parts.append("the favourites")
+    if "kodi" in picked:
+        parts.append("the Kodi settings")
     if "sources" in picked:
         parts.append("the logins")
     if "advanced" in picked or "no advanced" in picked:
         parts.append("the advanced settings")
-    return " and ".join(", ".join(parts).rsplit(", ", 1)) if later or "no advanced" in picked else ""
+    return " and ".join(", ".join(parts).rsplit(", ", 1)) if later or "no advanced" in picked or "kodi" in picked else ""
 
 
 def finish(done, short, restart, what):
