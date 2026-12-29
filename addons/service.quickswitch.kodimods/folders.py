@@ -4,7 +4,7 @@ Folder Pictures: a neon picture for each source that has a name we know.
 
 Kodi doesn't look inside a source for its picture, it has to be told which one to use in sources.xml, so that's what this does,
 in every profile on the box. The skin finds the background, its soft version and the title logo from the square's own file name:
-movies.jpg, movies.jpg-background.jpg, movies.jpg-blur.jpg and movies.jpg-logo.png.
+music.jpg, music.jpg-background.jpg, music.jpg-blur.jpg and music.jpg-logo.png.
 
 A row of the same folders made by hand in the skin's menus has its own icons, so items there with a plain Kodi icon get the square too.
 The skin saves the address of a picture picked there as image://special%3a%2f%2f..., which the background and title logo can't be
@@ -27,20 +27,29 @@ import mods
 
 PICTURES = "special://home/addons/{}/resources/folders/".format(mods.ADDON_ID)
 OURS = "kodimods/resources/folders/"
-KNOWN = {"my movies": "movies", "my movies 4k": "movies-4k", "my tv series": "tv-series", "my tv shows": "tv-series",
-         "my tv series extras": "tv-series-extras", "my ufc collection": "ufc-collection", "my music videos": "music-videos",
-         "my new nas downloads": "new-nas-downloads", "my multimedia": "multimedia", "my new entertainment": "new-entertainment",
-         "my new movies": "new-movies", "my clean movies": "clean-movies", "my arr stack downloads": "arr-stack-downloads",
-         "my music": "music", "my pictures": "pictures"}
+KNOWN = {"my movies": "movies-clapper", "my movies 4k": "movies-4k-clapper", "my tv series": "tv-series", "my tv shows": "tv-series",
+         "my tv series extras": "tv-series-extras", "my ufc collection": "ufc-letters", "my music videos": "music-videos",
+         "my new nas downloads": "new-nas-downloads", "my multimedia": "multimedia", "my new entertainment": "new-entertainment-arrow",
+         "my new movies": "new-movies-yellow", "my clean movies": "clean-movies-yellow", "my arr stack downloads": "arr-stack-downloads",
+         "my music": "music", "my pictures": "pictures", "my new downloads": "new-nas-downloads", "my new tv series": "new-tv-series",
+         "my new music": "new-music", "my new radarr downloads": "new-radarr-downloads", "my new lidarr downloads": "new-lidarr-downloads",
+         "my new sportarr downloads": "new-sportarr-downloads", "my new jdownloader downloads": "new-jdownloader-downloads",
+         "my clean tv series": "clean-tv-series", "my clean music": "clean-music", "my clean books": "clean-books", "my clean ufc": "clean-ufc",
+         "my new game roms": "new-game-roms", "my clean entertainment": "clean-entertainment", "my clean entertaiment": "clean-entertainment"}
+# a new drawing gets a new file name, because Kodi keeps showing its own copy of the old one
+RENAMED = {"ufc-collection.jpg": "ufc-letters.jpg", "new-movies.jpg": "new-movies-yellow.jpg", "clean-movies.jpg": "clean-movies-yellow.jpg",
+           "movies.jpg": "movies-clapper.jpg", "movies-4k.jpg": "movies-4k-clapper.jpg", "new-entertainment.jpg": "new-entertainment-arrow.jpg"}
 PLAIN = re.compile(r"/(?:Default(?:Network|HardDisk|Folder|Video|Movies|TVShows|MusicVideos|Music|Pictures)|icons/(?:folder|filebox))\.png$")
 SOURCE = re.compile(r"<source>.*?</source>", re.S)
 PICTURE = re.compile(r"[ \t]*<thumbnail\b[^>]*?(?:/>|>(.*?)</thumbnail>)[ \t]*(?:\r?\n)?", re.S)
 
 
 def picture_for(name):
-    """"My Movies - [ 4K Bluray ]" is My Movies 4K: what's in brackets or after an arrow only counts if it says 4K."""
-    start = re.split(r"\[|\u21aa|\u2192", name.lower(), maxsplit=1)
-    words = re.sub(r"[^a-z0-9]+", " ", start[0]).strip()
+    """"My Movies - [ 4K Bluray ]" is My Movies 4K: what's in brackets or after an arrow only counts if it says 4K.
+    A number in front, as in "05 ] - My New TV Series", doesn't count."""
+    name = re.sub(r"^[\s\[(]*\d+[\s\])]*-?\s*(?=my\b)", "", name.lower())
+    start = re.split(r"\[|\u21aa|\u2192", name, maxsplit=1)
+    words = re.sub(r"[^a-z0-9]+", " ", re.sub(r"['\u2019]", "", start[0])).strip()
     if len(start) > 1 and re.search(r"\b4k\b", start[1]) and words == "my movies":
         words += " 4k"
     return KNOWN.get(words)
@@ -79,8 +88,9 @@ def menu_items(node, on, plain):
     if not isinstance(node, dict):
         return 0
     icon, key = node.get("icon") or "", node.get("guid") or node.get("label") or ""
-    if on and icon.startswith("image://") and OURS in unquote(icon):
-        node["icon"] = PICTURES + unquote(icon).split(OURS)[-1].rstrip("/")
+    file = unquote(icon).split(OURS)[-1].rstrip("/") if OURS in unquote(icon) else ""
+    if on and file and (icon.startswith("image://") or file in RENAMED):
+        node["icon"] = PICTURES + RENAMED.get(file, file)
         count += 1
     elif on and PLAIN.search(icon) and "://" in (node.get("path") or ""):
         picture = picture_for(node.get("label") or "")

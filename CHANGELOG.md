@@ -1,5 +1,13 @@
 # Changelog
 
+## Kodi Mods 1.10.0 – 29 Dec 2026
+
+- **Folder Pictures** knows 12 more folder names: My New TV Series, My New Music, My New Radarr, Lidarr, Sportarr and JDownloader Downloads, My New Game ROMs, and My Clean TV Series, Music, Books, UFC and Entertainment.
+- **The colour follows the program:** Radarr yellow, Sonarr light blue, Lidarr green, Sportarr white, Grimmory orange, JDownloader green and yellow.
+- **New drawings** for My Movies, My Movies 4K, My New Movies, My Clean Movies, My New Entertainment and My UFC Collection. Boxes that have the old ones change over by themselves.
+- A number in front of a folder's name, like "05 ] - My New TV Series", no longer stops it being recognised.
+- A new source gets its picture as soon as it's added, so it shows after one restart. It used to take two.
+
 ## Kodi Mods 1.9.1 – 29 Dec 2026
 
 - **My Setup** also brings the **Control** page (Settings, Services): the web server and remote control switches, the port, the username and the web interface.

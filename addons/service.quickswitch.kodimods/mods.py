@@ -258,6 +258,14 @@ def forget_menus():
     home.setProperty("SkinVariables.ShortcutsNode.Reload", str(time.time()))
 
 
+def sources_saved():
+    """When Kodi last saved this profile's list of sources."""
+    try:
+        return os.path.getmtime(xbmcvfs.translatePath("special://profile/sources.xml"))
+    except OSError:
+        return 0
+
+
 def folder_pictures(mods):
     """The pictures on the list of sources. They need a restart, because Kodi only reads that list when a profile opens."""
     try:

@@ -43,9 +43,16 @@ if __name__ == "__main__":
                     infolders.check(monitor)
             except Exception as e:  # only the kind of error: the text could hold an address
                 mods.log("Copying pictures into folders failed: " + type(e).__name__, xbmc.LOGERROR)
+            seen = mods.sources_saved()
             while not monitor.changed.is_set():
                 if monitor.waitForAbort(2):
                     raise SystemExit
+                now = mods.sources_saved()
+                if now != seen:  # a source was added or edited: give it its picture now, so one restart is enough
+                    if monitor.waitForAbort(3):
+                        raise SystemExit
+                    mods.folder_pictures(mods.Mods())
+                    seen = mods.sources_saved()
             monitor.changed.clear()
             if monitor.waitForAbort(1):
                 break
