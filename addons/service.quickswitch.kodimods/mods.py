@@ -255,8 +255,8 @@ def folder_pictures(mods):
 
 def run(monitor, always_say=False):
     mods = Mods()
+    folder_pictures(mods)  # first: the skin part waits for the home screen, and a restart before that would miss these
     skins(mods, monitor, always_say)
-    folder_pictures(mods)
 
 
 def skins(mods, monitor, always_say):

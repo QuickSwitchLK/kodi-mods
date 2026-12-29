@@ -1,5 +1,9 @@
 # Changelog
 
+## Kodi Mods 1.7.1 – 29 Dec 2026
+
+- Folder Pictures are set as soon as the add-on is updated. Before, they waited for the home screen, so restarting from the add-ons screen needed a second restart.
+
 ## Kodi Mods 1.7.0 – 29 Dec 2026
 
 - New: **Folder Pictures**. The list of sources in Files gets a neon square for each one, with its own background and title logo when you land on it. Works in every view, in every profile on the box.
