@@ -6,13 +6,21 @@ Kodi doesn't look inside a source for its picture, it has to be told which one t
 in every profile on the box. The skin finds the background, its soft version and the title logo from the square's own file name:
 movies.jpg, movies.jpg-background.jpg, movies.jpg-blur.jpg and movies.jpg-logo.png.
 
+A row of the same folders made by hand in the skin's menus has its own icons, so items there with a plain Kodi icon get the square too.
+The skin saves the address of a picture picked there as image://special%3a%2f%2f..., which the background and title logo can't be
+worked out from, so ours are written out plainly again.
+
 Only the picture line is ever changed. A source with a picture somebody chose is left alone. Nothing from sources.xml goes in the log.
 """
+import json
 import os
 import re
+import time
 import xml.etree.ElementTree as ET
+from urllib.parse import unquote
 from xml.sax.saxutils import unescape
 
+import xbmcgui
 import xbmcvfs
 
 import mods
@@ -24,6 +32,7 @@ KNOWN = {"my movies": "movies", "my movies 4k": "movies-4k", "my tv series": "tv
          "my new nas downloads": "new-nas-downloads", "my multimedia": "multimedia", "my new entertainment": "new-entertainment",
          "my new movies": "new-movies", "my clean movies": "clean-movies", "my arr stack downloads": "arr-stack-downloads",
          "my music": "music", "my pictures": "pictures"}
+PLAIN = re.compile(r"/(?:Default(?:Network|HardDisk|Folder|Video|Movies|TVShows|MusicVideos|Music|Pictures)|icons/(?:folder|filebox))\.png$")
 SOURCE = re.compile(r"<source>.*?</source>", re.S)
 PICTURE = re.compile(r"[ \t]*<thumbnail\b[^>]*?(?:/>|>(.*?)</thumbnail>)[ \t]*(?:\r?\n)?", re.S)
 
@@ -62,11 +71,74 @@ def changed(text, on):
     return text
 
 
+def menu_items(node, on, plain):
+    """Goes through a menu and swaps the icons. plain remembers what each one had, so it can go back. Returns how many changed."""
+    count = 0
+    if isinstance(node, list):
+        return sum(menu_items(x, on, plain) for x in node)
+    if not isinstance(node, dict):
+        return 0
+    icon, key = node.get("icon") or "", node.get("guid") or node.get("label") or ""
+    if on and icon.startswith("image://") and OURS in unquote(icon):
+        node["icon"] = PICTURES + unquote(icon).split(OURS)[-1].rstrip("/")
+        count += 1
+    elif on and PLAIN.search(icon) and "://" in (node.get("path") or ""):
+        picture = picture_for(node.get("label") or "")
+        if picture:
+            plain[key] = icon
+            node["icon"] = PICTURES + picture + ".jpg"
+            count += 1
+    elif not on and OURS in unquote(icon):
+        node["icon"] = plain.get(key, "special://skin/media/DefaultNetwork.png")
+        count += 1
+    for part in ("submenu", "widgets"):
+        count += menu_items(node.get(part), on, plain)
+    return count
+
+
+def menus(folder, on, mysetup):
+    """The skin's menus of one profile. Returns the names of the files that changed."""
+    top = os.path.join(xbmcvfs.translatePath(folder), "addon_data")
+    nodes = os.path.join(top, *(mysetup.NODES + mysetup.SKIN).split("/"))
+    kept = os.path.join(top, mods.ADDON_ID, "menu icons.json")
+    try:
+        plain = json.loads(mods.read(kept) or b"{}")
+    except ValueError:
+        plain = {}
+    done = []
+    for name in sorted(os.listdir(nodes)) if os.path.isdir(nodes) else []:
+        if not name.endswith(".json"):
+            continue
+        path = os.path.join(nodes, name)
+        try:
+            menu = json.loads(mods.read(path) or b"null")
+        except ValueError:
+            continue
+        if menu_items(menu, on, plain):
+            mods.write(kept, json.dumps(plain, indent=1).encode("utf-8"))
+            mods.write(path, json.dumps(menu, indent=4, ensure_ascii=False).encode("utf-8"))
+            done.append(name)
+    return done
+
+
+def refresh_rows(names, skin):
+    """The skin keeps its menus in memory. Drop those, and change the address of the rows so they're read again."""
+    home = xbmcgui.Window(10000)
+    for name in names:
+        home.clearProperty("SkinVariables.ShortcutsNode.{}-{}".format(skin, name))
+    home.setProperty("SkinVariables.ShortcutsNode.Reload", str(time.time()))
+
+
 def check(on):
     """Every profile on this box. Returns how many lists of sources were changed."""
     import mysetup
     count = 0
-    for folder in mysetup.profiles().values():
+    rows = 0
+    for name, folder in mysetup.profiles().items():
+        changed_menus = menus(folder, on, mysetup)
+        rows += len(changed_menus)
+        if changed_menus and name == mysetup.this_profile():
+            refresh_rows(changed_menus, mysetup.SKIN)
         path = os.path.join(xbmcvfs.translatePath(folder), "sources.xml")
         have = mods.read(path)
         if not have:
@@ -82,5 +154,5 @@ def check(on):
         if want != text:
             mods.write(path, want.encode("utf-8"))
             count += 1
-    mods.log("Folder Pictures: {} ({} changed)".format("on" if on else "off", count))
+    mods.log("Folder Pictures: {} ({} lists of sources and {} menus changed)".format("on" if on else "off", count, rows))
     return count

@@ -1,5 +1,10 @@
 # Changelog
 
+## Kodi Mods 1.7.2 – 29 Dec 2026
+
+- Folder Pictures now work in rows of folders made by hand in the skin's menus. The background and title logo didn't show there, because the skin saves a picked picture's address in a form they can't be worked out from. That's tidied up at each start.
+- Items in those rows that still have a plain Kodi icon get the square as well. Icons somebody chose are left alone.
+
 ## Kodi Mods 1.7.1 – 29 Dec 2026
 
 - Folder Pictures are set as soon as the add-on is updated. Before, they waited for the home screen, so restarting from the add-ons screen needed a second restart.
