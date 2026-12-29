@@ -486,6 +486,8 @@
     </variable>
 
     <variable name="Image_Background">
+        <!-- Kodi Mods: a picture an add-on has put on this page for a moment -->
+        <value condition="!String.IsEmpty(Window.Property(KodiMods.Background.Blur))">$INFO[Window.Property(KodiMods.Background.Blur)]</value>
         <value condition="$EXP[Exp_KodiMods_FolderRow]">$INFO[ListItem.FolderPath,,fanart-soft.jpg]</value>
         <value condition="$EXP[Exp_KodiMods_RowBelow]">$VAR[Image_KodiMods_RowBackground]</value>
         <!-- Kodi Mods: Folder Pictures -->
@@ -495,6 +497,8 @@
     </variable>
 
     <variable name="Image_Foreground">
+        <!-- Kodi Mods: a picture an add-on has put on this page for a moment -->
+        <value condition="!String.IsEmpty(Window.Property(KodiMods.Background))">$INFO[Window.Property(KodiMods.Background)]</value>
         <value condition="$EXP[Exp_KodiMods_FolderRow]">$INFO[ListItem.FolderPath,,fanart.jpg]</value>
         <value condition="$EXP[Exp_KodiMods_RowBelow]">$VAR[Image_KodiMods_RowForeground]</value>
         <!-- Kodi Mods: Folder Pictures -->

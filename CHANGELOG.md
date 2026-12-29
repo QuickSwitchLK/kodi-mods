@@ -1,5 +1,9 @@
 # Changelog
 
+## Kodi Mods 1.10.3 – 30 Dec 2026
+
+- **Folder Pictures** lets another add-on put its own background on a page for a moment, while the page's rows are loading.
+
 ## Kodi Mods 1.10.2 – 30 Dec 2026
 
 - **Fixed:** with a mouse, the large folder title and its picture went away when the pointer left a home screen row and nothing was selected. The last folder's stay up now.
