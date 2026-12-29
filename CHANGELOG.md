@@ -1,5 +1,9 @@
 # Changelog
 
+## Kodi Mods 1.10.2 – 30 Dec 2026
+
+- **Fixed:** with a mouse, the large folder title and its picture went away when the pointer left a home screen row and nothing was selected. The last folder's stay up now.
+
 ## Kodi Mods 1.10.1 – 30 Dec 2026
 
 - **Fixed:** a folder further down inside a menu row, such as a locked one, kept asking for its old picture after 1.10.0. Every level of a menu is checked now.
