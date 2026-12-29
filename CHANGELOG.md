@@ -1,5 +1,10 @@
 # Changelog
 
+## Kodi Mods 1.5.2 – 29 Dec 2026
+
+- **Small Please Wait Box** now says Generating Content, Please Wait. The big panel no longer flashes up for a moment as it closes.
+- Fixed: the small box, and other add-ons' progress messages, blinked at every update.
+
 ## Harmony Helper 2.3.1 – 29 Dec 2026
 
 - **The Status line could say Not Used on This Box while it was running.** Pressing Apply in the settings puts back the text from when the page was opened, and the add-on didn't notice. Now it checks what's really there. The switch itself was always saved.
