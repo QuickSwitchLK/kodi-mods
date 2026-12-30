@@ -1,5 +1,9 @@
 # Changelog
 
+## Kodi Mods 1.20.1 – 31 Dec 2026
+
+- **Screen staying dark after the Dim screensaver:** if the skin loads again while the screen is dimmed, Kodi can't fade the dark layer away any more, until it's restarted. An update to this add-on during the night did that. It now waits until the screen is awake. A box that's stuck now needs one restart of Kodi.
+
 ## Kodi Mods 1.20.0 – 31 Dec 2026
 
 - **Check Against the Master**, a new button in Profile Sync: compares this box with the shared setup, profile by profile, and lists anything that's different or missing. It changes nothing.

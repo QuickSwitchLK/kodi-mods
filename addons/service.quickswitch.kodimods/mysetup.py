@@ -867,6 +867,7 @@ def build_menus(menus):
     monitor.waitForAbort(3)
     xbmc.executebuiltin("Skin.Reset(script-skinvariables-generator-hash)", True)
     xbmc.executebuiltin("Skin.SetString(Shortcuts.RebuildDateTime,{})".format(time.strftime("%Y-%m-%d_%H:%M:%S")), True)
+    mods.wait_until_awake(monitor)
     xbmc.executebuiltin("ReloadSkin()", True)
     for _ in range(60):  # it notes the hash when it has built them
         if monitor.waitForAbort(1) or xbmc.getInfoLabel("Skin.String(script-skinvariables-generator-hash)"):

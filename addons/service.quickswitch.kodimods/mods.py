@@ -229,9 +229,23 @@ class Mods(object):
             xbmcgui.Dialog().notification("Kodi Mods", message, os.path.join(self.path, "icon.png"), 6000)
 
 
+ASLEEP = "System.ScreenSaverActive"
+
+
+def wait_until_awake(monitor):
+    """Never load the skin again while the screen is dimmed. Kodi switches off the dim layer's own fade when that happens, and from then
+    on every screensaver leaves the screen dark until Kodi is restarted. False if Kodi is closing."""
+    slept = False
+    while xbmc.getCondVisibility(ASLEEP):
+        slept = True
+        if monitor.waitForAbort(1):
+            return False
+    return not (slept and monitor.waitForAbort(3))  # the dim layer takes a second to fade away
+
+
 def busy():
-    """Not a good moment to reload the skin: something is playing, or a profile is being picked."""
-    return xbmc.Player().isPlaying() or not xbmc.getCondVisibility("Window.IsVisible(home)") \
+    """Not a good moment to reload the skin: something is playing, a profile is being picked, or the screen is asleep."""
+    return xbmc.getCondVisibility(ASLEEP) or xbmc.Player().isPlaying() or not xbmc.getCondVisibility("Window.IsVisible(home)") \
         or xbmc.getCondVisibility("Window.IsVisible(loginscreen)") or xbmc.getCondVisibility("System.HasActiveModalDialog")
 
 
@@ -246,6 +260,8 @@ def reload_skin(monitor, rebuild):
         xbmc.executebuiltin("RunScript(script.skinvariables,action=buildviews,force=true,no_reload=true)", True)
         if monitor.waitForAbort(4):
             return False
+    if not wait_until_awake(monitor):
+        return False
     xbmc.executebuiltin("ReloadSkin()")
     return True
 
