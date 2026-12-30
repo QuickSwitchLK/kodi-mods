@@ -1,5 +1,11 @@
 # Changelog
 
+## Kodi Mods 1.14.1 – 30 Dec 2026
+
+- **Sort My File Sources, outside the main profile:** My Arr Stack Downloads is never added whole. It asks which folders inside it to show, and makes one source from those. If the whole folder was already there, this replaces it.
+- An entry for that folder that still opens an old address now follows the source.
+- **Fixed:** a folder meant only for the main profile could be offered in another one, if that profile had a copy of the main one's menus.
+
 ## Kodi Mods 1.14.0 – 30 Dec 2026
 
 - **New:** **Logo While You Skip**. Skipping through a video shows its logo at the bottom left, above the seek bar, with the details line under it. It shows the title when there's no logo. The skin had this as "Seekbar displays title details while seeking" up to version 2.2.8. It only shows while you skip, so pausing and the controls stay as they are.

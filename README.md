@@ -32,7 +32,7 @@ Each one has a switch in the add-on's settings. Switching it off puts the skin's
 
 Folder Pictures also works for real folders that hold their own pictures. It copies a set into the Movies, Pictures, Reality TV and Scenes folders inside a source called My Multimedia, and never replaces a picture you put there yourself. If Kodi can't write there, **[Get Folder Pictures](folder-pictures/README.md)** does it from a Windows PC with a double-click.
 
-**Sort My File Sources** splits the home screen's File Sources row into NAS Sources, New File Sources, Clean File Sources and Library Sources. It also offers the folders next to your New and Clean ones that Kodi doesn't have yet. On the tick list, press Right twice, then go up to **OK**.
+**Sort My File Sources** splits the home screen's File Sources row into NAS Sources, New File Sources, Clean File Sources and Library Sources. It also offers the folders next to your New and Clean ones that Kodi doesn't have yet. On the tick list, press Right until a small menu opens, then go up to **OK**.
 
 **My Setup** (in the add-on's settings) shares one box's setup with your others through a folder, on a NAS for example:
 

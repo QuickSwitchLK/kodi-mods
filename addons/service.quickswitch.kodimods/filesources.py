@@ -31,6 +31,8 @@ ORDER = ("new-nas-downloads", "arr-stack-downloads", "new-jdownloader-downloads"
 NEVER = ("multimedia", "new-entertainment-arrow",  # these have a page of their own
          "new-game-roms", "clean-books")  # Kodi can't do anything with these
 BESIDE = {"clean-entertainment": "new-entertainment-arrow"}  # goes next to this one, wherever that is in the menus, and never under File Sources
+# holds folders that aren't for everyone. Outside the main profile it's only used as a source that lists the folders it may show, one by one
+PICKED = ("arr-stack-downloads",)
 NUMBER = re.compile(r"^[\s\[(]*\d+[\s\])]*-?\s*(?=my\b)", re.I)
 
 
@@ -77,19 +79,52 @@ def sources(text):
     for one in folders.SOURCE.findall(part.group(0)) if part else []:
         name, paths = re.search(r"<name>(.*?)</name>", one, re.S), [clean(x) for x in re.findall(r"<path\b[^>]*>(.*?)</path>", one, re.S)]
         if name and paths:
-            found.append((clean(name.group(1)), paths[0] if len(paths) == 1 else "multipath://" + "".join(quote(x, safe="") + "/" for x in paths)))
+            found.append((clean(name.group(1)), joined(paths)))
     return found
 
 
-def look(listed, items, beside):
+def allowed(picture, path, there, main):
+    """Whether this folder may be used in this profile."""
+    return picture not in PICKED or (there and (main or path.startswith("multipath:")))
+
+
+def joined(paths):
+    """Several folders as one address, the way Kodi writes it."""
+    return paths[0] if len(paths) == 1 else "multipath://" + "".join(quote(x, safe="") + "/" for x in paths)
+
+
+def split_up(path):
+    return [unquote(x) for x in path[len("multipath://"):].split("/") if x] if path.startswith("multipath:") else [path]
+
+
+def repoint(items, listed, main):
+    """A PICKED entry that opens a folder which is no longer a source gets the source that took over. Returns the names changed."""
+    known, by_picture, changed = {same_place(p) for _, p in listed}, {}, []
+    for name, path in listed:
+        picture = folders.picture_for(name)
+        if picture in PICKED and allowed(picture, path, True, main):
+            by_picture.setdefault(picture, path)
+    for item in items:
+        path = by_picture.get(folders.picture_for(item.get("label") or ""))
+        if path and same_place(item.get("path")) not in known:
+            item["path"] = path
+            changed.append(item["label"])
+    return changed
+
+
+def look(listed, items, beside, main=True):
     """What could be added: sources that aren't on the home screen yet, then folders beside the New and Clean ones that aren't sources yet.
     Each is name, address, picture, and whether Kodi has it as a source already. beside: the BESIDE ones that have a spot to go to."""
     wanted = lambda picture: picture and picture not in NEVER and (picture not in BESIDE or picture in beside)
-    have, shown = {same_place(p) for _, p in items}, {folders.picture_for(n) for n, _ in items}
+    now = [{"label": n, "path": p} for n, p in items]
+    repoint(now, listed, main)
+    items = [(i["label"], i["path"]) for i in now]
+    fine = [(n, p) for n, p in items if allowed(folders.picture_for(n), p, True, main)]
+    have, shown = {same_place(p) for _, p in fine}, {folders.picture_for(n) for n, _ in fine}
     found, places = [], []
     for name, path in listed:
         picture = folders.picture_for(name)
-        if wanted(picture) and picture not in shown and same_place(path) not in have:
+        if wanted(picture) and allowed(picture, path, True, main) and picture not in shown and same_place(path) not in have:
             found.append((name, path, picture, True))
             have.add(same_place(path))
             shown.add(picture)
@@ -106,16 +141,34 @@ def look(listed, items, beside):
         for name in sorted(inside):
             name = name.rstrip("/")
             picture, path = folders.picture_for(name), above + name + "/"
-            if wanted(picture) and picture not in shown and same_place(path) not in have and row_for(name) < LIBRARY:
-                found.append((tidy(name), path, picture, same_place(path) in known))
+            if wanted(picture) and (picture not in PICKED or not main) and picture not in shown and same_place(path) not in have and row_for(name) < LIBRARY:
+                found.append((tidy(name), path, picture, same_place(path) in known and allowed(picture, path, True, main)))
                 have.add(same_place(path))
                 shown.add(picture)
     return sorted(found, key=lambda f: (row_for(f[0]), place(f[0])))
 
 
+def pick(chosen, main):
+    """For each PICKED folder that isn't a source yet, ask which folders inside it to show. None ticked: it isn't added."""
+    done = []
+    for name, path, picture, there in chosen:
+        if picture in PICKED and not there and not main:
+            inside = sorted(n.rstrip("/") for n in xbmcvfs.listdir(path)[0])
+            ticks = xbmcgui.Dialog().multiselect("Tick the Folders to Show in It", inside) if inside else None
+            if not ticks:
+                continue
+            path = "multipath://" + "".join(quote(path + inside[i] + "/", safe="") + "/" for i in ticks)
+        done.append((name, path, picture, there))
+    return done
+
+
 def add_sources(text, chosen):
-    new = "".join('        <source>\n            <name>{}</name>\n            <thumbnail pathversion="1">{}</thumbnail>\n            <path pathversion="1">{}</path>\n'
-                  "            <allowsharing>true</allowsharing>\n        </source>\n".format(escape(n), folders.PICTURES + p + ".jpg", escape(a)) for n, a, p, there in chosen if not there and p not in BESIDE)
+    for _, path, picture, there in chosen:
+        if picture in PICKED and not there:  # it takes over from a source that shows the whole folder
+            whole = same_place(split_up(path)[0].rstrip("/").rsplit("/", 1)[0])
+            text = re.sub(r"[ \t]*<source>.*?</source>\r?\n?", lambda m: "" if [same_place(p) for _, p in sources("<video>" + m.group(0) + "</video>")] == [whole] else m.group(0), text, flags=re.S)
+    new = "".join('        <source>\n            <name>{}</name>\n            <thumbnail pathversion="1">{}</thumbnail>\n            {}'
+                  "            <allowsharing>true</allowsharing>\n        </source>\n".format(escape(n), folders.PICTURES + p + ".jpg", "".join('<path pathversion="1">{}</path>\n            '.format(escape(x)) for x in split_up(a)).rstrip(" ")) for n, a, p, there in chosen if not there and p not in BESIDE)
     if not new:
         return text
     if "</video>" in text:
@@ -123,10 +176,13 @@ def add_sources(text, chosen):
     return re.sub(r"<video\s*/>", lambda m: "<video>\n" + new + "    </video>", text, count=1)
 
 
-def sort_rows(menu, chosen):
+def sort_rows(menu, chosen, listed=(), main=True):
     """The File Sources row becomes up to four, in the same spot. Every entry it had is kept."""
     page = page_with_rows(menu)
     widgets, items = page["widgets"], items_on(page)
+    repoint(items, listed, main)
+    new = {c[2] for c in chosen}
+    items = [i for i in items if folders.picture_for(i.get("label") or "") not in new or allowed(folders.picture_for(i.get("label") or ""), i.get("path") or "", True, main)]
     have = {same_place(i.get("path")) for i in items}
     items += [entry(*c[:3]) for c in chosen if c[2] not in BESIDE and same_place(c[1]) not in have]
     at = next(i for i, w in enumerate(widgets) if is_row(w))
@@ -207,12 +263,13 @@ def run():
     if page is None:
         return box.ok(TITLE, "This profile's menu has no {} row, so there's nothing to sort.".format(OLD_ROW))
     menus = other_menus()
-    beside = {b for b in BESIDE if any(spots(m, b) for m in menus.values())}
+    main = xbmcvfs.translatePath("special://profile/") == xbmcvfs.translatePath("special://masterprofile/")
+    beside = {b for b in BESIDE if main and any(spots(m, b) for m in menus.values())}  # only ever in the main profile
     listed = sources(text)
     wait = xbmcgui.DialogProgressBG()
     wait.create("Kodi Mods", "Looking for folders")
     try:
-        found = look(listed, [(i.get("label") or "", i.get("path") or "") for i in items_on(page)], beside)
+        found = look(listed, [(i.get("label") or "", i.get("path") or "") for i in items_on(page)], beside, main)
     finally:
         wait.close()
     chosen = []
@@ -220,8 +277,8 @@ def run():
         ticks = box.multiselect("Tick the Folders to Add", [f[0] for f in found])
         if ticks is None:
             return None
-        chosen = [found[i] for i in ticks]
-    after = sort_rows(json.loads(json.dumps(before)), chosen)
+        chosen = pick([found[i] for i in ticks], main)
+    after = sort_rows(json.loads(json.dumps(before)), chosen, listed, main)
     want = add_sources(text, chosen)
     others = put_beside(menus, chosen)
     if after == before and want == text and not others:
