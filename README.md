@@ -26,6 +26,7 @@ For **Arctic Fuse 2 version 2.12.12**. It checks the skin each time Kodi starts,
 | Weather Screen | The weather filling the home screen or the Weather window: now, a moving rain radar, the next 10 hours and 7 days. Needs the OzWeather add-on |
 | Favourites Fix | Pressing Up on the search icon could open Options and then Favourites as well. Now it only opens Options |
 | Logo While You Skip | The logo, or the title, at the bottom left above the seek bar while you skip through a video |
+| Trickplay Preview While You Skip | A picture of the place you're skipping to, from the Trickplay pictures Jellyfin saves next to your videos |
 | Wall Poster with Text | A new view: smaller posters, 7, 8 or 9 across, with the title underneath. Long titles scroll when highlighted |
 
 Each one has a switch in the add-on's settings. Switching it off puts the skin's own files back, so do that **before** uninstalling the add-on.

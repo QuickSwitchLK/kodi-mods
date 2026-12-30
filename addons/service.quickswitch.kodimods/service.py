@@ -29,6 +29,11 @@ if __name__ == "__main__":
             weather.Screen(monitor, lambda: mods.Mods().on("weather")).start()
         except Exception as e:
             mods.log("The weather screen didn't start: {!r}".format(type(e)), xbmc.LOGERROR)
+        try:
+            import trickplay
+            trickplay.Preview(monitor, lambda name: mods.Mods().addon.getSetting(name), mods.log).start()
+        except Exception as e:
+            mods.log("Trickplay didn't start: {!r}".format(type(e)), xbmc.LOGERROR)
         first = True
         while True:
             try:

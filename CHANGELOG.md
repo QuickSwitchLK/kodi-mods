@@ -1,5 +1,10 @@
 # Changelog
 
+## Kodi Mods 1.15.0 – 30 Dec 2026
+
+- **New:** **Trickplay Preview While You Skip**. A small picture of the place you're skipping to, with its time, above the right end of the seek bar. It uses the Trickplay pictures Jellyfin saves next to a video, so movies, episodes and trailers all work. A video without them just has no preview. Pick Small, Medium or Large in the settings.
+- Jellyfin makes a picture every 10 seconds unless told otherwise, so the preview can be a few seconds from where you land.
+
 ## Kodi Mods 1.14.2 – 30 Dec 2026
 
 - The folder pictures shown as squares on the home screen have their names under them again. A long name scrolls when you're on it.
