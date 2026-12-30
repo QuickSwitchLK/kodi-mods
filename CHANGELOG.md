@@ -1,5 +1,14 @@
 # Changelog
 
+## Kodi Mods 1.20.0 – 31 Dec 2026
+
+- **Check Against the Master**, a new button in Profile Sync: compares this box with the shared setup, profile by profile, and lists anything that's different or missing. It changes nothing.
+- **Get Setup** compares first. Each line says The Same Here or which profile doesn't match, and anything that doesn't match is ticked, even if it was left off last time. After Kodi starts again it checks once more, and says so if anything didn't take.
+- **Also copied now:** the view and sort order chosen in each folder (LibreELEC and CoreELEC), your own library lists, the Windows sharing and NFS versions, the weather location, the skin's font and theme, and crossfade.
+- Add-on folders with "log" or "temp" somewhere in their name, such as "catalogs", were left out by mistake.
+- A setup keeps a list of its own files. A box that can only see part of it now says so, and changes nothing.
+- An add-on can cover the 1106 page with a picture while its rows change.
+
 ## Kodi Mods 1.19.0 – 30 Dec 2026
 
 - **Get Setup, Go Back to a Backup and Set Up a New Box** now put everything in while Kodi is closed, on LibreELEC and CoreELEC. Kodi keeps its settings, sign-ins and menus in memory, and could write its own copy back over a new file. Now everything is copied to the box and checked first, Kodi closes, it all goes in, and Kodi starts again.

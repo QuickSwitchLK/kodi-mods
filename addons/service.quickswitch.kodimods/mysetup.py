@@ -18,9 +18,12 @@ The folder holds real passwords (Whole Box and Add-ons), so it should only be op
 Left out: profile PINs, Trakt sign-ins (sharing one signs the other box out), what kodisettings.py leaves on each box (screen, sound, network), pictures, databases and caches.
 """
 import json
+import os
 import re
+import sqlite3
 import threading
 import time
+import urllib.parse
 import uuid
 import xml.etree.ElementTree as ET
 
@@ -39,6 +42,7 @@ SKIN_SETTINGS = SKIN + "/settings.xml"
 MASTER, SHARED, BACKUPS, INFO = " (Master)", "Shared Setup/", "Backups/", "setup.json"
 MENUS_AND_SKIN, ADDONS, KODI, WHOLE, SOURCES = "/Menus and Skin/", "/Add-ons/", "/Kodi/", "Whole Box/", "Whole Box/Sources and Passwords/"
 OWN_FILES = ("favourites.xml", "RssFeeds.xml")
+VIEW_MODES = "/Folder Views/"
 LOGIN_FILES = ("sources.xml", "mediasources.xml", "passwords.xml")
 DATA = "special://masterprofile/addon_data/{}/".format(mods.ADDON_ID)
 # only for the box it's on: kept in backups, never offered from another box
@@ -54,7 +58,7 @@ BUILT = re.compile(r"^script-(skinvariables|skinviewtypes)-.*(hash|checksum|kodi
 # saved as part of the skin, or belonging to this one box
 NOT_ADDONS = ("script.skinvariables", "script.texturemaker", mods.ADDON_ID, "service.libreelec.settings", "service.coreelec.settings")
 SMALL_FILES = (".xml", ".json", ".txt", ".ini", ".cfg", ".conf", ".yaml", ".yml")
-SKIP_FOLDERS = re.compile(r"cache|temp|tmp|log|thumb|database|blur|crop|artwork|history|backup|package", re.I)
+SKIP_FOLDERS = re.compile(r"^(?:\.?cache.*|.*_cache|te?mp|logs?|thumb.*|database.*|blur.*|crop.*|artwork|history|backups?|packages?)$", re.I)
 BIGGEST, MOST = 512 * 1024, 200
 MOVING = re.compile(r"status|last|timestamp|updated|version|migrated", re.I)  # settings that change by themselves
 SIGN_INS = re.compile(r"^(trakt_token|authorization)$", re.I)
@@ -330,13 +334,39 @@ def addon_files(folder):
 
 
 def kodi_files(home):
-    """A profile's favourites, news feeds and small playlists."""
+    """A profile's favourites, news feeds, small playlists and its own library lists."""
     for name in OWN_FILES:
         if xbmcvfs.exists(home + name):
             yield name
     names = [n for n in files_in(home + "playlists/") if n.lower().endswith((".xsp", ".m3u", ".m3u8", ".pls")) and not re.search(r'[<>:"|?*\\]', n)]
     for name in [n for n in names if xbmcvfs.Stat(home + "playlists/" + n).st_size() <= BIGGEST][:MOST]:
         yield "playlists/" + name
+    for name in [n for n in files_in(home + "library/") if n.lower().endswith(".xml") and not re.search(r'[<>:"|?*\\]', n)][:MOST]:
+        yield "library/" + name
+
+
+def folder_views(home):
+    """The view and sort order chosen in each folder: the name of Kodi's little database and a copy of it."""
+    names = sorted(n for n in files_in(home + "Database/") if re.match(r"ViewModes\d+\.db$", n))
+    if not names:
+        return None, None
+    temp = xbmcvfs.translatePath("special://temp/kodimods-views.db")
+    try:
+        if os.path.exists(temp):
+            os.remove(temp)
+        source, copy = sqlite3.connect("file:{}?mode=ro".format(urllib.parse.quote(xbmcvfs.translatePath(home + "Database/" + names[-1]))), uri=True), sqlite3.connect(temp)
+        try:
+            source.backup(copy)
+        finally:
+            source.close()
+            copy.close()
+        with open(temp, "rb") as f:
+            return names[-1], f.read()
+    except (sqlite3.Error, OSError):
+        return None, None
+    finally:
+        if os.path.exists(temp):
+            os.remove(temp)
 
 
 def without(data, pattern):
@@ -392,6 +422,9 @@ def collect(why, say):
             files[sub + KODI + kodisettings.OWN] = kodisettings.own(read(home + "guisettings.xml"), name == this_profile())
         for rel in kodi_files(home):
             files[sub + KODI + rel] = read(home + rel)
+        view_name, views = folder_views(home)
+        if views:
+            files[sub + VIEW_MODES + view_name] = views
         for rel in LOGIN_FILES:
             if xbmcvfs.exists(home + rel):
                 files[SOURCES + sub + "/" + rel] = read(home + rel)
@@ -410,6 +443,7 @@ def put(folder, info, files, say=None, start=0, end=0):
         if say and i % 10 == 0:
             say(start + (end - start) * i // len(files), "Saving {} of {}".format(i + 1, len(files)))
         write(folder + rel, data)
+    info = dict(info, files={rel: len(data) for rel, data in files.items()})
     write(folder + INFO, json.dumps(info, indent=1, sort_keys=True).encode("utf-8"))  # last: no setup.json means it isn't finished
 
 
@@ -417,11 +451,16 @@ def load(folder, say=None, text="", end=18):
     info = load_json(folder + INFO)
     if not info.get("profiles"):
         raise Problem("There's no finished setup in there.")
-    names, files = [n for n in files_in(folder) if n != INFO], {}
+    # go by the setup's own list: Kodi can remember an old listing of a network folder, and quietly miss what's new in it
+    sizes, files = info.pop("files", None) or {}, {}
+    names = sorted(sizes) or [n for n in files_in(folder) if n != INFO]
     for i, rel in enumerate(names):
         if say:
             counted(say, 5, end, text, i, len(names))
-        files[rel] = read(folder + rel)
+        files[rel] = contents(folder + rel) if sizes else read(folder + rel)
+        if sizes and len(files[rel]) != sizes[rel]:
+            mods.log("Not all of a shared file could be read: {}".format(rel), xbmc.LOGWARNING)
+            files[rel] = None
     if None in files.values():
         raise Problem("Part of the setup couldn't be read, so nothing was changed.")
     return info, files
@@ -495,6 +534,172 @@ def do_share(say):
     return "Your setup is shared, and the other boxes can pick it up.[CR]{}".format(summary(info))
 
 
+# --- what isn't the same as the Master ---
+# the skin and its helpers change these by themselves
+RESTLESS = re.compile(r"^(?:script-skin|skinvariables|shortcuts\.rebuild|tmdbhelper\.(?:service|blur|monitor)|startup\.|skin\.firstrun|kodimods)", re.I)
+
+
+def in_settings(data):
+    """Id and value of everything that's set. Off, empty and never set are the same thing."""
+    try:
+        found = {(s.get("id") or "").lower(): s.text or "" for s in ET.fromstring(data or b"<settings/>").iter("setting")}
+    except ET.ParseError:
+        return {}
+    return {k: v for k, v in found.items() if v not in ("", "false") and not RESTLESS.match(k) and not BUILT.match(k)}
+
+
+def plainly(key):
+    """A skin setting's id, in words where it's a well-known one."""
+    hub = re.match(r"hub\.(home|\d+)\.(\w+)", key)
+    if hub:
+        what = {"label": "Name", "disablesubmenu": "Type", "enabledetailedinformation": "Details", "disablespotlight": "Spotlight", "spotlight": "Spotlight"}
+        return "Hub {} {}".format(hub.group(1).title(), what.get(hub.group(2), hub.group(2)))
+    if "color.name" in key:
+        return "Colours"
+    if "background.image" in key:
+        return "Background"
+    return key
+
+
+def as_json(data):
+    try:
+        return json.loads(no_logins((data or b"null").decode("utf-8-sig")))
+    except ValueError:
+        return None
+
+
+def places(data):
+    """The folders in sources.xml or mediasources.xml, without their pictures."""
+    try:
+        tree = ET.fromstring(data or b"<sources/>")
+    except ET.ParseError:
+        return set()
+    return {(kind.tag, s.findtext("name") or "", tuple(p.text or "" for p in s.findall("path"))) for kind in tree for s in kind.findall("source")} | {
+        l.text or "" for l in tree.iter("location")}
+
+
+def unlike(info, files):
+    """What on this box isn't the same as in the setup: the tick it belongs to, then each profile and what's different there."""
+    here, found, names = profiles(), {}, installed()
+    levels = {p.get("name"): p for p in info.get("box_profiles", {}).get("profiles", [])}
+    ours = {p.findtext("name"): p for p in ET.fromstring(read("special://masterprofile/profiles.xml") or b"<profiles/>").findall("profile")}
+
+    def note(key, profile, what):
+        if what:
+            found.setdefault(key, {}).setdefault(profile, []).extend(sorted(what))
+
+    for name, sub in info["profiles"].items():
+        if name not in here:
+            continue
+        home, data = here[name], here[name] + "addon_data/"
+        mine = {f[len(sub + MENUS_AND_SKIN):]: d for f, d in files.items() if f.startswith(sub + MENUS_AND_SKIN)}
+        layout = {r for r in mine if r.startswith(NODES) or r == VIEWS}
+        if layout:
+            extra = {r for r in skin_files(data) if r.startswith(NODES)} - layout
+            note("menus", name, {r.rsplit("/", 1)[1].replace("skinvariables-shortcut-", "") for r in layout if as_json(mine[r]) != as_json(read(data + r))} |
+                 {r.rsplit("/", 1)[1].replace("skinvariables-shortcut-", "") + " (extra here)" for r in extra})
+        theirs, now = in_settings(mine.get(SKIN_SETTINGS)), in_settings(read(data + SKIN_SETTINGS))
+        note("skin", name, {plainly(k) for k in set(theirs) | set(now) if theirs.get(k) != now.get(k)} | {
+            r.rsplit("/", 1)[1] for r in set(mine) - layout - {SKIN_SETTINGS} if not xbmcvfs.exists(data + r)})
+        for f, d in files.items():
+            rel = f[len(sub):]
+            if not f.startswith(sub + "/") and not f.startswith(SOURCES + sub + "/"):
+                continue
+            if rel == KODI + kodisettings.FILE:
+                own = read(home + "guisettings.xml")
+                wanted, _ = kodisettings.without_web(kodisettings.wanted(d, names), kodisettings.password_in(own))
+                now = json.loads(kodisettings.collect(own, name == this_profile()) or b"{}")
+                off = {k for k, v in wanted.items() if (v or "") != (now.get(k) or "")}
+                there = levels.get(name, {})
+                if there.get("level") is not None and there["level"] != level_of(own):
+                    off.add("Basic to Expert")
+                if name in ours and any((ours[name].findtext(flag) or v) != v for flag, v in there.get("flags", {}).items()):
+                    off.add("what the profile may open")
+                note("kodi", name, off)
+            elif rel.startswith(KODI) and rel != KODI + kodisettings.OWN and read(home + rel[len(KODI):]) != d:
+                note("own", name, {rel.rsplit("/", 1)[1]})
+            elif rel.startswith(ADDONS):
+                addon, _, inside = rel[len(ADDONS):].partition("/")
+                if addon in names and addon not in NOT_ADDONS + BOX_ONLY:
+                    now = read(data + rel[len(ADDONS):])
+                    if inside == "settings.xml":
+                        new, old = changed_settings(d), changed_settings(now or b"<settings/>")
+                        note("addon:" + addon, name, {k for k in set(new) | set(old) if (new.get(k) or "") != (old.get(k) or "")})
+                    elif now is None:
+                        note("addon:" + addon, name, {inside})
+            elif f == SOURCES + sub + "/passwords.xml":
+                now = sign_ins(read(home + "passwords.xml"))
+                note("sources", name, {no_logins(k) + " sign-in" for k, v in sign_ins(d).items() if now.get(k) != v})
+            elif f.startswith(SOURCES + sub + "/"):
+                now = places(read(home + f.rsplit("/", 1)[1]))
+                note("sources", name, {(p if isinstance(p, str) else p[1]) for p in places(d) - now})
+    if WHOLE + "advancedsettings.xml" in files and files[WHOLE + "advancedsettings.xml"] != read("special://masterprofile/advancedsettings.xml"):
+        note("advanced", "", {"advancedsettings.xml"})
+    note("mods", "", {k for k, v in mod_choices(info).items() if setting(k) != v})
+    return found
+
+
+def not_here(info, files):
+    """Add-ons the Master has that this box doesn't, by name."""
+    names = installed()
+    every = dict(info.get("chosen_addons", {}), **info.get("addons", {}))
+    every.update({i: info.get("addon_names", {}).get(i, i) for i in rows_from(files) if i not in every})
+    return sorted({n for i, n in every.items() if i not in names and i not in NOT_ADDONS + BOX_ONLY}, key=str.lower)
+
+
+TITLES = {"menus": "Menus and Rows", "skin": "Arctic Fuse Settings", "kodi": "Kodi Settings", "own": "Favourites and Playlists", "sources": "Sources and Passwords",
+          "mods": "Kodi Mods Settings", "advanced": "Advanced Settings"}
+
+
+def in_words(info, found, missing):
+    lines = []
+    for profile in list(info["profiles"]) + [""]:
+        parts = [(TITLES.get(key) or info["addons"].get(key.split(":", 1)[-1], key), who[profile]) for key, who in found.items() if profile in who]
+        if profile and profile not in profiles():
+            lines.append("[B]{}[/B][CR]This profile isn't on this box.".format(profile))
+        elif parts or profile:
+            lines.append("[B]{}[/B][CR]{}".format(profile or "The Whole Box", "[CR]".join(
+                "{}: {}{}".format(t, ", ".join(no_logins(str(w)) for w in what[:8]), " and {} more".format(len(what) - 8) if len(what) > 8 else "")
+                for t, what in parts) or "Everything matches."))
+    if missing:
+        lines.append("[B]Not Installed Here[/B][CR]" + ", ".join(missing))
+    return "[CR][CR]".join(lines)
+
+
+NEW_SETUP = "The New Setup Is On, and It Matches the Master"
+
+
+def still_unlike():
+    """After a setup went on: whether anything didn't take. The details go in the log."""
+    try:
+        folder, _ = master()
+        info, files = load(folder + SHARED)
+        found = unlike(info, files)
+    except (Problem, TypeError):
+        return False
+    if found:
+        mods.log("Didn't match after the setup went on: {}".format(no_logins(json.dumps(found))), xbmc.LOGWARNING)
+    return bool(found)
+
+
+def do_check(say):
+    if is_master():
+        raise Problem("This box is the Master. Run this on one of the others.")
+    folder, name = master()
+    if not folder:
+        raise Problem("There's no shared setup yet. On the Master, press Share My Setup.")
+    say(5, "Reading")
+    info, files = load(folder + SHARED, say, "Reading", 70)
+    say(75, "Comparing")
+    found, missing = unlike(info, files), not_here(info, files)
+    mods.log("Not the same as the Master: {}. Not installed: {}".format({k: {p: len(w) for p, w in v.items()} for k, v in found.items()}, missing))
+    if not found and not missing:
+        return "Everything on this box matches the setup {} shared on {}.".format(name, nice(info["saved"]))
+    say(100, "Done")
+    xbmcgui.Dialog().textviewer("Compared with {}, Shared {}".format(name, nice(info["saved"])), in_words(info, found, missing))
+    return ""
+
+
 # --- choosing what to take ---
 def changed_settings(data):
     """The settings somebody changed from the add-on's own defaults."""
@@ -517,8 +722,16 @@ def items(info, files, all_on, new=False):
     ours = [f for f in files if f.split("/", 1)[0] in subs]
     out, missing = [], []
 
+    off = {} if all_on or new else unlike(info, files)
+
     def add(key, name, note, ticked):
-        out.append((key, name, note, True if all_on or new else remembered.get(key, ticked)))
+        """What isn't the same as the Master is always ticked, whatever was chosen last time."""
+        who = [w for w in off.get(key, {}) if w]
+        if key in off:
+            note = "Not the Same in " + " or ".join(who) if who and len(who) < len(subs) else "Not the Same Here"
+        elif not all_on and not new:
+            note = "The Same Here"
+        out.append((key, name, note, True if all_on or new or key in off else remembered.get(key, ticked)))
 
     if any(MENUS_AND_SKIN + NODES in f for f in ours):
         add("menus", "Menus, Rows and Views", "Your Home Screen", True)
@@ -541,23 +754,10 @@ def items(info, files, all_on, new=False):
         if addon not in names:
             missing.append(name)
         elif theirs:
-            different = False
-            for f in theirs:
-                if f.endswith(ADDONS + addon + "/settings.xml"):
-                    now = read(subs[f.split("/", 1)[0]] + "addon_data/" + addon + "/settings.xml")
-                    new = changed_settings(files[f])
-                    different = different or bool(now) and any(new.get(k) != v for k, v in changed_settings(now).items())
-            add("addon:" + addon, name, "Different on This Box" if different else "Add-on Settings", not different)
+            add("addon:" + addon, name, "Add-on Settings", False)
     logins = {f.split("/")[2] for f in files if f.startswith(SOURCES) and f.split("/")[2] in subs}
     if logins:
-        # a profile that's missing one of the Master's sign-ins, or has another one for the same folder, can't open everything the Master can
-        def short(sub):
-            here, theirs = (sign_ins(d) for d in (read(subs[sub] + "passwords.xml"), files.get(SOURCES + sub + "/passwords.xml")))
-            return any(here.get(k) != v for k, v in theirs.items())
-        needs = [name for name, sub in info["profiles"].items() if sub in logins and short(sub)]
-        add("sources", "Sources and Passwords", "Not the Same in " + " or ".join(needs) if needs else "Passwords Match", bool(needs))
-        if needs:  # ticked whatever was chosen last time
-            out[-1] = out[-1][:3] + (True,)
+        add("sources", "Sources and Passwords", "With Logins", False)
     if WHOLE + "advancedsettings.xml" in files:
         add("advanced", "Advanced Settings", "With Database Login", False)
     elif all_on and info.get("whole") and xbmcvfs.exists("special://masterprofile/advancedsettings.xml"):
@@ -707,6 +907,12 @@ def plan(info, files, picked, extra=None):
                 todo.write(data + rel, cleaned(rel, d))
             if "skin" not in picked and xbmcvfs.exists(data + SKIN_SETTINGS):  # so the skin builds the menus when it's next opened
                 todo.write(data + SKIN_SETTINGS, without(read(data + SKIN_SETTINGS), BUILT))
+            for f, d in files.items():
+                if f.startswith(sub + VIEW_MODES) and re.match(r"ViewModes\d+\.db$", f.rsplit("/", 1)[1]):
+                    db = home + "Database/" + f.rsplit("/", 1)[1]
+                    todo.write(db, d)
+                    for tail in ("-journal", "-wal", "-shm"):
+                        todo.delete(db + tail)
         if "skin" in picked:
             for rel, d in mine.items():
                 if rel not in layout:
@@ -888,7 +1094,7 @@ def do_get(say):
                 len(picked), "" if len(picked) == 1 else "s", "[CR]" + notes if notes else ""), nolabel="Cancel", yeslabel="Go Ahead"):
         return ""
     back_up(mine, "Before New Setup", say, 20, 55)
-    short = "The New Setup Is On"
+    short = NEW_SETUP
     seen = state()
     state(seen=info["saved"], skipped="")
     try:
@@ -973,6 +1179,8 @@ def at_start(monitor):
             state(tell="", seen="")
             xbmcgui.Dialog().ok("The Setup Didn't Go On", "Something stopped it, so this box was left as it was. The reason is in the Kodi log.[CR]You can try again from Kodi Mods, Profile Sync.")
             return
+    if went is not None and tell == NEW_SETUP and still_unlike():
+        tell = "It's on, but some things don't match. Use Check Against the Master"
     if tell:
         state(tell="")
         xbmcgui.Dialog().notification("Kodi Mods", tell, xbmcaddon.Addon(mods.ADDON_ID).getAddonInfo("icon"), 8000)
@@ -1006,7 +1214,7 @@ def at_start(monitor):
 
 ACTIONS = {"share": ("Share My Setup", do_share), "get": ("Get Setup from the Master", do_get),
            "backup": ("Back Up This Box", do_backup), "goback": ("Go Back to a Backup", do_goback),
-           "newbox": ("Set Up a New Box", do_newbox)}
+           "newbox": ("Set Up a New Box", do_newbox), "check": ("Check Against the Master", do_check)}
 
 
 class Progress(object):

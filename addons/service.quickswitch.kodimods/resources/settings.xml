@@ -313,7 +313,20 @@
             <dependency type="visible" setting="is_master">false</dependency>
           </dependencies>
         </setting>
-        <setting id="do_newbox" type="action" label="32096" help="32097">
+        <setting id="do_match" type="action" label="32096" help="32097">
+          <level>0</level>
+          <data>RunScript(service.quickswitch.kodimods,check)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible" setting="is_master">false</dependency>
+          </dependencies>
+        </setting>
+        <setting id="do_newbox" type="action" label="32098" help="32099">
           <level>0</level>
           <data>RunScript(service.quickswitch.kodimods,newbox)</data>
           <constraints>
@@ -327,8 +340,8 @@
           </dependencies>
         </setting>
       </group>
-      <group id="13" label="32098">
-        <setting id="do_backup" type="action" label="32099" help="32100">
+      <group id="13" label="32100">
+        <setting id="do_backup" type="action" label="32101" help="32102">
           <level>0</level>
           <data>RunScript(service.quickswitch.kodimods,backup)</data>
           <constraints>
@@ -338,7 +351,7 @@
             <close>true</close>
           </control>
         </setting>
-        <setting id="do_goback" type="action" label="32101" help="32102">
+        <setting id="do_goback" type="action" label="32103" help="32104">
           <level>0</level>
           <data>RunScript(service.quickswitch.kodimods,goback)</data>
           <constraints>

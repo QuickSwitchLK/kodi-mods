@@ -19,7 +19,11 @@ GROUPS = ("filelists", "myvideos", "videolibrary", "musiclibrary", "mymusic", "m
 ALSO = ("videoplayer.autoplaynextitem", "videoplayer.seeksteps", "videoplayer.seekdelay", "videoplayer.preferdefaultflag", "videoplayer.filestreamdisplayorder",
         "videoplayer.teletextenabled", "videoplayer.quitstereomodeonstop", "musicplayer.autoplaynextitem", "musicplayer.queuebydefault", "musicplayer.seeksteps",
         "musicplayer.seekdelay", "lookandfeel.soundskin", "lookandfeel.enablerssfeeds", "lookandfeel.startupaction", "lookandfeel.startupwindow",
-        "weather.addon", "general.addonupdates", "general.addonnotifications", "epg.pastdaystodisplay", "epg.futuredaystodisplay", "epg.selectaction",
+        "lookandfeel.font", "lookandfeel.skintheme", "lookandfeel.skincolors", "lookandfeel.rssedit",
+        "musicplayer.crossfade", "musicplayer.crossfadealbumtracks", "musicplayer.visualisation", "musicplayer.replaygaintype",
+        # how Kodi talks to a NAS. The same NAS needs the same on every box
+        "smb.workgroup", "smb.winsserver", "smb.minprotocol", "smb.maxprotocol", "smb.legacysecurity", "nfs.version",
+        "weather.addon", "weather.currentlocation", "addons.updatemode", "general.addonupdates", "general.addonnotifications", "epg.pastdaystodisplay", "epg.futuredaystodisplay", "epg.selectaction",
         "epg.hidenoinfoavailable",
         # Control. Not the password, and not HTTPS, which needs certificate files on the box
         "services.webserver", "services.webserverport", "services.webserverauthentication", "services.webserverusername", "services.webskin",
@@ -29,7 +33,7 @@ WEB, ASKS, PASSWORD = "services.webserver", "services.webserverauthentication", 
 NOT = ("videolibrary.updateonstartup", "videolibrary.backgroundupdate", "musiclibrary.updateonstartup", "musiclibrary.backgroundupdate",
        "filelists.allowfiledeletion", "pictures.displayresolution", "slideshow.highqualitydownscaling", "subtitles.stereoscopicdepth",
        "locale.keyboardlayouts", "locale.activekeyboardlayout", "musiclibrary.exportfolder", "screensaver.disableforaudio", "screensaver.usedimonpause")
-ADDON = re.compile(r"^(?:locale\.language|weather\.addon|screensaver\.mode|lookandfeel\.soundskin|services\.webskin|subtitles\.(?:tv|movie)|scrapers\..+|musiclibrary\.(?:albums|artists)scraper)$")
+ADDON = re.compile(r"^(?:locale\.language|weather\.addon|screensaver\.mode|lookandfeel\.soundskin|services\.webskin|musicplayer\.visualisation|subtitles\.(?:tv|movie)|scrapers\..+|musiclibrary\.(?:albums|artists)scraper)$")
 
 
 def travels(key):

@@ -388,29 +388,37 @@ msgid "Copies the setup from the Master to this box. You choose what comes acros
 msgstr ""
 
 msgctxt "#32096"
-msgid "Set Up a New Box"
+msgid "Check Against the Master"
 msgstr ""
 
 msgctxt "#32097"
-msgid "For a box that has just been installed. It goes through the profiles, sources and add-ons step by step."
+msgid "Compares this box with the Master's shared setup, and lists anything that is different or missing. It changes nothing."
 msgstr ""
 
 msgctxt "#32098"
-msgid "Backups"
+msgid "Set Up a New Box"
 msgstr ""
 
 msgctxt "#32099"
-msgid "Back Up This Box"
+msgid "For a box that has just been installed. It goes through the profiles, sources and add-ons step by step."
 msgstr ""
 
 msgctxt "#32100"
-msgid "Saves this box's menus, skin and add-on settings, so you can go back to them."
+msgid "Backups"
 msgstr ""
 
 msgctxt "#32101"
-msgid "Go Back to a Backup"
+msgid "Back Up This Box"
 msgstr ""
 
 msgctxt "#32102"
+msgid "Saves this box's menus, skin and add-on settings, so you can go back to them."
+msgstr ""
+
+msgctxt "#32103"
+msgid "Go Back to a Backup"
+msgstr ""
+
+msgctxt "#32104"
 msgid "Lists this box's backups and puts the one you choose back."
 msgstr ""
