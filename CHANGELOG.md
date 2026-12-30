@@ -1,5 +1,9 @@
 # Changelog
 
+## Kodi Mods 1.11.0 – 30 Dec 2026
+
+- **New:** **Add Kids Collections to Family Hub**, in the settings under Arctic Fuse 2. It adds two rows to a home page called Family Hub: collections of Family movies rated G or PG, and the movies in the one you're on. A movie with a higher rating, or no rating, is left out, and so is a collection with only one movie that fits.
+
 ## Kodi Mods 1.10.3 – 30 Dec 2026
 
 - **Folder Pictures** lets another add-on put its own background on a page for a moment, while the page's rows are loading.

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Kodi Mods, opened from the add-ons menu or a button in its settings.
-No argument: check the skin straight away and say what happened. "share", "get", "backup", "goback" or "newbox": My Setup."""
+No argument: check the skin straight away and say what happened. "share", "get", "backup", "goback" or "newbox": My Setup. "kids": Kids Collections."""
 import sys
 
 import xbmc
@@ -11,5 +11,8 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] in ("share", "get", "backup", "goback", "newbox"):
         import mysetup
         mysetup.run(sys.argv[1])
+    elif sys.argv[1:] == ["kids"]:
+        import kids
+        kids.run()
     else:
         mods.run(xbmc.Monitor(), always_say=True)

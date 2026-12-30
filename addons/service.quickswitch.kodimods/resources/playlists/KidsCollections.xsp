@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<smartplaylist type="movies">
+    <name>Kids Collections</name>
+    <match>all</match>
+    <rule field="genre" operator="is">
+        <value>Family</value>
+    </rule>
+    <rule field="mpaarating" operator="is">
+        <value>G</value>
+        <value>PG</value>
+        <value>Rated G</value>
+        <value>Rated PG</value>
+        <value>Australia:G</value>
+        <value>Australia:PG</value>
+        <value>AU:G</value>
+        <value>AU:PG</value>
+    </rule>
+    <group>sets</group>
+    <order direction="ascending">sorttitle</order>
+</smartplaylist>
