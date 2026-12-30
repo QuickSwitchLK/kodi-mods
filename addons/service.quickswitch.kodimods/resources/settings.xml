@@ -14,6 +14,12 @@
     <setting id="mod_skiplogo" type="bool" label="Logo While You Skip" default="true"/>
     <setting id="mod_trickplay" type="bool" label="Trickplay Preview While You Skip" default="true"/>
     <setting id="trickplay_size" type="enum" label="Preview Size" values="Small|Medium|Large" default="2" enable="eq(-1,true)"/>
+    <setting id="mod_trailers" type="bool" label="Our Own Trailers" default="true"/>
+    <setting id="trailer_wait" type="slider" label="Wait Before Playing (Seconds)" default="4" range="1,1,30" option="int" enable="eq(-1,true)"/>
+    <setting id="trailer_size" type="enum" label="Trailer Size on the Home Rows" values="Small|Standard|Large|Extra Large" default="0" enable="eq(-2,true)"/>
+    <setting id="trailer_edge" type="enum" label="Trailer Edges on the Home Rows" values="Very Subtle|Subtle|Softer" default="0" enable="eq(-3,true)"/>
+    <setting id="trailer_info_size" type="enum" label="Trailer Size in Information" values="Small|Medium|Large" default="2" enable="eq(-4,true)"/>
+    <setting id="trailer_info_place" type="enum" label="Trailer Height in Information" values="Top|Middle" default="0" enable="eq(-5,true)"/>
     <setting type="sep"/>
     <setting id="notify" type="bool" label="Say So on Screen When Something Changes" default="true"/>
     <setting type="action" label="Sort My File Sources" action="RunScript(service.quickswitch.kodimods,filesources)" option="close"/>

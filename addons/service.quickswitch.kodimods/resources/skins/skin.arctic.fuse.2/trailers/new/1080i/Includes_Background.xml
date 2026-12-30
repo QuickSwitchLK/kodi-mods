@@ -1,0 +1,1436 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+    <include name="Background_BusyLoader">
+        <control type="group">
+            <visible>Window.IsVisible(DialogBusy.xml)</visible>
+            <animation effect="fade" start="0" end="100" time="5000" tween="cubic" easing="inout" reversible="true">Visible</animation>
+            <animation effect="fade" start="100" end="0" time="1000" tween="cubic" easing="inout" reversible="true">Hidden</animation>
+            <control type="multiimage">
+                <timeperimage>50</timeperimage>
+                <aspectratio align="center" aligny="center">stretch</aspectratio>
+                <fadetime>10</fadetime>
+                <colordiffuse>55ffffff</colordiffuse>
+                <imagepath>resource://resource.images.arctic.waves/</imagepath>
+                <randomize>false</randomize>
+            </control>
+        </control>
+    </include>
+
+    <include name="Background_FlixArt">
+        <param name="flixart_size_w">flixart_size_w</param>
+        <param name="flixart_size_h">flixart_size_h</param>
+        <param name="right">0</param>
+        <param name="diffuse">diffuse/flixart/flixart.png</param>
+        <param name="aspectratio">scale</param>
+        <param name="fadetime">background_fadetime</param>
+        <definition>
+            <control type="image">
+                <fadetime>$PARAM[fadetime]</fadetime>
+                <right>$PARAM[right]</right>
+                <top>0</top>
+                <height>$PARAM[flixart_size_h]</height>
+                <width>$PARAM[flixart_size_w]</width>
+                <aspectratio scalediffuse="false" align="$PARAM[align]" aligny="$PARAM[aligny]">$PARAM[aspectratio]</aspectratio>
+                <texture background="true" diffuse="$PARAM[diffuse]">$VAR[Image_Foreground]</texture>
+                <animation effect="fade" start="100" end="0" reversible="false" time="300" condition="$EXP[Exp_BackgroundArtwork_IsHidden]">Conditional</animation>
+                <animation effect="fade" start="0" end="100" reversible="false" delay="300" time="background_fadetime" condition="!$EXP[Exp_BackgroundArtwork_IsHidden]">Conditional</animation>
+                <include>Background_NotVideo</include>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Background_Fanart">
+        <param name="fadetime">background_fadetime</param>
+        <param name="texture">$VAR[Image_Foreground]</param>
+        <definition>
+            <control type="image">
+                <fadetime>$PARAM[fadetime]</fadetime>
+                <aspectratio scalediffuse="false">scale</aspectratio>
+                <texture background="true">$PARAM[texture]</texture>
+                <animation effect="fade" start="100" end="0" reversible="false" time="300" condition="$EXP[Exp_BackgroundArtwork_IsHidden]">Conditional</animation>
+                <animation effect="fade" start="0" end="100" reversible="false" delay="300" time="background_fadetime" condition="!$EXP[Exp_BackgroundArtwork_IsHidden]">Conditional</animation>
+                <include>Background_NotVideo</include>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Background_Artwork">
+        <param name="fadetime">background_fadetime</param>
+        <definition>
+            <include content="Background_FlixArt" condition="Skin.HasSetting(TMDbHelper.EnableBlur) + !Skin.String(Background.ArtworkStyle,Simple)">
+                <param name="fadetime">$PARAM[fadetime]</param>
+            </include>
+            <include content="Background_FlixArt" condition="Skin.String(Background.ArtworkStyle,Simple)">
+                <param name="fadetime">$PARAM[fadetime]</param>
+                <param name="diffuse">diffuse/flixart/flixart_new.png</param>
+            </include>
+            <include content="Background_Fanart" condition="!Skin.HasSetting(TMDbHelper.EnableBlur) + !Skin.String(Background.ArtworkStyle,Simple)">
+                <param name="fadetime">$PARAM[fadetime]</param>
+            </include>
+        </definition>
+    </include>
+
+    <include name="Background_Blur_Quadrants">
+        <control type="group">
+            <!-- Left -->
+            <control type="group">
+                <right>$PARAM[flixart_size_w]</right>
+                <width>150%</width>
+                <!-- Top  -->
+                <control type="image">
+                    <fadetime>$PARAM[fadetime]</fadetime>
+                    <height>$PARAM[flixart_size_h]</height>
+                    <texture background="true" flipx="true" flipy="false">$VAR[Image_Background]</texture>
+                </control>
+                <!-- Bottom -->
+                <control type="image">
+                    <fadetime>$PARAM[fadetime]</fadetime>
+                    <height>$PARAM[flixart_size_h]</height>
+                    <top>$PARAM[flixart_size_h]</top>
+                    <texture background="true" flipx="true" flipy="true">$VAR[Image_Background]</texture>
+                </control>
+            </control>
+
+            <!-- Right -->
+            <control type="group">
+                <right>0</right>
+                <width>$PARAM[flixart_size_w]</width>
+                <!-- Top  -->
+                <control type="image">
+                    <fadetime>$PARAM[fadetime]</fadetime>
+                    <height>$PARAM[flixart_size_h]</height>
+                    <texture background="true" flipx="false" flipy="false">$VAR[Image_Background]</texture>
+                </control>
+                <!-- Bottom -->
+                <control type="image">
+                    <fadetime>$PARAM[fadetime]</fadetime>
+                    <height>$PARAM[flixart_size_h]</height>
+                    <top>$PARAM[flixart_size_h]</top>
+                    <texture background="true" flipx="false" flipy="true">$VAR[Image_Background]</texture>
+                </control>
+            </control>
+
+        </control>
+    </include>
+
+    <include name="Background_Blur">
+        <param name="flixart_size_w">flixart_size_w</param>
+        <param name="flixart_size_h">flixart_size_h</param>
+        <param name="fadetime">background_fadetime</param>
+        <definition>
+            <control type="group">
+                <include>Background_NotVideo</include>
+                <include content="Background_Blur_Quadrants" condition="Skin.HasSetting(TMDbHelper.EnableBlur)">
+                    <param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+                    <param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+                    <param name="fadetime">$PARAM[fadetime]</param>
+                </include>
+                <include content="Background_Image" condition="!Skin.HasSetting(TMDbHelper.EnableBlur)">
+                    <param name="fadetime">$PARAM[fadetime]</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Background_StartUp">
+        <param name="colordiffuse">main_back</param>
+        <definition>
+            <control type="image">
+                <texture colordiffuse="$VAR[ColorBackground]">common/white.png</texture>
+            </control>
+            <control type="multiimage">
+                <imagepath colordiffuse="$PARAM[colordiffuse]">$VAR[Image_StartUp]</imagepath>
+                <randomize>true</randomize>
+                <timeperimage>5000</timeperimage>
+                <fadetime>2000</fadetime>
+                <aspectratio>scale</aspectratio>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Background_Image">
+        <param name="texture">$VAR[Image_SimpleBackground]</param>
+        <definition>
+            <control type="image">
+                <fadetime>$PARAM[fadetime]</fadetime>
+                <aspectratio align="left">scale</aspectratio>
+                <texture background="true">$PARAM[texture]</texture>
+                <include>Background_NotVideo</include>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Background_NotVideo">
+        <param name="fade_end">0</param>
+        <definition>
+            <visible>$EXP[Exp_Video_IsNotPlaying] | !String.IsEmpty(Window(Home).Property(KodiMods.Trailer.On))</visible>
+            <animation effect="fade" start="100" end="0" time="400" tween="sine" easing="in" reversible="false">Hidden</animation>
+            <animation effect="fade" start="0" end="100" time="400" tween="sine" easing="in" reversible="false">Visible</animation>
+        </definition>
+    </include>
+
+    <include name="Background_Video">
+        <control type="group">
+            <description>On-screen videowindow for background video</description>
+            <control type="group">
+                <top>0</top>
+                <height>flixart_size_h</height>
+                <visible>![$EXP[Exp_Video_IsNotPlaying]] + String.IsEmpty(Window(Home).Property(KodiMods.Trailer.On))</visible>
+                <control type="videowindow">
+                    <right>0</right>
+                    <width>flixart_size_w</width>
+                </control>
+                <control type="visualisation">
+                    <right>0</right>
+                    <width>flixart_size_w</width>
+                </control>
+                <control type="image">
+                    <right>0</right>
+                    <width>flixart_size_w</width>
+                    <texture colordiffuse="black">diffuse/flixart/flixart_invert.png</texture>
+                </control>
+                <control type="image">
+                    <left>0</left>
+                    <right>flixart_size_w</right>
+                    <texture colordiffuse="black">common/white.png</texture>
+                </control>
+            </control>
+            <control type="image">
+                <top>flixart_size_h</top>
+                <texture colordiffuse="black">common/white.png</texture>
+            </control>
+        </control>
+    </include>
+
+    <include name="Background_Transition">
+        <param name="windowopen_condition">True</param>
+        <param name="windowclose_condition">True</param>
+        <!-- <param name="windowopen_condition">$EXP[Exp_PlainBackgroundWindows_Prev]</param>
+        <param name="windowclose_condition">$EXP[Exp_PlainBackgroundWindows_Next]</param> -->
+        <definition>
+            <!-- <control type="image">
+                <texture colordiffuse="$VAR[ColorBackground]">common/white.png</texture>
+                <animation type="WindowClose" condition="$PARAM[windowclose_condition]">
+                    <effect type="fade" start="0" end="100" time="400" tween="sine" easing="out" />
+                </animation>
+                <animation type="WindowOpen" condition="$PARAM[windowopen_condition]">
+                    <effect type="fade" start="100" end="0" time="400" tween="sine" easing="out" />
+                </animation>
+            </control> -->
+        </definition>
+    </include>
+
+    <include name="Background_Main_Plain">
+        <control type="group">
+            <description>Plain background used to prevent fadetime transitions</description>
+            <include content="Background_Blur" condition="!Skin.String(Background.ArtworkStyle,Simple)">
+                <param name="fadetime">0</param>
+            </include>
+            <include content="Background_Artwork">
+                <param name="fadetime">0</param>
+            </include>
+        </control>
+    </include>
+
+    <include name="Background_Main_Standard">
+        <control type="group">
+            <animation effect="fade" start="0" end="100" time="background_fadetime">Visible</animation>
+            <animation effect="fade" start="100" end="0" time="background_fadetime">Hidden</animation>
+            <include condition="!Skin.String(Background.ArtworkStyle,Simple)">Background_Blur</include>
+            <include>Background_Artwork</include>
+        </control>
+    </include>
+
+    <include name="Background_Main_Overlay">
+        <include condition="System.HasAddon(resource.images.arctic.waves)">Background_BusyLoader</include>
+        <control type="image">
+            <texture colordiffuse="$VAR[ColorBackground]">background/combined_flixart.png</texture>
+        </control>
+        <control type="image">
+            <texture colordiffuse="$VAR[ColorBackground]">background/combined_overlay.png</texture>
+
+            <visible>$EXP[Exp_BackgroundArtwork_IsOverlay]</visible>
+
+            <include content="Animation_Fade_In">
+                <param name="type">Visible</param>
+            </include>
+            <include content="Animation_Fade_Out">
+                <param name="type">Hidden</param>
+            </include>
+        </control>
+    </include>
+
+    <include name="Background_HolidayTheme_FrostOverlay">
+        <control type="image">
+            <texture background="true">holiday/winter/frost.png</texture>
+            <aspectratio>stretch</aspectratio>
+            <visible>$EXP[Exp_Christmas_Theme]</visible>
+            <visible>!Skin.HasSetting(HolidayMode.Australia)</visible>
+        </control>
+    </include>
+
+    <!-- Kodi Mods: Our Own Trailers. The trailer in place of the fan art, with soft edges -->
+    <include name="KodiMods_Trailer_Behind">
+        <control type="group">
+            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),home) + Player.HasVideo + !Window.IsVisible(movieinformation) + !Window.IsVisible(fullscreenvideo)</visible>
+            <animation effect="fade" start="0" end="100" time="500">Visible</animation>
+            <animation effect="fade" start="100" end="0" time="300">Hidden</animation>
+            <control type="image">
+                <texture colordiffuse="black">common/white.png</texture>
+            </control>
+                <control type="group">
+                    <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Size),960)</visible>
+                    <right>0</right>
+                    <top>0</top>
+                    <width>960</width>
+                    <height>540</height>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),0)</visible>
+                        <top>-0</top>
+                        <height>540</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>-1</bottom>
+                            <height>63</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>-1</bottom>
+                            <height>126</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>-1</bottom>
+                            <height>225</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),2)</visible>
+                        <top>-11</top>
+                        <height>540</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>12</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>10</bottom>
+                            <height>61</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>10</bottom>
+                            <height>121</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>10</bottom>
+                            <height>215</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),3)</visible>
+                        <top>-17</top>
+                        <height>540</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>18</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>16</bottom>
+                            <height>59</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>16</bottom>
+                            <height>118</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>16</bottom>
+                            <height>210</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),6)</visible>
+                        <top>-33</top>
+                        <height>540</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>34</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>32</bottom>
+                            <height>55</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>32</bottom>
+                            <height>111</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>32</bottom>
+                            <height>197</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),10)</visible>
+                        <top>-54</top>
+                        <height>540</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>55</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>53</bottom>
+                            <height>51</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>53</bottom>
+                            <height>101</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>53</bottom>
+                            <height>180</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),12)</visible>
+                        <top>-65</top>
+                        <height>540</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>66</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>64</bottom>
+                            <height>48</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>64</bottom>
+                            <height>96</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>64</bottom>
+                            <height>171</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),13)</visible>
+                        <top>-71</top>
+                        <height>540</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>72</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>70</bottom>
+                            <height>47</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>70</bottom>
+                            <height>93</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>70</bottom>
+                            <height>166</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),15)</visible>
+                        <top>-81</top>
+                        <height>540</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>82</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>80</bottom>
+                            <height>44</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>80</bottom>
+                            <height>88</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>80</bottom>
+                            <height>157</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="image">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                        <left>-1</left>
+                        <width>86</width>
+                        <texture>special://skin/extras/kodimods/fade-left.png</texture>
+                        <aspectratio>stretch</aspectratio>
+                    </control>
+                    <control type="image">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                        <left>-1</left>
+                        <width>173</width>
+                        <texture>special://skin/extras/kodimods/fade-left.png</texture>
+                        <aspectratio>stretch</aspectratio>
+                    </control>
+                    <control type="image">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                        <left>-1</left>
+                        <width>307</width>
+                        <texture>special://skin/extras/kodimods/fade-left.png</texture>
+                        <aspectratio>stretch</aspectratio>
+                    </control>
+                </control>
+                <control type="group">
+                    <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Size),1280)</visible>
+                    <right>0</right>
+                    <top>0</top>
+                    <width>1280</width>
+                    <height>720</height>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),0)</visible>
+                        <top>-0</top>
+                        <height>720</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>-1</bottom>
+                            <height>84</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>-1</bottom>
+                            <height>168</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>-1</bottom>
+                            <height>300</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),2)</visible>
+                        <top>-15</top>
+                        <height>720</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>16</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>14</bottom>
+                            <height>81</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>14</bottom>
+                            <height>161</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>14</bottom>
+                            <height>287</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),3)</visible>
+                        <top>-22</top>
+                        <height>720</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>23</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>21</bottom>
+                            <height>79</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>21</bottom>
+                            <height>158</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>21</bottom>
+                            <height>281</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),6)</visible>
+                        <top>-44</top>
+                        <height>720</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>45</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>43</bottom>
+                            <height>74</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>43</bottom>
+                            <height>148</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>43</bottom>
+                            <height>263</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),10)</visible>
+                        <top>-72</top>
+                        <height>720</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>73</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>71</bottom>
+                            <height>67</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>71</bottom>
+                            <height>135</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>71</bottom>
+                            <height>240</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),12)</visible>
+                        <top>-87</top>
+                        <height>720</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>88</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>86</bottom>
+                            <height>64</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>86</bottom>
+                            <height>128</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>86</bottom>
+                            <height>227</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),13)</visible>
+                        <top>-94</top>
+                        <height>720</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>95</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>93</bottom>
+                            <height>62</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>93</bottom>
+                            <height>124</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>93</bottom>
+                            <height>221</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),15)</visible>
+                        <top>-108</top>
+                        <height>720</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>109</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>107</bottom>
+                            <height>59</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>107</bottom>
+                            <height>118</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>107</bottom>
+                            <height>210</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="image">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                        <left>-1</left>
+                        <width>115</width>
+                        <texture>special://skin/extras/kodimods/fade-left.png</texture>
+                        <aspectratio>stretch</aspectratio>
+                    </control>
+                    <control type="image">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                        <left>-1</left>
+                        <width>230</width>
+                        <texture>special://skin/extras/kodimods/fade-left.png</texture>
+                        <aspectratio>stretch</aspectratio>
+                    </control>
+                    <control type="image">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                        <left>-1</left>
+                        <width>410</width>
+                        <texture>special://skin/extras/kodimods/fade-left.png</texture>
+                        <aspectratio>stretch</aspectratio>
+                    </control>
+                </control>
+                <control type="group">
+                    <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Size),1440)</visible>
+                    <right>0</right>
+                    <top>0</top>
+                    <width>1440</width>
+                    <height>810</height>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),0)</visible>
+                        <top>-0</top>
+                        <height>810</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>-1</bottom>
+                            <height>95</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>-1</bottom>
+                            <height>190</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>-1</bottom>
+                            <height>337</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),2)</visible>
+                        <top>-17</top>
+                        <height>810</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>18</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>16</bottom>
+                            <height>91</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>16</bottom>
+                            <height>182</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>16</bottom>
+                            <height>323</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),3)</visible>
+                        <top>-25</top>
+                        <height>810</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>26</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>24</bottom>
+                            <height>89</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>24</bottom>
+                            <height>178</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>24</bottom>
+                            <height>316</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),6)</visible>
+                        <top>-49</top>
+                        <height>810</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>50</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>48</bottom>
+                            <height>83</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>48</bottom>
+                            <height>167</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>48</bottom>
+                            <height>296</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),10)</visible>
+                        <top>-81</top>
+                        <height>810</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>82</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>80</bottom>
+                            <height>76</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>80</bottom>
+                            <height>152</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>80</bottom>
+                            <height>270</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),12)</visible>
+                        <top>-98</top>
+                        <height>810</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>99</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>97</bottom>
+                            <height>72</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>97</bottom>
+                            <height>144</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>97</bottom>
+                            <height>255</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),13)</visible>
+                        <top>-106</top>
+                        <height>810</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>107</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>105</bottom>
+                            <height>70</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>105</bottom>
+                            <height>140</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>105</bottom>
+                            <height>249</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),15)</visible>
+                        <top>-122</top>
+                        <height>810</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>123</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>121</bottom>
+                            <height>66</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>121</bottom>
+                            <height>132</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>121</bottom>
+                            <height>235</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="image">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                        <left>-1</left>
+                        <width>130</width>
+                        <texture>special://skin/extras/kodimods/fade-left.png</texture>
+                        <aspectratio>stretch</aspectratio>
+                    </control>
+                    <control type="image">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                        <left>-1</left>
+                        <width>259</width>
+                        <texture>special://skin/extras/kodimods/fade-left.png</texture>
+                        <aspectratio>stretch</aspectratio>
+                    </control>
+                    <control type="image">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                        <left>-1</left>
+                        <width>461</width>
+                        <texture>special://skin/extras/kodimods/fade-left.png</texture>
+                        <aspectratio>stretch</aspectratio>
+                    </control>
+                </control>
+                <control type="group">
+                    <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Size),1600)</visible>
+                    <right>0</right>
+                    <top>0</top>
+                    <width>1600</width>
+                    <height>900</height>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),0)</visible>
+                        <top>-0</top>
+                        <height>900</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>-1</bottom>
+                            <height>105</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>-1</bottom>
+                            <height>211</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>-1</bottom>
+                            <height>374</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),2)</visible>
+                        <top>-18</top>
+                        <height>900</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>19</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>17</bottom>
+                            <height>101</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>17</bottom>
+                            <height>202</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>17</bottom>
+                            <height>359</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),3)</visible>
+                        <top>-27</top>
+                        <height>900</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>28</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>26</bottom>
+                            <height>99</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>26</bottom>
+                            <height>198</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>26</bottom>
+                            <height>352</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),6)</visible>
+                        <top>-54</top>
+                        <height>900</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>55</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>53</bottom>
+                            <height>93</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>53</bottom>
+                            <height>185</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>53</bottom>
+                            <height>329</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),10)</visible>
+                        <top>-90</top>
+                        <height>900</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>91</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>89</bottom>
+                            <height>84</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>89</bottom>
+                            <height>168</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>89</bottom>
+                            <height>300</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),12)</visible>
+                        <top>-108</top>
+                        <height>900</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>109</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>107</bottom>
+                            <height>80</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>107</bottom>
+                            <height>160</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>107</bottom>
+                            <height>285</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),13)</visible>
+                        <top>-117</top>
+                        <height>900</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>118</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>116</bottom>
+                            <height>78</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>116</bottom>
+                            <height>156</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>116</bottom>
+                            <height>277</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),15)</visible>
+                        <top>-135</top>
+                        <height>900</height>
+                        <control type="videowindow" />
+                        <control type="image">
+                            <bottom>-1</bottom>
+                            <height>136</height>
+                            <texture colordiffuse="black">common/white.png</texture>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                            <bottom>134</bottom>
+                            <height>74</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                            <bottom>134</bottom>
+                            <height>147</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                        <control type="image">
+                            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                            <bottom>134</bottom>
+                            <height>262</height>
+                            <texture>special://skin/extras/kodimods/fade-bottom.png</texture>
+                            <aspectratio>stretch</aspectratio>
+                        </control>
+                    </control>
+                    <control type="image">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
+                        <left>-1</left>
+                        <width>144</width>
+                        <texture>special://skin/extras/kodimods/fade-left.png</texture>
+                        <aspectratio>stretch</aspectratio>
+                    </control>
+                    <control type="image">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),18)</visible>
+                        <left>-1</left>
+                        <width>288</width>
+                        <texture>special://skin/extras/kodimods/fade-left.png</texture>
+                        <aspectratio>stretch</aspectratio>
+                    </control>
+                    <control type="image">
+                        <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),32)</visible>
+                        <left>-1</left>
+                        <width>512</width>
+                        <texture>special://skin/extras/kodimods/fade-left.png</texture>
+                        <aspectratio>stretch</aspectratio>
+                    </control>
+                </control>
+        </control>
+    </include>
+
+    <include name="Background_Main">
+        <param name="plain_background">false</param>
+        <param name="video_background">!Skin.HasSetting(Background.DisableVideo)</param>
+        <param name="include_layer">Items_Null</param>
+        <definition>
+            <include condition="$PARAM[video_background]">Background_Video</include>
+            <include condition="$PARAM[plain_background]">Background_Main_Plain</include>
+            <include condition="!$PARAM[plain_background]">Background_Main_Standard</include>
+            <include>$PARAM[include_layer]</include>
+            <include>Background_Main_Overlay</include>
+            <include>KodiMods_Trailer_Behind</include>
+            <include condition="Skin.HasSetting(EnableHolidayTheme) + Skin.HasSetting(HolidayMode.Frost)">Background_HolidayTheme_FrostOverlay</include>
+        </definition>
+    </include>
+
+    <include name="Background">
+        <param name="plain_background">$EXP[Exp_PlainBackgroundWindows]</param>
+        <definition>
+
+            <!-- Standard Background -->
+            <include condition="!$EXP[Exp_PlainBackgroundWindows]">Background_Main</include>
+            <include condition="!$EXP[Exp_PlainBackgroundWindows]">Background_Transition</include>
+
+            <!-- Plain Background -->
+            <include content="Background_Main" condition="$EXP[Exp_PlainBackgroundWindows]">
+                <param name="plain_background">true</param>
+            </include>
+            <include content="Background_Transition" condition="$EXP[Exp_PlainBackgroundWindows]">
+                <param name="windowopen_condition">!$EXP[Exp_PlainBackgroundWindows_Prev]</param>
+                <param name="windowclose_condition">!$EXP[Exp_PlainBackgroundWindows_Next]</param>
+            </include>
+        </definition>
+
+    </include>
+
+</includes>

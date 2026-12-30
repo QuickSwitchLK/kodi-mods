@@ -9,6 +9,7 @@ out from the length of the video. A video without them, or with ones that can't 
 
 The seek bar's file is also changed by Logo While You Skip, so the skin part is added to whichever copy is in use.
 """
+import bisect
 import io
 import os
 import re
@@ -77,6 +78,87 @@ def folder_for(video):
     return video.rsplit(".", 1)[0] + ".trickplay" + ("\\" if "\\" in video and "/" not in video else "/")
 
 
+def number_at(data, i, size):
+    return int.from_bytes(data[i:i + size], "big")
+
+
+def element(data, i):
+    """The Matroska element at i: its id, where its contents start, and how long they are."""
+    n = 1
+    while n < 5 and not data[i] & (0x100 >> n):
+        n += 1
+    m = 1
+    while m < 9 and not data[i + n] & (0x100 >> m):
+        m += 1
+    return number_at(data, i, n), i + n + m, number_at(data, i + n, m) & ((1 << (7 * m)) - 1)
+
+
+def inside(data, i, end):
+    while i < end:
+        name, at, size = element(data, i)
+        yield name, at, min(at + size, end)
+        i = at + size
+
+
+def landings(video):
+    """The seconds an .mkv can start cleanly from, off the list near its end. Kodi lands on one of these after a skip, not on the
+    time it shows: the next one when you skip forward, the one before when you skip back. Empty when there's no such list."""
+    if not video.lower().endswith((".mkv", ".webm")):
+        return []
+    f = xbmcvfs.File(video)
+    try:
+        head = bytes(f.readBytes(262144))
+        name, top, _ = element(head, element(head, 0)[1] + element(head, 0)[2])
+        if name != 0x18538067:
+            return []
+        cues, scale, i = 0, 1000000, top
+        while i < len(head) - 12:
+            name, at, size = element(head, i)
+            if name == 0x114D9B74:  # where things are in the file
+                for seek, a, b in inside(head, at, at + size):
+                    if seek == 0x4DBB:
+                        parts = {n: number_at(head, x, y - x) for n, x, y in inside(head, a, b)}
+                        if parts.get(0x53AB) == 0x1C53BB6B:
+                            cues = top + parts.get(0x53AC, 0)
+            elif name == 0x1549A966:
+                scale = ({n: number_at(head, x, y - x) for n, x, y in inside(head, at, at + size)}).get(0x2AD7B1, scale)
+            elif name in (0x1F43B675, 0x1C53BB6B):  # the video itself, or the list already
+                cues = cues or (i if name == 0x1C53BB6B else 0)
+                break
+            i = at + size
+        if not cues:
+            return []
+        f.seek(cues, 0)
+        data = bytes(f.readBytes(16))
+        name, at, size = element(data, 0)
+        if name != 0x1C53BB6B or size > 8000000:
+            return []
+        f.seek(cues + at, 0)
+        data, tracks = bytes(f.readBytes(size)), {}
+        for name, a, b in inside(data, 0, len(data)):
+            if name == 0xBB:
+                when, track = 0, 0
+                for n, x, y in inside(data, a, b):
+                    if n == 0xB3:
+                        when = number_at(data, x, y - x)
+                    elif n == 0xB7 and not track:
+                        track = {n2: number_at(data, p, q - p) for n2, p, q in inside(data, x, y)}.get(0xF7, 0)
+                tracks.setdefault(track, []).append(when * scale / 1e9)
+        return sorted(tracks[min(tracks)]) if tracks else []  # the picture is the first track
+    finally:
+        f.close()
+
+
+def lands(spots, now, target):
+    """Where Kodi ends up when it's asked for target."""
+    if not spots:
+        return target
+    i = bisect.bisect_left(spots, target)
+    if target >= now:
+        return spots[i] if i < len(spots) else target
+    return spots[i] if i < len(spots) and spots[i] == target else spots[max(0, i - 1)]
+
+
 def gap_for(length, sheets, each):
     """Seconds between the pictures: the usual setting that gives this many sheets for a video this long."""
     for gap in GAPS:
@@ -142,7 +224,7 @@ class Preview(threading.Thread):
         self.daemon = True
         self.monitor, self.setting, self.log = monitor, setting, log
         self.home, self.player = xbmcgui.Window(10000), xbmc.Player()
-        self.pictures, self.video, self.turn = None, "", 0
+        self.pictures, self.video, self.turn, self.spots = None, "", 0, []
         self.temp = xbmcvfs.translatePath(TEMP)
 
     def clear(self):
@@ -163,15 +245,22 @@ class Preview(threading.Thread):
         self.width = SIZES[{"0": 0, "1": 1}.get(self.setting("trickplay_size"), 2)]
         self.home.setProperty(MARK + ".Size", str(self.width))
         self.turn += 1
-        self.pictures = found
+        self.pictures, self.spots = found, []
         self.log("Trickplay: {} sheets, a picture every {:g} seconds".format(found.count, found.gap))
         found.sheet(found.number(self.player.getTime()) // (found.across * found.down))  # ready for the first skip
+        try:
+            self.spots = landings(self.video)
+        except Exception as e:  # it still works, just not as closely
+            self.log("Trickplay couldn't read the list of places to land: " + type(e).__name__)
+        self.log("Trickplay: {} places to land".format(len(self.spots)))
 
     def show(self):
         try:
             seconds = int(xbmc.getInfoLabel("Player.SeekTime(secs)"))
         except ValueError:
             return None
+        if xbmc.getCondVisibility("Player.Seeking"):
+            seconds = lands(self.spots, self.player.getTime(), seconds)
         number = self.pictures.number(seconds)
         name = "{}-{}.png".format(self.turn, number)
         path = os.path.join(self.temp, name)

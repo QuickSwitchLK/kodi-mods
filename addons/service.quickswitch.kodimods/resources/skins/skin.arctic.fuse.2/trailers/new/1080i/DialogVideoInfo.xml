@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window type="dialog">
+    <include content="Object_DefaultControl">
+        <param name="always">true</param>
+        <param name="defaultcontrol">8000</param>
+    </include>
+
+    <menucontrol>9000</menucontrol>
+
+    <include>DialogInfo_Onload</include>
+
+    <onload>SetProperty(TMDbHelper.EnableExtendedProperties,True)</onload>
+
+    <!-- Kodi Mods: Our Own Trailers. The skin's own pop-up doesn't open by itself, Kodi Mods plays the trailer instead -->
+    <onload>SetProperty(KodiMods.Info.Type,$INFO[ListItem.DBType],Home)</onload>
+    <onload>SetProperty(KodiMods.Info.ID,$INFO[ListItem.DBID],Home)</onload>
+    <onload>SetProperty(KodiMods.Info.Trailer,$ESCINFO[ListItem.Trailer],Home)</onload>
+    <onload>SetProperty(KodiMods.Info.File,$ESCINFO[ListItem.FileNameAndPath],Home)</onload>
+    <onunload>ClearProperty(KodiMods.Info.ID,Home)</onunload>
+
+    <onload>SetProperty(BaseID,$INFO[ListItem.Label]$INFO[ListItem.FolderPath])</onload>
+
+    <controls>
+
+        <control type="button" id="8000">
+            <texturenofocus />
+            <texturefocus />
+            <font />
+            <ondown>5000</ondown>
+            <onfocus condition="!String.IsEqual(ListItem.Property(tmdb_type),person)">SetFocus(4001)</onfocus>
+            <onright condition="!String.IsEqual(ListItem.Property(tmdb_type),person)">4001</onright>
+            <onleft condition="!String.IsEqual(ListItem.Property(tmdb_type),person)">4001</onleft>
+            <onleft condition="String.IsEqual(ListItem.Property(tmdb_type),person)">SetFocus(61)</onleft>
+            <onright condition="String.IsEqual(ListItem.Property(tmdb_type),person)">SetFocus(61)</onright>
+            <onup>61</onup>
+            <onfocus>ClearProperty(Background.DialogInfo.HideArtwork,Home)</onfocus>
+            <onclick condition="String.IsEqual(ListItem.Property(tmdb_type),person)">SetFocus(61)</onclick>
+            <onclick condition="!String.IsEqual(ListItem.Property(tmdb_type),person)">SendClick(8)</onclick>
+            <onclick condition="!String.IsEqual(ListItem.Property(tmdb_type),person)">RunScript(plugin.video.themoviedb.helper,close_dialog=1190)</onclick>
+        </control>
+
+        <include>Defs_Background_Loader</include>
+
+        <include condition="Window.IsVisible(fullscreenvideo)">OSD_VideoBackground_Dialog</include>
+
+        <control type="group">
+            <include>DialogInfo_Main_Group</include>
+            <control type="group">
+                <include>DialogInfo_Body_Group</include>
+                <control type="group">
+                    <include content="DialogInfo_Info_Group" condition="![Skin.String(Info.Layout,Flix) + !String.IsEqual(ListItem.Property(tmdb_type),person)]">
+                        <param name="extended_include">DialogInfo_VideoDetails</param>
+                        <param name="plotwidth">90%</param>
+                    </include>
+                    <include content="DialogInfo_Info_Group" condition="Skin.String(Info.Layout,Flix) + !String.IsEqual(ListItem.Property(tmdb_type),person)">
+                        <param name="indent">view_pad</param>
+                        <param name="extended_include">DialogInfo_VideoDetails</param>
+                        <param name="plotwidth">info_plot_w</param>
+                    </include>
+                </control>
+            </control>
+        </control>
+
+        <control type="group">
+            <include content="Animation_Slide_In">
+                <param name="type">WindowOpen</param>
+                <param name="posy">160</param>
+                <param name="delay">400</param>
+            </include>
+            <include content="Animation_Slide_Out">
+                <param name="type">WindowClose</param>
+                <param name="posy">160</param>
+            </include>
+            <include>DialogInfo_Widget_Group</include>
+            <control type="grouplist" id="5000">
+                <include>DialogInfo_Widget_Grouplist</include>
+
+                <onup>8000</onup>
+                <onback>8000</onback>
+                <ondown>330</ondown>
+
+                <include condition="!String.IsEqual(ListItem.Property(tmdb_type),person)">DialogInfo_VideoWidgets</include>
+                <include condition="String.IsEqual(ListItem.Property(tmdb_type),person)">DialogInfo_PersonWidgets</include>
+                <include condition="!Skin.HasSetting(VideoInfo.Widgets.DisableGallery)">DialogInfo_GalleryWidget</include>
+
+
+                <include>Widget_End_Bumper</include>
+            </control>
+        </control>
+
+        <include>DialogInfo_Furniture</include>
+        <include>DialogInfo_PlotBox</include>
+
+        <!-- Kodi Mods: Our Own Trailers. In the poster's place, large in the middle, or the whole screen -->
+        <control type="group">
+            <visible>Player.HasVideo + !Window.IsVisible(fullscreenvideo) + ![ControlGroup(5000).HasFocus()]</visible>
+            <control type="group">
+                <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) + String.IsEqual(Window(Home).Property(KodiMods.Trailer.Info),560top)</visible>
+                <right>80</right>
+                <top>80</top>
+                <width>560</width>
+                <height>315</height>
+                <include>KodiMods_Trailer_Frame</include>
+                <control type="videowindow" />
+            </control>
+            <control type="group">
+                <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) + String.IsEqual(Window(Home).Property(KodiMods.Trailer.Info),560mid)</visible>
+                <right>80</right>
+                <top>333</top>
+                <width>560</width>
+                <height>315</height>
+                <include>KodiMods_Trailer_Frame</include>
+                <control type="videowindow" />
+            </control>
+            <control type="group">
+                <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) + String.IsEqual(Window(Home).Property(KodiMods.Trailer.Info),640top)</visible>
+                <right>80</right>
+                <top>80</top>
+                <width>640</width>
+                <height>360</height>
+                <include>KodiMods_Trailer_Frame</include>
+                <control type="videowindow" />
+            </control>
+            <control type="group">
+                <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) + String.IsEqual(Window(Home).Property(KodiMods.Trailer.Info),640mid)</visible>
+                <right>80</right>
+                <top>310</top>
+                <width>640</width>
+                <height>360</height>
+                <include>KodiMods_Trailer_Frame</include>
+                <control type="videowindow" />
+            </control>
+            <control type="group">
+                <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) + String.IsEqual(Window(Home).Property(KodiMods.Trailer.Info),700top)</visible>
+                <right>80</right>
+                <top>80</top>
+                <width>700</width>
+                <height>394</height>
+                <include>KodiMods_Trailer_Frame</include>
+                <control type="videowindow" />
+            </control>
+            <control type="group">
+                <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) + String.IsEqual(Window(Home).Property(KodiMods.Trailer.Info),700mid)</visible>
+                <right>80</right>
+                <top>293</top>
+                <width>700</width>
+                <height>394</height>
+                <include>KodiMods_Trailer_Frame</include>
+                <control type="videowindow" />
+            </control>
+            <control type="group">
+                <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),large)</visible>
+                <animation effect="fade" start="0" end="100" time="200">Visible</animation>
+                <control type="image">
+                    <texture colordiffuse="b3000000">common/white.png</texture>
+                </control>
+                <control type="group">
+                    <left>240</left>
+                    <top>135</top>
+                    <width>1440</width>
+                    <height>810</height>
+                    <include>KodiMods_Trailer_Frame</include>
+                    <control type="videowindow" />
+                </control>
+            </control>
+            <control type="group">
+                <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),full)</visible>
+                <control type="image">
+                    <texture colordiffuse="black">common/white.png</texture>
+                </control>
+                <control type="videowindow" />
+            </control>
+        </control>
+        <!-- One for each size, because Back has to have somewhere to go -->
+        <include content="Object_Hidden_Button">
+            <param name="id">8801</param>
+            <visible>Player.HasVideo + [String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),large) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),full)]</visible>
+            <onleft>9000</onleft>
+            <onright>noop</onright>
+            <onup>noop</onup>
+            <ondown>5000</ondown>
+            <onclick>SetProperty(KodiMods.Trailer,large,Home)</onclick>
+            <onclick>SetFocus(8802)</onclick>
+            <onback>9000</onback>
+        </include>
+        <include content="Object_Hidden_Button">
+            <param name="id">8802</param>
+            <visible>Player.HasVideo + [String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),large) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),full)]</visible>
+            <onleft>noop</onleft>
+            <onright>noop</onright>
+            <onup>noop</onup>
+            <ondown>noop</ondown>
+            <onclick>SetProperty(KodiMods.Trailer,full,Home)</onclick>
+            <onclick>SetFocus(8803)</onclick>
+            <onback>SetProperty(KodiMods.Trailer,info,Home)</onback>
+            <onback>8801</onback>
+        </include>
+        <include content="Object_Hidden_Button">
+            <param name="id">8803</param>
+            <visible>Player.HasVideo + [String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),large) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),full)]</visible>
+            <onleft>noop</onleft>
+            <onright>noop</onright>
+            <onup>noop</onup>
+            <ondown>noop</ondown>
+            <onclick>SetProperty(KodiMods.Trailer,info,Home)</onclick>
+            <onclick>SetFocus(8801)</onclick>
+            <onback>SetProperty(KodiMods.Trailer,large,Home)</onback>
+            <onback>8802</onback>
+        </include>
+
+        <include content="Object_Hidden_Button">
+            <param name="id">6</param>
+        </include>
+        <include content="Object_Hidden_Button">
+            <param name="id">7</param>
+        </include>
+        <include content="Object_Hidden_Button">
+            <param name="id">10</param>
+        </include>
+        <include content="Object_Hidden_Button">
+            <param name="id">15</param>
+        </include>
+
+
+    </controls>
+</window>

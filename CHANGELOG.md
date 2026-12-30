@@ -1,5 +1,14 @@
 # Changelog
 
+## Kodi Mods 1.16.0 – 30 Dec 2026
+
+- **New:** **Our Own Trailers**. Rest on a movie on the home rows and its trailer plays at the top right in place of the fan art, with soft edges. In Information it plays in the poster's place: go right past the last button to reach it, OK makes it large, OK again fills the screen, and OK once more goes back to normal. The Trailer button makes it large too.
+- Only for movies in the library, and only a trailer file next to the movie. It never starts one from YouTube. It plays once, and nothing else starts after Stop.
+- Settings for the wait (1 to 30 seconds), the size and edges on the home rows, and the size and height in Information. They work straight away.
+- While it's on, the skin's own Play Trailers Automatically never starts, whatever its settings say.
+- Rows that show a playlist in random order now have Random as their own sort as well. Without it, Kodi mixes them up again each time a video starts or stops. A copy of the menu from before is kept.
+- **Fixed:** the Trickplay Preview leaned behind when skipping forward. Kodi doesn't land exactly on the time it shows, so the preview now works out where it will land (.mkv files). With a picture every 10 seconds it can still be about 5 seconds out.
+
 ## Kodi Mods 1.15.0 – 30 Dec 2026
 
 - **New:** **Trickplay Preview While You Skip**. A small picture of the place you're skipping to, with its time, above the right end of the seek bar. It uses the Trickplay pictures Jellyfin saves next to a video, so movies, episodes and trailers all work. A video without them just has no preview. Pick Small, Medium or Large in the settings.

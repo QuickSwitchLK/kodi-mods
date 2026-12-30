@@ -34,12 +34,23 @@ if __name__ == "__main__":
             trickplay.Preview(monitor, lambda name: mods.Mods().addon.getSetting(name), mods.log).start()
         except Exception as e:
             mods.log("Trickplay didn't start: {!r}".format(type(e)), xbmc.LOGERROR)
+        try:
+            import trailers
+            trailers.Trailers(monitor, lambda name: mods.Mods().addon.getSetting(name), mods.log).start()
+        except Exception as e:
+            mods.log("Trailers didn't start: {!r}".format(type(e)), xbmc.LOGERROR)
         first = True
         while True:
             try:
                 mods.run(monitor)
             except Exception as e:  # never take Kodi down with us
                 mods.log("Check failed: {!r}".format(e), xbmc.LOGERROR)
+            try:
+                if mods.Mods().on("trailers"):
+                    import trailers
+                    trailers.keep_order(monitor)
+            except Exception as e:
+                mods.log("Keeping the random rows in order failed: " + type(e).__name__, xbmc.LOGERROR)
             if first:
                 first = False
                 try:

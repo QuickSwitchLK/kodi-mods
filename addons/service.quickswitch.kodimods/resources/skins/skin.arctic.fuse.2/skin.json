@@ -11,6 +11,7 @@
         "weather": {"name": "Weather Screen"},
         "favourites": {"name": "Favourites Fix", "made": true},
         "skiplogo": {"name": "Logo While You Skip"},
-        "trickplay": {"name": "Trickplay Preview", "made": true}
+        "trickplay": {"name": "Trickplay Preview", "made": true},
+        "trailers": {"name": "Our Own Trailers"}
     }
 }
