@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window type="dialog">
+    <zorder>1001</zorder>
+    <controls>
+
+        <!-- Kodi Mods: the skin's own small box, with three changes. "Loading directory" never shows. Nothing shows while the skin starts, a
+             profile is opening or the menus are being built, apart from our own progress. And ours stays on its side while the menus are built -->
+        <control type="group">
+            <visible>!Window.IsActive(DialogNotification.xml) + ![Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation)]</visible>
+            <visible>![String.Contains(Control.GetLabel(30),loading director) | String.Contains(Control.GetLabel(31),loading director)]</visible>
+            <visible>!String.IsEmpty(Window(Home).Property(KodiMods.Progress)) | ![Window.IsActive(1198) | Window.IsActive(DialogConfirm.xml) | !String.IsEmpty(Window(Home).Property(ProfileSwitching))]</visible>
+            <include>Dimension_DialogNotification</include>
+            <animation effect="slide" start="0" end="notification_reposition" condition="$EXP[Exp_HasActiveDialog] + String.IsEmpty(Window(Home).Property(KodiMods.Building))">Conditional</animation>
+            <include content="Animation_SlideIn_Dialog">
+                <param name="visible_condition">!$EXP[Exp_FurnitureBusy_AnimationCond_DialogExtendedProgressBar]</param>
+                <param name="windowopen_condition">!$EXP[Exp_FurnitureBusy_AnimationCond_DialogExtendedProgressBar]</param>
+                <param name="posy">-48</param>
+            </include>
+            <include content="Furniture_Busy_FloatingText">
+                <param name="mainlabel">$INFO[Control.GetLabel(30)]</param>
+                <param name="minilabel">$INFO[Control.GetLabel(31)]</param>
+                <param name="percentage_label">$INFO[Control.GetLabel(32), - ,%]</param>
+                <param name="percentage_visible">true</param>
+            </include>
+            <include content="Furniture_Busy_Base">
+                <param name="hasprogress">true</param>
+                <param name="spinspinner">Window.IsActive(DialogBusy.xml)</param>
+                <param name="icon">special://skin/extras/icons/kodi.png</param>
+                <param name="progress">Control.GetLabel(32)</param>
+                <param name="progress_id">32</param>
+            </include>
+        </control>
+
+        <control type="label" id="31">
+            <include>Object_Hidden_Item_Definition</include>
+        </control>
+        <control type="label" id="30">
+            <include>Object_Hidden_Item_Definition</include>
+        </control>
+        <control type="progress" id="32">
+            <include>Object_Hidden_Item_Definition</include>
+            <info>Player.Progress</info>
+        </control>
+    </controls>
+</window>

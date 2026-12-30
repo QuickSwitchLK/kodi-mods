@@ -30,7 +30,7 @@ For **Arctic Fuse 2 version 2.12.12**. It checks the skin each time Kodi starts,
 | Our Own Trailers | A movie's own trailer file plays on the home rows, and in the poster's place in Information. It fades in and out. Never YouTube |
 | Wall Poster with Text | A new view: smaller posters, 7, 8 or 9 across, with the title underneath. Long titles scroll when highlighted |
 
-Each one has a switch in the add-on's settings, with help at the bottom of the window. The tabs are Arctic Fuse 2 Mods, Trailer Mod, Skipping Mod, Weather Mod, Folder Mods and Profile Sync. Switching it off puts the skin's own files back, so do that **before** uninstalling the add-on.
+Each one has a switch in the add-on's settings, with help at the bottom of the window. The tabs are Arctic Fuse 2 Mods, Trailer Mod, Trickplay Mod, Weather Mod, Folder Mods and Profile Sync. Switching it off puts the skin's own files back, so do that **before** uninstalling the add-on.
 
 Folder Pictures also works for real folders that hold their own pictures. It copies a set into the Movies, Pictures, Reality TV and Scenes folders inside a source called My Multimedia, and never replaces a picture you put there yourself. If Kodi can't write there, **[Get Folder Pictures](folder-pictures/README.md)** does it from a Windows PC with a double-click.
 

@@ -244,19 +244,19 @@ msgid "Where the trailer sits in the poster's place: in line with the top of it,
 msgstr ""
 
 msgctxt "#32060"
-msgid "Skipping Mod"
+msgid "Trickplay Mod"
 msgstr ""
 
 msgctxt "#32061"
-msgid "What you see while you skip through a video."
+msgid "Uses Jellyfin's Trickplay files to show you a picture of where you're up to while you skip through a video."
 msgstr ""
 
 msgctxt "#32062"
-msgid "Show the Logo"
+msgid "Show the Clear Logo with Extra Details"
 msgstr ""
 
 msgctxt "#32063"
-msgid "Shows the logo, or the title if there is no logo, at the bottom left while you skip through a video."
+msgid "Shows the movie's clear logo at the bottom left while you skip, with the picture quality, year and other details under it. If there's no logo, it shows the title."
 msgstr ""
 
 msgctxt "#32064"

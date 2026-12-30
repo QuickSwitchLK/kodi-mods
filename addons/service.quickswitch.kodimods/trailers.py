@@ -33,6 +33,7 @@ ON = "KodiMods.Trailer"
 SIZES, EDGES, INFO = ("960", "1280", "1440", "1600"), ("9", "18", "32"), ("560", "640", "700")
 HUBS = ("home",) + tuple(str(n) for n in (1101, 1102, 1103, 1104, 1106, 1107, 1108, 1109))
 FADES = ("500", "1000", "1800")
+SETTLE = 3  # seconds a TV can need to change back after a movie
 HOLD = 1.0  # seconds the last picture stays
 LAST = .65  # Kodi closes a video about a third of a second before its end, so the last picture has to be caught just before that
 MENU = "300"
@@ -139,6 +140,8 @@ class Trailers(threading.Thread):
         self.done = {}           # place -> the movie that has had its turn there
         self.known = {}          # movie -> its trailer file, or ""
         self.row = self.last_row = self.last = None  # the row you're on, and the last movie you were on there
+        self.mine = ""           # the last trailer we started
+        self.watched, self.stopped = None, 0  # the movie somebody was watching, and when it stopped
         self.off = 0             # since when you've been on neither a row nor the menu
         self.good = 0            # when you were last seen where it was started
         self.choices = ()
@@ -214,6 +217,7 @@ class Trailers(threading.Thread):
 
     def begin(self, at, show, path):
         self.file, self.at, self.good = path, at, time.time()
+        self.mine = path
         self.put(".On", path)
         item = xbmcgui.ListItem(path=path)
         self.player.play(path, item, True)
@@ -351,6 +355,32 @@ class Trailers(threading.Thread):
         self.off = 0
         self.done.pop("home")
 
+    def after_a_movie(self, here):
+        """A movie somebody watched keeps its own trailer quiet, until they move off it. True while that's going on."""
+        if xbmc.getCondVisibility("Player.HasVideo") and not self.ours():
+            try:
+                playing = self.player.getPlayingFile()
+            except RuntimeError:
+                playing = ""
+            if not playing or playing == self.mine:  # one of ours that's just closing
+                return False
+            if self.file:
+                self.finished()
+            kind, movie = (xbmc.getInfoLabel("VideoPlayer." + n) for n in ("DBType", "DBID"))
+            if kind == "movie" and movie.isdigit():
+                self.watched = movie
+            elif self.watched is None:  # Kodi can't say which movie it is, so go by the one you were on when it began
+                self.watched = self.last or ""
+            self.stopped = time.time()
+            return True
+        if self.watched is None or not here:
+            return False
+        if here[1] and here[1] == self.watched:
+            self.done[here[0]] = self.done["home"] = here[1]
+            self.now, self.since = here, time.time()
+        self.watched = None
+        return False
+
     def step(self):
         choices = tuple(self.setting(k) for k in ("mod_trailers", "trailer_wait", "trailer_size", "trailer_edge", "trailer_info_size", "trailer_info_place", "trailer_fade"))
         if choices != self.choices:
@@ -365,6 +395,11 @@ class Trailers(threading.Thread):
             self.back()
             return
         here, idle = self.place(), xbmc.getGlobalIdleTime()
+        if self.after_a_movie(here):
+            self.drop(".Do")
+            if here and here[0] == "info" and here[1]:
+                self.put(".File", self.trailer(*here))
+            return
         if not xbmc.getCondVisibility("Window.IsVisible(movieinformation)"):
             self.done.pop("info", None)  # left Information, so next time it plays again
             self.drop(".File")
@@ -402,7 +437,7 @@ class Trailers(threading.Thread):
             return
         if not here or not here[1] or self.done.get(here[0]) == here[1]:
             return
-        if time.time() - self.since < self.wait or idle < self.wait or xbmc.getCondVisibility("Player.HasMedia | " + BUSY):
+        if time.time() - max(self.since, self.stopped + SETTLE) < self.wait or idle < self.wait or xbmc.getCondVisibility("Player.HasMedia | " + BUSY):
             return
         path = self.trailer(*here)
         if path:

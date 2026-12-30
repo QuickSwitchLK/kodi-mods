@@ -1,5 +1,17 @@
 # Changelog
 
+## Kodi Mods 1.18.0 – 30 Dec 2026
+
+- **Trailer button in Information:** if a movie is still playing, it's left alone and a message says to stop it first.
+- A movie you've just stopped keeps its own trailer quiet until you move off it and come back. On another movie, the wait starts a few seconds after the stop, because some TVs go black while they change back.
+- **Profile Sync** copies the choices inside the mods as well: the trailer wait, fade, sizes, edges and position, and the preview picture size. Before, only the switches and Posters Across travelled.
+- The tick list says when the setup was shared, and Kodi Mods warns you when it was shared by an older version.
+- **Sources and Passwords** ticks itself whenever a profile's saved NAS sign-ins aren't the same as the Master's, and says which profile. Before, it only did when a profile had none, so a wrong or missing one stayed wrong. File Sources come across with it.
+- **Add-on settings:** OK on a page's name on the left now goes into the page. It used to ask about resetting every setting on it. That's now **Reset This Page**, in Options.
+- The small progress box stays on its side while the menus are built.
+- "Loading directory" boxes are hidden. Other progress boxes are hidden while the skin starts, a profile opens or the menus are built.
+- Names: **Skipping Mod** is now **Trickplay Mod**, **Show the Logo** is **Show the Clear Logo with Extra Details**, and the box says **Generating Skin Content**.
+
 ## Kodi Mods 1.17.0 – 30 Dec 2026
 
 - **Trailers fade in and out.** The fan art or poster goes dark first, then the trailer comes up out of the dark. At the end the last picture stays for a second and fades away before the trailer stops. Moving off it is a quick fade. New setting: **Fade Speed** (Quick, Soft or Slow).

@@ -1445,6 +1445,14 @@
                 <param name="icon">special://skin/extras/icons/circle-xmark.png</param>
                 <onclick>SendClick(29)</onclick>
             </include>
+            <!-- Kodi Mods: the reset that OK on a page's name used to ask about. Kodi still asks first -->
+            <include content="Settings_ButtonImage">
+                <param name="id">9030</param>
+                <param name="groupid">9330</param>
+                <label>Reset This Page</label>
+                <param name="icon">special://skin/extras/icons/rotate-left.png</param>
+                <onclick>SendClick(30)</onclick>
+            </include>
         </definition>
     </include>
 
@@ -1966,13 +1974,14 @@
                 <param name="label">$LOCALIZE[31393]</param>
                 <param name="icon">special://skin/extras/icons/videoplay.png</param>
                 <param name="visible">!String.IsEmpty(ListItem.Trailer) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Trailer))</param>
-                <!-- Kodi Mods: a trailer file of your own plays large in our own pop-up, anything else as before -->
-                <onclick condition="!String.IsEmpty(Window(Home).Property(KodiMods.Trailer.File))">SetProperty(KodiMods.Trailer.Do,large,Home)</onclick>
-                <onclick condition="String.IsEmpty(Window(Home).Property(KodiMods.Trailer.File)) + String.IsEmpty(ListItem.Trailer) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Trailer))">SetProperty(PlayTrailer,$ESCINFO[Window(Home).Property(TMDbHelper.ListItem.Trailer)],Home)</onclick>
-                <onclick condition="String.IsEmpty(Window(Home).Property(KodiMods.Trailer.File)) + !String.IsEmpty(ListItem.Trailer)">SetProperty(PlayTrailer,$ESCINFO[ListItem.Trailer],Home)</onclick>
-                <onclick condition="String.IsEmpty(Window(Home).Property(KodiMods.Trailer.File))">SetProperty(PlayTrailerTitle,$VAR[Label_Title],Home)</onclick>
-                <onclick condition="String.IsEmpty(Window(Home).Property(KodiMods.Trailer.File))">SetProperty(PlayTrailerItems,$VAR[Path_VideoInfo_Trailers],Home)</onclick>
-                <onclick condition="String.IsEmpty(Window(Home).Property(KodiMods.Trailer.File))">ActivateWindow(1123)</onclick>
+                <!-- Kodi Mods: a trailer file of your own plays large in our own pop-up, anything else as before. A movie that's playing is left alone -->
+                <onclick condition="![!Player.HasVideo | !String.IsEmpty(Window(Home).Property(KodiMods.Trailer.On))]">Notification(A Movie Is Playing,Stop it first to watch the trailer,5000,special://skin/extras/icons/kodi.png)</onclick>
+                <onclick condition="[!Player.HasVideo | !String.IsEmpty(Window(Home).Property(KodiMods.Trailer.On))] + !String.IsEmpty(Window(Home).Property(KodiMods.Trailer.File))">SetProperty(KodiMods.Trailer.Do,large,Home)</onclick>
+                <onclick condition="[!Player.HasVideo | !String.IsEmpty(Window(Home).Property(KodiMods.Trailer.On))] + String.IsEmpty(Window(Home).Property(KodiMods.Trailer.File)) + String.IsEmpty(ListItem.Trailer) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Trailer))">SetProperty(PlayTrailer,$ESCINFO[Window(Home).Property(TMDbHelper.ListItem.Trailer)],Home)</onclick>
+                <onclick condition="[!Player.HasVideo | !String.IsEmpty(Window(Home).Property(KodiMods.Trailer.On))] + String.IsEmpty(Window(Home).Property(KodiMods.Trailer.File)) + !String.IsEmpty(ListItem.Trailer)">SetProperty(PlayTrailer,$ESCINFO[ListItem.Trailer],Home)</onclick>
+                <onclick condition="[!Player.HasVideo | !String.IsEmpty(Window(Home).Property(KodiMods.Trailer.On))] + String.IsEmpty(Window(Home).Property(KodiMods.Trailer.File))">SetProperty(PlayTrailerTitle,$VAR[Label_Title],Home)</onclick>
+                <onclick condition="[!Player.HasVideo | !String.IsEmpty(Window(Home).Property(KodiMods.Trailer.On))] + String.IsEmpty(Window(Home).Property(KodiMods.Trailer.File))">SetProperty(PlayTrailerItems,$VAR[Path_VideoInfo_Trailers],Home)</onclick>
+                <onclick condition="[!Player.HasVideo | !String.IsEmpty(Window(Home).Property(KodiMods.Trailer.On))] + String.IsEmpty(Window(Home).Property(KodiMods.Trailer.File))">ActivateWindow(1123)</onclick>
             </include>
 
             <!-- Versions -->

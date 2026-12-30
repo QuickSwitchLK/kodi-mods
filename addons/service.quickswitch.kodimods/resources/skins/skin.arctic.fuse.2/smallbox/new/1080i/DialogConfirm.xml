@@ -269,12 +269,12 @@
 
         <!-- the skin's own small box, kept in the top right corner -->
         <control type="group">
-            <visible>String.StartsWith(Control.GetLabel(1),Skin Variables) + String.IsEmpty(Control.GetLabel(11)) + !Window.IsActive(DialogExtendedProgressBar.xml)</visible>
+            <visible>String.StartsWith(Control.GetLabel(1),Skin Variables) + String.IsEmpty(Control.GetLabel(11)) + String.IsEmpty(Window(Home).Property(KodiMods.Progress))</visible>
             <animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
             <animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
             <include>Dimension_DialogNotification</include>
             <include content="Furniture_Busy_FloatingText">
-                <param name="mainlabel">Generating Content</param>
+                <param name="mainlabel">Generating Skin Content</param>
                 <param name="minilabel">Please Wait...</param>
             </include>
             <include content="Furniture_Busy_Base">

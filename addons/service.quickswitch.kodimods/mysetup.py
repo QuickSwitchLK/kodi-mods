@@ -44,7 +44,7 @@ DATA = "special://masterprofile/addon_data/{}/".format(mods.ADDON_ID)
 # only for the box it's on: kept in backups, never offered from another box
 BOX_ONLY = ("service.quickswitch.harmonyhelper",)
 # this add-on's own settings that travel: never the folder, the box's name or the Master switch
-MOD_CHOICES = tuple(k for k in mods.SHARED if k.startswith("mod_")) + ("posters_across",)
+MOD_CHOICES = tuple(k for k in mods.SHARED if k.startswith(("mod_", "trailer_", "trickplay_"))) + ("posters_across", "notify")
 LAST = DATA + "last backup/"  # the newest backup is on the box as well, for when the folder can't be reached
 KEEP = 10  # backups per box
 STAMP = "%Y-%m-%d %H.%M.%S"
@@ -164,13 +164,23 @@ def box_name():
     return safe(setting("box_name") or xbmc.getInfoLabel("System.FriendlyName")) or "Kodi"
 
 
+def sign_ins(data):
+    """A profile's saved NAS sign-ins: the shared folder each one is for, and the address with the sign-in in it."""
+    try:
+        tree = ET.fromstring(data or b"<passwords/>")
+    except ET.ParseError:
+        return {}
+    return {(p.findtext("from") or "").rstrip("/").lower(): p.findtext("to") or "" for p in tree.findall("path")}
+
+
 def cant_open(path):
     me, others = xbmc.getInfoLabel("System.ProfileName"), list(profiles())
     if "://" not in path or path.startswith("special:") or len(others) < 2:
         return "Can't open the folder. Check it's there and that Kodi can sign in to it:[CR]{}".format(no_logins(path))
     others = [n for n in others if n != me]
-    return ("{} can't open the folder. Each profile keeps its own NAS sign-ins, so this one may not be signed in.[CR]"
-            "Try it from {}. If that doesn't work either, check the NAS is on.[CR]{}").format(me, " or ".join(others), no_logins(path))
+    return ("{0} can't open the folder. Each profile keeps its own NAS sign-ins, and this one's is missing or wrong.[CR]"
+            "Run Get Setup from {1} with Sources and Passwords ticked, and it's put right in {0} too. If {1} can't open it either, check the NAS is on.[CR]{2}").format(
+                me, " or ".join(others), no_logins(path))
 
 
 def counted(say, start, end, text, i, total):
@@ -382,7 +392,7 @@ def collect(why, say):
     if not any(NODES + SKIN in rel for rel in files):
         raise Problem("No Arctic Fuse 2 menus were found on this box, so nothing was saved.")
     return {"saved": time.strftime(STAMP), "box": box_name(), "skin": xbmcaddon.Addon(SKIN).getAddonInfo("version"),
-            "profiles": found, "addons": addons, "why": why, "whole": True, "mods": {k: setting(k) for k in MOD_CHOICES},
+            "made_by": xbmcaddon.Addon(mods.ADDON_ID).getAddonInfo("version"), "profiles": found, "addons": addons, "addon_names": {i: names[i] for i in rows_from(files) if i in names}, "why": why, "whole": True, "mods": {k: setting(k) for k in MOD_CHOICES},
             "kodi": newbox.kodi_version(), "box_profiles": newbox.describe(), "chosen_addons": newbox.added_by_hand()}, files
 
 
@@ -407,6 +417,12 @@ def load(folder, say=None, text="", end=18):
     if None in files.values():
         raise Problem("Part of the setup couldn't be read, so nothing was changed.")
     return info, files
+
+
+def older(theirs, ours):
+    """Was the setup shared by an earlier Kodi Mods? The last number doesn't matter: those are only small fixes."""
+    number = lambda v: [int(n) for n in re.findall(r"\d+", v or "0")[:2]]
+    return number(theirs) < number(ours)
 
 
 def nice(saved):
@@ -500,7 +516,7 @@ def items(info, files, all_on, new=False):
     if any(KODI in f and not f.endswith(KODI + kodisettings.FILE) for f in ours):
         add("own", "Favourites, News Feeds and Playlists", "Each Profile's Own", True)
     if out and mod_choices(info):
-        add("mods", "Kodi Mods Settings", "Posters Across and Fixes", True)
+        add("mods", "Kodi Mods Settings", "Switches and Choices", True)
     if new:
         add("region", "Region and Weather", "Dates, Celsius and Add Source", True)
     for addon, name in sorted(info["addons"].items(), key=lambda a: a[1].lower()):
@@ -519,16 +535,28 @@ def items(info, files, all_on, new=False):
             add("addon:" + addon, name, "Different on This Box" if different else "Add-on Settings", not different)
     logins = {f.split("/")[2] for f in files if f.startswith(SOURCES) and f.split("/")[2] in subs}
     if logins:
-        # a profile made by hand has none, and can't open the NAS without them
-        bare = any(SOURCES + sub + "/passwords.xml" in files and not xbmcvfs.exists(subs[sub] + "passwords.xml") for sub in logins)
-        add("sources", "Sources and Passwords", "A Profile Here Has No Logins" if bare else "With Logins", bare)
-        if bare:
+        # a profile that's missing one of the Master's sign-ins, or has another one for the same folder, can't open everything the Master can
+        def short(sub):
+            here, theirs = (sign_ins(d) for d in (read(subs[sub] + "passwords.xml"), files.get(SOURCES + sub + "/passwords.xml")))
+            return any(here.get(k) != v for k, v in theirs.items())
+        needs = [name for name, sub in info["profiles"].items() if sub in logins and short(sub)]
+        add("sources", "Sources and Passwords", "Not the Same in " + " or ".join(needs) if needs else "Passwords Match", bool(needs))
+        if needs:  # ticked whatever was chosen last time
             out[-1] = out[-1][:3] + (True,)
     if WHOLE + "advancedsettings.xml" in files:
         add("advanced", "Advanced Settings", "With Database Login", False)
     elif all_on and info.get("whole") and xbmcvfs.exists("special://masterprofile/advancedsettings.xml"):
         add("no advanced", "Advanced Settings", "There Were None Then", False)
     return out, missing
+
+
+def rows_from(files):
+    """Ids of the add-ons the menus have rows from."""
+    wanted = set()
+    for f, d in files.items():
+        if MENUS_AND_SKIN + NODES in f:
+            wanted.update(i.decode("ascii") for i in re.findall(rb"plugin(?:://|%3a%2f%2f)([a-z0-9._-]+)", d or b"", re.I))
+    return sorted(wanted)
 
 
 def choose(title, info, files, all_on=False, new=False):
@@ -548,6 +576,10 @@ def choose(title, info, files, all_on=False, new=False):
         notes.append("Not installed on this box, so left out: {}.".format(", ".join(missing)))
     if absent:
         notes.append("Profile not on this box, so left out: {}.".format(", ".join(absent)))
+    names = installed()
+    empty = [i for i in rows_from(files) if i not in names] if "menus" in [rows[i][0] for i in picked] else []
+    if empty:
+        notes.append("Some rows will be empty until you install: {}.".format(", ".join(info.get("addon_names", {}).get(i, i) for i in empty)))
     if not all_on and not new:
         state(ticks={r[0]: i in picked for i, r in enumerate(rows)})
     return [rows[i][0] for i in picked], "[CR]".join(notes)
@@ -600,10 +632,13 @@ def rebuild(menus, say):
             say(min(76 + seconds // 5, 88), "Building the Menus, {} Second{}".format(seconds, "" if seconds == 1 else "s"))
 
     ticker = threading.Thread(target=count, daemon=True)
+    home = xbmcgui.Window(10000)
+    home.setProperty("KodiMods.Building", "true")  # so the small box doesn't jump across the screen
     ticker.start()
     try:
         build_menus(menus)
     finally:
+        home.clearProperty("KodiMods.Building")
         done.set()
         ticker.join()
 
@@ -751,7 +786,12 @@ def do_get(say):
     mine = own_folder()
     say(5, "Reading")
     info, files = load(folder + SHARED, say, "Reading")
-    picked, notes = choose("What Do You Want from {}?".format(name), info, files)
+    if older(info.get("made_by"), xbmcaddon.Addon(mods.ADDON_ID).getAddonInfo("version")) and not xbmcgui.Dialog().yesno(
+            "This Setup Is Old", "{0} shared this on {1}, with an older Kodi Mods, so things made since then aren't in it.[CR]"
+            "Better: update Kodi Mods on {0}, press Share My Setup there, then try again here.".format(name, nice(info["saved"])),
+            nolabel="Stop", yeslabel="Use It Anyway"):
+        return ""
+    picked, notes = choose("{}, Shared {}".format(name, nice(info["saved"])), info, files)
     if not picked or not xbmcgui.Dialog().yesno(
             "Get Setup from {}?".format(name), "{} thing{} will be replaced on this box. It's backed up first, so you can go back.{}".format(
                 len(picked), "" if len(picked) == 1 else "s", "[CR]" + notes if notes else ""), nolabel="Cancel", yeslabel="Go Ahead"):
@@ -873,11 +913,13 @@ class Progress(object):
         if not self.box:
             self.box, self.made = xbmcgui.DialogProgressBG(), time.time()
             self.box.create(self.title, text)
+            xbmcgui.Window(10000).setProperty("KodiMods.Progress", "true")  # the skin keeps this one on screen
         self.box.update(percent, self.title, text)
 
     def close(self):
         if self.box:
             self.box.close()
+            xbmcgui.Window(10000).clearProperty("KodiMods.Progress")
         self.box = None
 
 
