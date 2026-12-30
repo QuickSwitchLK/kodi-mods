@@ -1,5 +1,14 @@
 # Changelog
 
+## Kodi Mods 1.17.0 – 30 Dec 2026
+
+- **Trailers fade in and out.** The fan art or poster goes dark first, then the trailer comes up out of the dark. At the end the last picture stays for a second and fades away before the trailer stops. Moving off it is a quick fade. New setting: **Fade Speed** (Quick, Soft or Slow).
+- Going up to the menu or to another row now counts as leaving the movie, so its trailer plays again when you come back.
+- Coming out of Information onto the same movie always stays quiet.
+- Kodi's busy circle is hidden while a trailer starts. It still shows for everything else.
+- **New settings tabs:** Arctic Fuse 2 Mods, Trailer Mod, Skipping Mod, Weather Mod, Folder Mods and Profile Sync (was My Setup). The names are shorter, and every setting and button has help at the bottom of the window. Everything you've chosen stays as it was.
+- **Check Now** is called **Check and Repair the Skin**.
+
 ## Kodi Mods 1.16.0 – 30 Dec 2026
 
 - **New:** **Our Own Trailers**. Rest on a movie on the home rows and its trailer plays at the top right in place of the fan art, with soft edges. In Information it plays in the poster's place: go right past the last button to reach it, OK makes it large, OK again fills the screen, and OK once more goes back to normal. The Trailer button makes it large too.

@@ -27,16 +27,16 @@ For **Arctic Fuse 2 version 2.12.12**. It checks the skin each time Kodi starts,
 | Favourites Fix | Pressing Up on the search icon could open Options and then Favourites as well. Now it only opens Options |
 | Logo While You Skip | The logo, or the title, at the bottom left above the seek bar while you skip through a video |
 | Trickplay Preview While You Skip | A picture of the place you're skipping to, from the Trickplay pictures Jellyfin saves next to your videos |
-| Our Own Trailers | A movie's own trailer file plays on the home rows, and in the poster's place in Information. Never YouTube |
+| Our Own Trailers | A movie's own trailer file plays on the home rows, and in the poster's place in Information. It fades in and out. Never YouTube |
 | Wall Poster with Text | A new view: smaller posters, 7, 8 or 9 across, with the title underneath. Long titles scroll when highlighted |
 
-Each one has a switch in the add-on's settings. Switching it off puts the skin's own files back, so do that **before** uninstalling the add-on.
+Each one has a switch in the add-on's settings, with help at the bottom of the window. The tabs are Arctic Fuse 2 Mods, Trailer Mod, Skipping Mod, Weather Mod, Folder Mods and Profile Sync. Switching it off puts the skin's own files back, so do that **before** uninstalling the add-on.
 
 Folder Pictures also works for real folders that hold their own pictures. It copies a set into the Movies, Pictures, Reality TV and Scenes folders inside a source called My Multimedia, and never replaces a picture you put there yourself. If Kodi can't write there, **[Get Folder Pictures](folder-pictures/README.md)** does it from a Windows PC with a double-click.
 
 **Sort My File Sources** splits the home screen's File Sources row into NAS Sources, New File Sources, Clean File Sources and Library Sources. It also offers the folders next to your New and Clean ones that Kodi doesn't have yet. On the tick list, press Right until a small menu opens, then go up to **OK**.
 
-**My Setup** (in the add-on's settings) shares one box's setup with your others through a folder, on a NAS for example:
+**Profile Sync** (in the add-on's settings) shares one box's setup with your others through a folder, on a NAS for example:
 
 1. On every box, choose the same folder and give the box a name.
 2. On the box you make your changes on, switch on **This Is the Master** and press **Share My Setup**.

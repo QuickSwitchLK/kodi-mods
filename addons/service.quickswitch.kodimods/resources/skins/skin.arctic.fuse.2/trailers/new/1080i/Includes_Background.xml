@@ -270,12 +270,67 @@
         </control>
     </include>
 
+    <!-- Kodi Mods: Our Own Trailers. Fades by covering the video in black and uncovering it -->
+    <include name="KodiMods_Trailer_Cover">
+        <control type="group">
+            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Fade),500)</visible>
+            <control type="image">
+                <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                <animation effect="fade" start="0" end="100" time="400" tween="sine" easing="inout" reversible="false">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="500" tween="sine" easing="inout" reversible="false">Hidden</animation>
+                <texture colordiffuse="black">common/white.png</texture>
+            </control>
+            <control type="image">
+                <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),slow)</visible>
+                <animation effect="fade" start="0" end="100" time="500" tween="sine" easing="inout" reversible="false">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="300" tween="sine" easing="inout" reversible="false">Hidden</animation>
+                <texture colordiffuse="black">common/white.png</texture>
+            </control>
+        </control>
+        <control type="group">
+            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Fade),1000)</visible>
+            <control type="image">
+                <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                <animation effect="fade" start="0" end="100" time="400" tween="sine" easing="inout" reversible="false">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="1000" tween="sine" easing="inout" reversible="false">Hidden</animation>
+                <texture colordiffuse="black">common/white.png</texture>
+            </control>
+            <control type="image">
+                <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),slow)</visible>
+                <animation effect="fade" start="0" end="100" time="1000" tween="sine" easing="inout" reversible="false">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="300" tween="sine" easing="inout" reversible="false">Hidden</animation>
+                <texture colordiffuse="black">common/white.png</texture>
+            </control>
+        </control>
+        <control type="group">
+            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Fade),1800)</visible>
+            <control type="image">
+                <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                <animation effect="fade" start="0" end="100" time="400" tween="sine" easing="inout" reversible="false">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="1800" tween="sine" easing="inout" reversible="false">Hidden</animation>
+                <texture colordiffuse="black">common/white.png</texture>
+            </control>
+            <control type="image">
+                <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),slow)</visible>
+                <animation effect="fade" start="0" end="100" time="1800" tween="sine" easing="inout" reversible="false">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="300" tween="sine" easing="inout" reversible="false">Hidden</animation>
+                <texture colordiffuse="black">common/white.png</texture>
+            </control>
+        </control>
+        <control type="image">
+            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),fast)</visible>
+            <animation effect="fade" start="0" end="100" time="180" tween="sine" easing="inout" reversible="false">Visible</animation>
+            <animation effect="fade" start="100" end="0" time="300" tween="sine" easing="inout" reversible="false">Hidden</animation>
+            <texture colordiffuse="black">common/white.png</texture>
+        </control>
+    </include>
+
     <!-- Kodi Mods: Our Own Trailers. The trailer in place of the fan art, with soft edges -->
     <include name="KodiMods_Trailer_Behind">
         <control type="group">
-            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),home) + Player.HasVideo + !Window.IsVisible(movieinformation) + !Window.IsVisible(fullscreenvideo)</visible>
-            <animation effect="fade" start="0" end="100" time="500">Visible</animation>
-            <animation effect="fade" start="100" end="0" time="300">Hidden</animation>
+            <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),home) + !Window.IsVisible(fullscreenvideo)</visible>
+            <animation effect="fade" start="0" end="100" time="400" tween="sine" easing="inout" reversible="false">Visible</animation>
+            <animation effect="fade" start="100" end="0" time="600" tween="sine" easing="inout" reversible="false">Hidden</animation>
             <control type="image">
                 <texture colordiffuse="black">common/white.png</texture>
             </control>
@@ -289,7 +344,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),0)</visible>
                         <top>-0</top>
                         <height>540</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
                             <bottom>-1</bottom>
@@ -316,7 +373,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),2)</visible>
                         <top>-11</top>
                         <height>540</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>12</height>
@@ -348,7 +407,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),3)</visible>
                         <top>-17</top>
                         <height>540</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>18</height>
@@ -380,7 +441,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),6)</visible>
                         <top>-33</top>
                         <height>540</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>34</height>
@@ -412,7 +475,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),10)</visible>
                         <top>-54</top>
                         <height>540</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>55</height>
@@ -444,7 +509,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),12)</visible>
                         <top>-65</top>
                         <height>540</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>66</height>
@@ -476,7 +543,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),13)</visible>
                         <top>-71</top>
                         <height>540</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>72</height>
@@ -508,7 +577,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),15)</visible>
                         <top>-81</top>
                         <height>540</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>82</height>
@@ -568,7 +639,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),0)</visible>
                         <top>-0</top>
                         <height>720</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
                             <bottom>-1</bottom>
@@ -595,7 +668,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),2)</visible>
                         <top>-15</top>
                         <height>720</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>16</height>
@@ -627,7 +702,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),3)</visible>
                         <top>-22</top>
                         <height>720</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>23</height>
@@ -659,7 +736,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),6)</visible>
                         <top>-44</top>
                         <height>720</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>45</height>
@@ -691,7 +770,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),10)</visible>
                         <top>-72</top>
                         <height>720</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>73</height>
@@ -723,7 +804,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),12)</visible>
                         <top>-87</top>
                         <height>720</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>88</height>
@@ -755,7 +838,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),13)</visible>
                         <top>-94</top>
                         <height>720</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>95</height>
@@ -787,7 +872,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),15)</visible>
                         <top>-108</top>
                         <height>720</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>109</height>
@@ -847,7 +934,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),0)</visible>
                         <top>-0</top>
                         <height>810</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
                             <bottom>-1</bottom>
@@ -874,7 +963,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),2)</visible>
                         <top>-17</top>
                         <height>810</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>18</height>
@@ -906,7 +997,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),3)</visible>
                         <top>-25</top>
                         <height>810</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>26</height>
@@ -938,7 +1031,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),6)</visible>
                         <top>-49</top>
                         <height>810</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>50</height>
@@ -970,7 +1065,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),10)</visible>
                         <top>-81</top>
                         <height>810</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>82</height>
@@ -1002,7 +1099,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),12)</visible>
                         <top>-98</top>
                         <height>810</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>99</height>
@@ -1034,7 +1133,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),13)</visible>
                         <top>-106</top>
                         <height>810</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>107</height>
@@ -1066,7 +1167,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),15)</visible>
                         <top>-122</top>
                         <height>810</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>123</height>
@@ -1126,7 +1229,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),0)</visible>
                         <top>-0</top>
                         <height>900</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Edge),9)</visible>
                             <bottom>-1</bottom>
@@ -1153,7 +1258,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),2)</visible>
                         <top>-18</top>
                         <height>900</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>19</height>
@@ -1185,7 +1292,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),3)</visible>
                         <top>-27</top>
                         <height>900</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>28</height>
@@ -1217,7 +1326,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),6)</visible>
                         <top>-54</top>
                         <height>900</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>55</height>
@@ -1249,7 +1360,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),10)</visible>
                         <top>-90</top>
                         <height>900</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>91</height>
@@ -1281,7 +1394,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),12)</visible>
                         <top>-108</top>
                         <height>900</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>109</height>
@@ -1313,7 +1428,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),13)</visible>
                         <top>-117</top>
                         <height>900</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>118</height>
@@ -1345,7 +1462,9 @@
                         <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer.Bar),15)</visible>
                         <top>-135</top>
                         <height>900</height>
-                        <control type="videowindow" />
+                        <control type="videowindow">
+                            <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                        </control>
                         <control type="image">
                             <bottom>-1</bottom>
                             <height>136</height>
@@ -1395,6 +1514,7 @@
                         <aspectratio>stretch</aspectratio>
                     </control>
                 </control>
+            <include>KodiMods_Trailer_Cover</include>
         </control>
     </include>
 

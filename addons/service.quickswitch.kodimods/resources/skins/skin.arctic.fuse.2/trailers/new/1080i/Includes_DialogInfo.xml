@@ -70,7 +70,7 @@
                 <height>infodialog_poster_h</height>
 
                 <!-- Kodi Mods: the poster makes room for the trailer -->
-                <visible>![Player.HasVideo + [String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),large) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),full)]]</visible>
+                <visible>![String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),large) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),full)]</visible>
                 <animation effect="fade" start="0" end="100" time="400">Visible</animation>
                 <animation effect="fade" start="100" end="0" time="400">Hidden</animation>
 

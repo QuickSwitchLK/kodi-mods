@@ -93,15 +93,23 @@
 
         <!-- Kodi Mods: Our Own Trailers. In the poster's place, large in the middle, or the whole screen -->
         <control type="group">
-            <visible>Player.HasVideo + !Window.IsVisible(fullscreenvideo) + ![ControlGroup(5000).HasFocus()]</visible>
+            <visible>!Window.IsVisible(fullscreenvideo) + ![ControlGroup(5000).HasFocus()]</visible>
             <control type="group">
                 <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) + String.IsEqual(Window(Home).Property(KodiMods.Trailer.Info),560top)</visible>
                 <right>80</right>
                 <top>80</top>
                 <width>560</width>
                 <height>315</height>
+                <animation effect="fade" start="0" end="100" time="450" tween="sine" easing="inout" reversible="false" condition="String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="600" tween="sine" easing="inout" reversible="false" condition="String.IsEmpty(Window(Home).Property(KodiMods.Trailer))">Hidden</animation>
                 <include>KodiMods_Trailer_Frame</include>
-                <control type="videowindow" />
+                <control type="image">
+                    <texture colordiffuse="black">common/white.png</texture>
+                </control>
+                <control type="videowindow">
+                    <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                </control>
+                <include>KodiMods_Trailer_Cover</include>
             </control>
             <control type="group">
                 <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) + String.IsEqual(Window(Home).Property(KodiMods.Trailer.Info),560mid)</visible>
@@ -109,8 +117,16 @@
                 <top>333</top>
                 <width>560</width>
                 <height>315</height>
+                <animation effect="fade" start="0" end="100" time="450" tween="sine" easing="inout" reversible="false" condition="String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="600" tween="sine" easing="inout" reversible="false" condition="String.IsEmpty(Window(Home).Property(KodiMods.Trailer))">Hidden</animation>
                 <include>KodiMods_Trailer_Frame</include>
-                <control type="videowindow" />
+                <control type="image">
+                    <texture colordiffuse="black">common/white.png</texture>
+                </control>
+                <control type="videowindow">
+                    <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                </control>
+                <include>KodiMods_Trailer_Cover</include>
             </control>
             <control type="group">
                 <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) + String.IsEqual(Window(Home).Property(KodiMods.Trailer.Info),640top)</visible>
@@ -118,8 +134,16 @@
                 <top>80</top>
                 <width>640</width>
                 <height>360</height>
+                <animation effect="fade" start="0" end="100" time="450" tween="sine" easing="inout" reversible="false" condition="String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="600" tween="sine" easing="inout" reversible="false" condition="String.IsEmpty(Window(Home).Property(KodiMods.Trailer))">Hidden</animation>
                 <include>KodiMods_Trailer_Frame</include>
-                <control type="videowindow" />
+                <control type="image">
+                    <texture colordiffuse="black">common/white.png</texture>
+                </control>
+                <control type="videowindow">
+                    <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                </control>
+                <include>KodiMods_Trailer_Cover</include>
             </control>
             <control type="group">
                 <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) + String.IsEqual(Window(Home).Property(KodiMods.Trailer.Info),640mid)</visible>
@@ -127,8 +151,16 @@
                 <top>310</top>
                 <width>640</width>
                 <height>360</height>
+                <animation effect="fade" start="0" end="100" time="450" tween="sine" easing="inout" reversible="false" condition="String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="600" tween="sine" easing="inout" reversible="false" condition="String.IsEmpty(Window(Home).Property(KodiMods.Trailer))">Hidden</animation>
                 <include>KodiMods_Trailer_Frame</include>
-                <control type="videowindow" />
+                <control type="image">
+                    <texture colordiffuse="black">common/white.png</texture>
+                </control>
+                <control type="videowindow">
+                    <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                </control>
+                <include>KodiMods_Trailer_Cover</include>
             </control>
             <control type="group">
                 <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) + String.IsEqual(Window(Home).Property(KodiMods.Trailer.Info),700top)</visible>
@@ -136,8 +168,16 @@
                 <top>80</top>
                 <width>700</width>
                 <height>394</height>
+                <animation effect="fade" start="0" end="100" time="450" tween="sine" easing="inout" reversible="false" condition="String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="600" tween="sine" easing="inout" reversible="false" condition="String.IsEmpty(Window(Home).Property(KodiMods.Trailer))">Hidden</animation>
                 <include>KodiMods_Trailer_Frame</include>
-                <control type="videowindow" />
+                <control type="image">
+                    <texture colordiffuse="black">common/white.png</texture>
+                </control>
+                <control type="videowindow">
+                    <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                </control>
+                <include>KodiMods_Trailer_Cover</include>
             </control>
             <control type="group">
                 <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) + String.IsEqual(Window(Home).Property(KodiMods.Trailer.Info),700mid)</visible>
@@ -145,12 +185,21 @@
                 <top>293</top>
                 <width>700</width>
                 <height>394</height>
+                <animation effect="fade" start="0" end="100" time="450" tween="sine" easing="inout" reversible="false" condition="String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="600" tween="sine" easing="inout" reversible="false" condition="String.IsEmpty(Window(Home).Property(KodiMods.Trailer))">Hidden</animation>
                 <include>KodiMods_Trailer_Frame</include>
-                <control type="videowindow" />
+                <control type="image">
+                    <texture colordiffuse="black">common/white.png</texture>
+                </control>
+                <control type="videowindow">
+                    <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                </control>
+                <include>KodiMods_Trailer_Cover</include>
             </control>
             <control type="group">
                 <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),large)</visible>
-                <animation effect="fade" start="0" end="100" time="200">Visible</animation>
+                <animation effect="fade" start="0" end="100" time="200" reversible="false">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="600" tween="sine" easing="inout" reversible="false" condition="String.IsEmpty(Window(Home).Property(KodiMods.Trailer))">Hidden</animation>
                 <control type="image">
                     <texture colordiffuse="b3000000">common/white.png</texture>
                 </control>
@@ -160,21 +209,31 @@
                     <width>1440</width>
                     <height>810</height>
                     <include>KodiMods_Trailer_Frame</include>
-                    <control type="videowindow" />
+                    <control type="image">
+                        <texture colordiffuse="black">common/white.png</texture>
+                    </control>
+                    <control type="videowindow">
+                        <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                    </control>
+                    <include>KodiMods_Trailer_Cover</include>
                 </control>
             </control>
             <control type="group">
                 <visible>String.IsEqual(Window(Home).Property(KodiMods.Trailer),full)</visible>
+                <animation effect="fade" start="100" end="0" time="600" tween="sine" easing="inout" reversible="false" condition="String.IsEmpty(Window(Home).Property(KodiMods.Trailer))">Hidden</animation>
                 <control type="image">
                     <texture colordiffuse="black">common/white.png</texture>
                 </control>
-                <control type="videowindow" />
+                <control type="videowindow">
+                    <visible>!String.IsEqual(Window(Home).Property(KodiMods.Trailer.Cover),first)</visible>
+                </control>
+                <include>KodiMods_Trailer_Cover</include>
             </control>
         </control>
         <!-- One for each size, because Back has to have somewhere to go -->
         <include content="Object_Hidden_Button">
             <param name="id">8801</param>
-            <visible>Player.HasVideo + [String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),large) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),full)]</visible>
+            <visible>[String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),large) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),full)]</visible>
             <onleft>9000</onleft>
             <onright>noop</onright>
             <onup>noop</onup>
@@ -185,7 +244,7 @@
         </include>
         <include content="Object_Hidden_Button">
             <param name="id">8802</param>
-            <visible>Player.HasVideo + [String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),large) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),full)]</visible>
+            <visible>[String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),large) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),full)]</visible>
             <onleft>noop</onleft>
             <onright>noop</onright>
             <onup>noop</onup>
@@ -197,7 +256,7 @@
         </include>
         <include content="Object_Hidden_Button">
             <param name="id">8803</param>
-            <visible>Player.HasVideo + [String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),large) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),full)]</visible>
+            <visible>[String.IsEqual(Window(Home).Property(KodiMods.Trailer),info) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),large) | String.IsEqual(Window(Home).Property(KodiMods.Trailer),full)]</visible>
             <onleft>noop</onleft>
             <onright>noop</onright>
             <onup>noop</onup>

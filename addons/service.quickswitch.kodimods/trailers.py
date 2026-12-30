@@ -3,14 +3,15 @@
 Our Own Trailers: rest on a movie on the home rows, or open its Information, and its own trailer file plays by itself.
 
 Only a movie in the library, and only a trailer file of its own. An address on the internet or another add-on is never used, and nothing
-else starts when one ends or is stopped. It plays once: on the rows until you move to another movie, in Information until you leave it.
+else starts when one ends or is stopped. It plays once: on the rows until you move off the movie, in Information until you leave it.
 
 The skin files draw it. These are what the two sides tell each other, all on the home window:
     KodiMods.Trailer        where it is now: home, info, large or full. Empty when nothing should show
     KodiMods.Trailer.On     the one of ours that's playing, so the skin's own background video stays out of it
     KodiMods.Trailer.File   the movie in Information has a trailer file
     KodiMods.Trailer.Do     large: the Trailer button was pressed. back: Back was pressed on the home screen
-    KodiMods.Trailer.Size, .Edge, .Info    the choices in the settings
+    KodiMods.Trailer.Size, .Edge, .Info, .Fade    the choices in the settings
+    KodiMods.Trailer.Cover  black over the video: first, open, slow or fast. The skin file says how each one fades
     KodiMods.Trailer.Bar    how much black is above the picture
     KodiMods.Info.*         which movie is in Information
 """
@@ -31,6 +32,10 @@ import trickplay
 ON = "KodiMods.Trailer"
 SIZES, EDGES, INFO = ("960", "1280", "1440", "1600"), ("9", "18", "32"), ("560", "640", "700")
 HUBS = ("home",) + tuple(str(n) for n in (1101, 1102, 1103, 1104, 1106, 1107, 1108, 1109))
+FADES = ("500", "1000", "1800")
+HOLD = 1.0  # seconds the last picture stays
+LAST = .65  # Kodi closes a video about a third of a second before its end, so the last picture has to be caught just before that
+MENU = "300"
 SPOTLIGHT = "301"  # the big moving one at the top, not a row
 BARS = (0, 2, 3, 6, 10, 12, 13, 15)  # the ones in the skin file
 EXTENSIONS = ("mkv", "mp4", "m4v", "mov", "avi", "webm")
@@ -133,6 +138,8 @@ class Trailers(threading.Thread):
         self.now, self.since = None, 0  # where you are, and since when
         self.done = {}           # place -> the movie that has had its turn there
         self.known = {}          # movie -> its trailer file, or ""
+        self.row = self.last_row = self.last = None  # the row you're on, and the last movie you were on there
+        self.off = 0             # since when you've been on neither a row nor the menu
         self.good = 0            # when you were last seen where it was started
         self.choices = ()
 
@@ -153,6 +160,7 @@ class Trailers(threading.Thread):
             self.wait = 4
         self.put(".Size", pick("trailer_size", SIZES, 0))
         self.put(".Edge", pick("trailer_edge", EDGES, 0))
+        self.put(".Fade", pick("trailer_fade", FADES, 1))
         self.put(".Info", pick("trailer_info_size", INFO, 2) + pick("trailer_info_place", ("top", "mid"), 0))
 
     # --- where you are
@@ -170,6 +178,7 @@ class Trailers(threading.Thread):
         row = xbmc.getInfoLabel("Window.Property(TMDbHelper.WidgetContainer)")
         if not row.isdigit() or row == SPOTLIGHT or not see("Control.HasFocus({})".format(row)):
             return None
+        self.row = row
         kind, movie = (xbmc.getInfoLabel("Container({}).ListItem.{}".format(row, n)) for n in ("DBType", "DBID"))
         return "home", movie if kind == "movie" and movie.isdigit() and int(movie) > 0 else None
 
@@ -213,13 +222,35 @@ class Trailers(threading.Thread):
             if self.ours() and xbmc.getCondVisibility("Player.HasVideo") and self.player.getTime() > 0:
                 if show == "home":
                     self.put(".Bar", bars(path, self.player.getTotalTime(), self.shape()))
+                self.put(".Cover", "first")
                 self.put("", show)
                 if show == "large":
                     self.monitor.waitForAbort(.15)
                     xbmc.executebuiltin("SetFocus(8802)")
+                if not self.rest(.5, at):  # the fan art or the poster goes dark first
+                    break
+                self.put(".Cover", "open")
                 return
             if not xbmc.getCondVisibility(BUSY) and self.place() != at:
                 break  # moved on before it began
+        self.halt()
+
+    def rest(self, seconds, at):
+        """Wait, unless you move on or it stops."""
+        end = time.time() + seconds
+        while time.time() < end:
+            if self.monitor.waitForAbort(.05) or not self.ours() or (self.place() != at and xbmc.getGlobalIdleTime() <= 1):
+                return False
+        return True
+
+    def ending(self):
+        """Hold the last picture, then let it go dark. Stopping comes after that, where nobody sees it."""
+        if not xbmc.getCondVisibility("Player.Paused"):
+            self.player.pause()
+        if self.rest(HOLD, self.at):
+            self.put(".Cover", "slow")
+            if self.rest(int(self.home.getProperty(ON + ".Fade") or 1000) / 1000.0 + .1, self.at):
+                return self.halt(True)
         self.halt()
 
     def finished(self):
@@ -233,11 +264,13 @@ class Trailers(threading.Thread):
         if self.home.getProperty(ON + ".Do") != "back":  # Back may have been pressed this very moment
             self.drop(".Do")
 
-    def halt(self):
+    def halt(self, dark=False):
         """Kodi marks anything played to its end as watched, and remembers the place in anything longer than three minutes. Either one
         makes it load every row on the home screen again, which mixes up the random ones. So it goes back to the start first."""
-        self.drop("")
         if self.ours():
+            if not dark and self.home.getProperty(ON):
+                self.put(".Cover", "fast")
+                self.monitor.waitForAbort(.2)
             try:
                 at, length = self.player.getTime(), self.player.getTotalTime()
                 if at > 170 or at > length * .8:
@@ -262,14 +295,25 @@ class Trailers(threading.Thread):
         if not self.ours():
             return self.finished()
         try:
-            if self.player.getTotalTime() - self.player.getTime() < .8:
-                return self.halt()
+            left = self.player.getTotalTime() - self.player.getTime()
+            due = time.time() + left  # Kodi's own time moves in steps and can stand still at the end, so trust the earliest answer
+            while LAST < left < 2.5 and here == self.at and not xbmc.getCondVisibility("Player.Paused"):
+                if self.monitor.waitForAbort(.04) or not self.ours():
+                    return
+                due = min(due, time.time() + self.player.getTotalTime() - self.player.getTime())
+                left = due - time.time()
+                here = self.place()
+            if left <= LAST:
+                return self.ending()
         except RuntimeError:
             return self.finished()
         if here == self.at or xbmc.getCondVisibility(BUSY + " | Window.IsVisible(fullscreenvideo)"):
             self.good = time.time()
         elif idle <= 1 or time.time() - self.good > 3:  # a row that's loading again is empty for a moment, without a key being pressed
+            left = idle <= 1 and self.at[0] == "home" and not xbmc.getCondVisibility("System.HasActiveModalDialog | Window.IsVisible(movieinformation)")
             self.halt()
+            if left:
+                self.done.pop("home", None)  # you moved off it, however quickly you come back
 
     def back(self):
         """Kodi went to full screen when Back was pressed, and the skin stopped the trailer. Once it's home again, press Back for real."""
@@ -284,8 +328,31 @@ class Trailers(threading.Thread):
         if xbmc.getCondVisibility("Window.IsActive(home)"):
             xbmc.executebuiltin("Action(Back)")
 
+    def moved_off(self, here):
+        """On the home rows, going up to the menu or to another row counts as leaving the movie, so it can play again."""
+        if not self.done.get("home"):
+            return
+        see = xbmc.getCondVisibility
+        if here and here[0] == "home":
+            self.off = 0
+            if self.row == self.last_row or xbmc.getGlobalIdleTime() > 2:
+                return  # without a key being pressed it's only a row loading again
+        elif here or not see(" | ".join("Window.IsActive({})".format(w) for w in HUBS)) \
+                or see("System.HasActiveModalDialog | Window.IsVisible(movieinformation) | Player.HasVideo"):
+            self.off = 0
+            return
+        elif not see("Control.HasFocus({})".format(MENU)):
+            # Not on a row and not on the menu. While Information closes that's true for a moment, so it has to last
+            if not self.off:
+                self.off = time.time() if xbmc.getGlobalIdleTime() <= 2 else 0
+                return
+            if time.time() - self.off < 1:
+                return
+        self.off = 0
+        self.done.pop("home")
+
     def step(self):
-        choices = tuple(self.setting(k) for k in ("mod_trailers", "trailer_wait", "trailer_size", "trailer_edge", "trailer_info_size", "trailer_info_place"))
+        choices = tuple(self.setting(k) for k in ("mod_trailers", "trailer_wait", "trailer_size", "trailer_edge", "trailer_info_size", "trailer_info_place", "trailer_fade"))
         if choices != self.choices:
             self.choices = choices
             self.read_choices()
@@ -301,7 +368,14 @@ class Trailers(threading.Thread):
         if not xbmc.getCondVisibility("Window.IsVisible(movieinformation)"):
             self.done.pop("info", None)  # left Information, so next time it plays again
             self.drop(".File")
-        elif here and here[1]:
+            if here and here[0] == "home":
+                self.moved_off(here)
+                self.last, self.last_row = here[1], self.row
+            else:
+                self.moved_off(here)
+        elif self.last:
+            self.done["home"] = self.last  # coming out of Information, the row stays quiet
+        if here and here[0] == "info" and here[1]:
             path = self.trailer(*here)
             self.put(".File", path)
             if self.home.getProperty(ON + ".Do"):

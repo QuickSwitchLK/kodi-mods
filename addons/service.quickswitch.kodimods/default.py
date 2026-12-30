@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Kodi Mods, opened from the add-ons menu or a button in its settings.
-No argument: check the skin straight away and say what happened. "share", "get", "backup", "goback" or "newbox": My Setup. "kids": Kids Collections. "filesources": Sort My File Sources."""
+No argument: check the skin straight away and say what happened. "share", "get", "backup", "goback" or "newbox": Profile Sync. "kids": Kids Collections. "filesources": Sort My File Sources."""
 import sys
 
 import xbmc

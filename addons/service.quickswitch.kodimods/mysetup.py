@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Kodi Mods, My Setup: one box is the Master and shares its setup through a folder (on a NAS, for example). The other boxes are told when
+Kodi Mods, Profile Sync: one box is the Master and shares its setup through a folder (on a NAS, for example). The other boxes are told when
 there's a new one, and take what they want from it. Every box keeps its own dated backups in the same folder.
 
   <the folder>/
@@ -184,7 +184,7 @@ def root():
     if path.startswith("//"):
         path = "smb:" + path
     if not path:
-        raise Problem("Choose the folder first: Kodi Mods settings, My Setup, Folder.")
+        raise Problem("Choose the folder first: Kodi Mods settings, Profile Sync, Shared Folder on the NAS.")
     path = path.rstrip("/") + "/"
     if not xbmcvfs.exists(path):
         raise Problem(cant_open(path))
@@ -220,7 +220,7 @@ def own_folder():
     if owner and owner != me and not xbmcgui.Dialog().yesno(
             "Is This the Same Box?", "The folder already has a box called {}.[CR]Is this that box, set up again?".format(name),
             nolabel="No", yeslabel="Yes, Same Box"):
-        raise Problem("Give this box its own name first: Kodi Mods settings, My Setup, This Box's Name.")
+        raise Problem("Give this box its own name first: Kodi Mods settings, Profile Sync, Name of This Box.")
     if owner != me:
         write(mine + "box.json", json.dumps({"id": me, "name": name}).encode("utf-8"))
     if is_master():

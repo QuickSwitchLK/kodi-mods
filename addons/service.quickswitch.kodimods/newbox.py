@@ -82,7 +82,7 @@ def added_by_hand():
 # --- on the new box ---
 def ask_folder():
     if not ms.setting("setup_folder"):
-        picked = xbmcgui.Dialog().browse(3, "Choose the My Setup Folder on the NAS", "files")
+        picked = xbmcgui.Dialog().browse(3, "Choose the Shared Folder on the NAS", "files")
         if not picked:
             return False
         xbmcaddon.Addon(mods.ADDON_ID).setSetting("setup_folder", picked)

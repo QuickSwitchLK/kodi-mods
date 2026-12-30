@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Kodi's own settings, for My Setup. Each profile has its own, so a profile made by hand on another box starts with Kodi's defaults.
+Kodi's own settings, for Profile Sync. Each profile has its own, so a profile made by hand on another box starts with Kodi's defaults.
 
 Only the settings listed here travel. Anything about one box stays on it: sound, screen, video decoding, network, the box's name, passwords,
 locks, power, and the TV remote. The Control page (Settings, Services) travels without its password. A setting Kodi adds later stays put as well, until it's added here.

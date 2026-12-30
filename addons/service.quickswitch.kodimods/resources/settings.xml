@@ -1,41 +1,354 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<settings>
-  <category label="Arctic Fuse 2">
-    <setting id="mod_pin" type="bool" label="Profile PIN Fix" default="true"/>
-    <setting id="mod_loading" type="bool" label="Loading Messages" default="true"/>
-    <setting id="mod_smallbox" type="bool" label="Small Please Wait Box" default="true"/>
-    <setting id="mod_letters" type="bool" label="Letters While You Skip" default="true"/>
-    <setting id="mod_wall" type="bool" label="Wall Poster with Text" default="true"/>
-    <setting id="posters_across" type="enum" label="Posters Across (Wall Poster with Text)" values="7|8|9" default="1" enable="eq(-1,true)"/>
-    <setting id="mod_folders" type="bool" label="Folder Pictures" default="true"/>
-    <setting id="mod_infolders" type="bool" label="Copy Pictures into the My Multimedia Folders" default="true" enable="eq(-1,true)"/>
-    <setting id="mod_weather" type="bool" label="Weather Screen (Needs OzWeather)" default="true"/>
-    <setting id="mod_favourites" type="bool" label="Favourites Fix" default="true"/>
-    <setting id="mod_skiplogo" type="bool" label="Logo While You Skip" default="true"/>
-    <setting id="mod_trickplay" type="bool" label="Trickplay Preview While You Skip" default="true"/>
-    <setting id="trickplay_size" type="enum" label="Preview Size" values="Small|Medium|Large" default="2" enable="eq(-1,true)"/>
-    <setting id="mod_trailers" type="bool" label="Our Own Trailers" default="true"/>
-    <setting id="trailer_wait" type="slider" label="Wait Before Playing (Seconds)" default="4" range="1,1,30" option="int" enable="eq(-1,true)"/>
-    <setting id="trailer_size" type="enum" label="Trailer Size on the Home Rows" values="Small|Standard|Large|Extra Large" default="0" enable="eq(-2,true)"/>
-    <setting id="trailer_edge" type="enum" label="Trailer Edges on the Home Rows" values="Very Subtle|Subtle|Softer" default="0" enable="eq(-3,true)"/>
-    <setting id="trailer_info_size" type="enum" label="Trailer Size in Information" values="Small|Medium|Large" default="2" enable="eq(-4,true)"/>
-    <setting id="trailer_info_place" type="enum" label="Trailer Height in Information" values="Top|Middle" default="0" enable="eq(-5,true)"/>
-    <setting type="sep"/>
-    <setting id="notify" type="bool" label="Say So on Screen When Something Changes" default="true"/>
-    <setting type="action" label="Sort My File Sources" action="RunScript(service.quickswitch.kodimods,filesources)" option="close"/>
-    <setting type="action" label="Add Kids Collections to Family Hub" action="RunScript(service.quickswitch.kodimods,kids)" option="close"/>
-    <setting type="action" label="Check Now" action="RunScript(service.quickswitch.kodimods)" option="close"/>
-  </category>
-  <category label="My Setup">
-    <setting id="setup_folder" type="folder" source="" option="writeable" label="Folder" default=""/>
-    <setting id="box_name" type="text" label="This Box's Name" default=""/>
-    <setting id="is_master" type="bool" label="This Is the Master" default="false"/>
-    <setting id="tell_new" type="bool" label="Ask When There's a New Setup" default="true" visible="eq(-1,false)"/>
-    <setting type="sep"/>
-    <setting type="action" label="Share My Setup" action="RunScript(service.quickswitch.kodimods,share)" option="close" visible="eq(-3,true)"/>
-    <setting type="action" label="Get Setup from the Master" action="RunScript(service.quickswitch.kodimods,get)" option="close" visible="eq(-4,false)"/>
-    <setting type="action" label="Set Up a New Box" action="RunScript(service.quickswitch.kodimods,newbox)" option="close" visible="eq(-5,false)"/>
-    <setting type="action" label="Back Up This Box" action="RunScript(service.quickswitch.kodimods,backup)" option="close"/>
-    <setting type="action" label="Go Back to a Backup" action="RunScript(service.quickswitch.kodimods,goback)" option="close"/>
-  </category>
+<settings version="1">
+  <section id="service.quickswitch.kodimods">
+    <category id="skin" label="32001" help="32002">
+      <group id="1" label="32003">
+        <setting id="mod_pin" type="boolean" label="32004" help="32005">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="mod_favourites" type="boolean" label="32006" help="32007">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+      </group>
+      <group id="2" label="32008">
+        <setting id="mod_loading" type="boolean" label="32009" help="32010">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="mod_smallbox" type="boolean" label="32011" help="32012">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="notify" type="boolean" label="32013" help="32014">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+      </group>
+      <group id="3" label="32015">
+        <setting id="mod_letters" type="boolean" label="32016" help="32017">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="mod_wall" type="boolean" label="32018" help="32019">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="posters_across" type="integer" label="32023" help="32024">
+          <level>0</level>
+          <default>1</default>
+          <constraints>
+            <options>
+              <option label="32020">0</option>
+              <option label="32021">1</option>
+              <option label="32022">2</option>
+            </options>
+          </constraints>
+          <control type="spinner" format="string"/>
+          <dependencies>
+            <dependency type="enable" setting="mod_wall">true</dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="4" label="32025">
+        <setting id="do_kids" type="action" label="32026" help="32027">
+          <level>0</level>
+          <data>RunScript(service.quickswitch.kodimods,kids)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+        </setting>
+        <setting id="do_check" type="action" label="32028" help="32029">
+          <level>0</level>
+          <data>RunScript(service.quickswitch.kodimods)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+        </setting>
+      </group>
+    </category>
+    <category id="trailers" label="32030" help="32031">
+      <group id="5">
+        <setting id="mod_trailers" type="boolean" label="32032" help="32033">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="trailer_wait" type="integer" label="32034" help="32035">
+          <level>0</level>
+          <default>4</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+          <dependencies>
+            <dependency type="enable" setting="mod_trailers">true</dependency>
+          </dependencies>
+        </setting>
+        <setting id="trailer_fade" type="integer" label="32039" help="32040">
+          <level>0</level>
+          <default>1</default>
+          <constraints>
+            <options>
+              <option label="32036">0</option>
+              <option label="32037">1</option>
+              <option label="32038">2</option>
+            </options>
+          </constraints>
+          <control type="spinner" format="string"/>
+          <dependencies>
+            <dependency type="enable" setting="mod_trailers">true</dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="6" label="32041">
+        <setting id="trailer_size" type="integer" label="32046" help="32047">
+          <level>0</level>
+          <default>0</default>
+          <constraints>
+            <options>
+              <option label="32042">0</option>
+              <option label="32043">1</option>
+              <option label="32044">2</option>
+              <option label="32045">3</option>
+            </options>
+          </constraints>
+          <control type="spinner" format="string"/>
+          <dependencies>
+            <dependency type="enable" setting="mod_trailers">true</dependency>
+          </dependencies>
+        </setting>
+        <setting id="trailer_edge" type="integer" label="32051" help="32052">
+          <level>0</level>
+          <default>0</default>
+          <constraints>
+            <options>
+              <option label="32048">0</option>
+              <option label="32049">1</option>
+              <option label="32050">2</option>
+            </options>
+          </constraints>
+          <control type="spinner" format="string"/>
+          <dependencies>
+            <dependency type="enable" setting="mod_trailers">true</dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="7" label="32053">
+        <setting id="trailer_info_size" type="integer" label="32046" help="32055">
+          <level>0</level>
+          <default>2</default>
+          <constraints>
+            <options>
+              <option label="32042">0</option>
+              <option label="32054">1</option>
+              <option label="32044">2</option>
+            </options>
+          </constraints>
+          <control type="spinner" format="string"/>
+          <dependencies>
+            <dependency type="enable" setting="mod_trailers">true</dependency>
+          </dependencies>
+        </setting>
+        <setting id="trailer_info_place" type="integer" label="32058" help="32059">
+          <level>0</level>
+          <default>0</default>
+          <constraints>
+            <options>
+              <option label="32056">0</option>
+              <option label="32057">1</option>
+            </options>
+          </constraints>
+          <control type="spinner" format="string"/>
+          <dependencies>
+            <dependency type="enable" setting="mod_trailers">true</dependency>
+          </dependencies>
+        </setting>
+      </group>
+    </category>
+    <category id="skipping" label="32060" help="32061">
+      <group id="8">
+        <setting id="mod_skiplogo" type="boolean" label="32062" help="32063">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="mod_trickplay" type="boolean" label="32064" help="32065">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="trickplay_size" type="integer" label="32066" help="32067">
+          <level>0</level>
+          <default>2</default>
+          <constraints>
+            <options>
+              <option label="32042">0</option>
+              <option label="32054">1</option>
+              <option label="32044">2</option>
+            </options>
+          </constraints>
+          <control type="spinner" format="string"/>
+          <dependencies>
+            <dependency type="enable" setting="mod_trickplay">true</dependency>
+          </dependencies>
+        </setting>
+      </group>
+    </category>
+    <category id="weather" label="32068" help="32069">
+      <group id="9">
+        <setting id="mod_weather" type="boolean" label="32070" help="32071">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+      </group>
+    </category>
+    <category id="folders" label="32072" help="32073">
+      <group id="10">
+        <setting id="mod_folders" type="boolean" label="32074" help="32075">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="mod_infolders" type="boolean" label="32076" help="32077">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+          <dependencies>
+            <dependency type="enable" setting="mod_folders">true</dependency>
+          </dependencies>
+        </setting>
+        <setting id="do_sources" type="action" label="32078" help="32079">
+          <level>0</level>
+          <data>RunScript(service.quickswitch.kodimods,filesources)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+        </setting>
+      </group>
+    </category>
+    <category id="sync" label="32080" help="32081">
+      <group id="11" label="32082">
+        <setting id="setup_folder" type="path" label="32083" help="32084">
+          <level>0</level>
+          <default/>
+          <constraints>
+            <allowempty>true</allowempty>
+            <writable>true</writable>
+          </constraints>
+          <control type="button" format="path">
+            <heading>32083</heading>
+          </control>
+        </setting>
+        <setting id="box_name" type="string" label="32085" help="32086">
+          <level>0</level>
+          <default/>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32085</heading>
+          </control>
+        </setting>
+        <setting id="is_master" type="boolean" label="32087" help="32088">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="tell_new" type="boolean" label="32089" help="32090">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+          <dependencies>
+            <dependency type="visible" setting="is_master">false</dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="12" label="32091">
+        <setting id="do_share" type="action" label="32092" help="32093">
+          <level>0</level>
+          <data>RunScript(service.quickswitch.kodimods,share)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible" setting="is_master">true</dependency>
+          </dependencies>
+        </setting>
+        <setting id="do_get" type="action" label="32094" help="32095">
+          <level>0</level>
+          <data>RunScript(service.quickswitch.kodimods,get)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible" setting="is_master">false</dependency>
+          </dependencies>
+        </setting>
+        <setting id="do_newbox" type="action" label="32096" help="32097">
+          <level>0</level>
+          <data>RunScript(service.quickswitch.kodimods,newbox)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible" setting="is_master">false</dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="13" label="32098">
+        <setting id="do_backup" type="action" label="32099" help="32100">
+          <level>0</level>
+          <data>RunScript(service.quickswitch.kodimods,backup)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+        </setting>
+        <setting id="do_goback" type="action" label="32101" help="32102">
+          <level>0</level>
+          <data>RunScript(service.quickswitch.kodimods,goback)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+        </setting>
+      </group>
+    </category>
+  </section>
 </settings>
