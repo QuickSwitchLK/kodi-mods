@@ -1,5 +1,12 @@
 # Changelog
 
+## Kodi Mods 1.21.0, UFC Events 1.0.2 – 31 Dec 2026
+
+- **Fast Profile Switching:** Kodi stops the add-ons one at a time when a profile switches, and keeps the screen locked while it waits. An add-on that was asking about the screen couldn't stop, so Kodi waited the full five seconds for each one. Kodi Mods now makes it let go of the screen for a moment. It helps every add-on, not only ours, and comes with Say When Profiles Are Loading.
+- **Skin Mouse Fix**, a new switch under Fixes: after the mouse had passed over Information on the Settings page, nothing was selected and no arrow worked until the skin was loaded again.
+- **YouTube Loading Box:** a home row made from a YouTube search brought up a Loading Directory box each time it loaded. Those rows now ask YouTube to leave it out.
+- **Not Installed Label:** an add-on opened from a repository said Not Installed even when it was. It now says Installed, or shows its date.
+
 ## Kodi Mods 1.20.1 – 31 Dec 2026
 
 - **Screen staying dark after the Dim screensaver:** if the skin loads again while the screen is dimmed, Kodi can't fade the dark layer away any more, until it's restarted. An update to this add-on during the night did that. It now waits until the screen is awake. A box that's stuck now needs one restart of Kodi.

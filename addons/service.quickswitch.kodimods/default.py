@@ -5,9 +5,11 @@ import sys
 
 import xbmc
 
-import mods
-
-if __name__ == "__main__":
+if sys.argv[1:] == ["letgo"]:  # first, and without the rest of the add-on: a profile switch is about to start
+    import letgo
+    letgo.run()
+elif __name__ == "__main__":
+    import mods
     if len(sys.argv) > 1 and sys.argv[1] in ("share", "get", "backup", "goback", "newbox", "check"):
         import mysetup
         mysetup.run(sys.argv[1])

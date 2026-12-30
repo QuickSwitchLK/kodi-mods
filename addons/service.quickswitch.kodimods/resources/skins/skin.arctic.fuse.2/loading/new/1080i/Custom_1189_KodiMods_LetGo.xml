@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Kodi Mods: an empty window that's only open for one frame at a time while a profile switches. letgo.py says why. -->
+<window type="dialog" id="1189">
+    <zorder>0</zorder>
+    <controls>
+        <control type="group" />
+    </controls>
+</window>

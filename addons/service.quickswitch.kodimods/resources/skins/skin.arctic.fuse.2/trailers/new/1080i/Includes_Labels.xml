@@ -1358,6 +1358,7 @@
     <variable name="Label_AddonInfo_LastUpdated">
         <value condition="!String.IsEmpty(ListItem.AddonLastUpdated) + !String.Contains(ListItem.AddonLastUpdated,1601)">$INFO[ListItem.AddonLastUpdated]</value>
         <value condition="!String.IsEmpty(ListItem.AddonInstallDate) + !String.Contains(ListItem.AddonInstallDate,1601)">$INFO[ListItem.AddonInstallDate]</value>
+        <value condition="String.IsEqual(Control.GetLabel(7),$LOCALIZE[24021]) | String.IsEqual(Control.GetLabel(6),$LOCALIZE[24037])">Installed</value>
         <value>Not Installed</value>
     </variable>
 

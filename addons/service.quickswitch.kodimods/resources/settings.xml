@@ -13,43 +13,48 @@
           <default>true</default>
           <control type="toggle"/>
         </setting>
-      </group>
-      <group id="2" label="32008">
-        <setting id="mod_loading" type="boolean" label="32009" help="32010">
-          <level>0</level>
-          <default>true</default>
-          <control type="toggle"/>
-        </setting>
-        <setting id="mod_smallbox" type="boolean" label="32011" help="32012">
-          <level>0</level>
-          <default>true</default>
-          <control type="toggle"/>
-        </setting>
-        <setting id="notify" type="boolean" label="32013" help="32014">
+        <setting id="mod_mouse" type="boolean" label="32008" help="32009">
           <level>0</level>
           <default>true</default>
           <control type="toggle"/>
         </setting>
       </group>
-      <group id="3" label="32015">
-        <setting id="mod_letters" type="boolean" label="32016" help="32017">
+      <group id="2" label="32010">
+        <setting id="mod_loading" type="boolean" label="32011" help="32012">
           <level>0</level>
           <default>true</default>
           <control type="toggle"/>
         </setting>
-        <setting id="mod_wall" type="boolean" label="32018" help="32019">
+        <setting id="mod_smallbox" type="boolean" label="32013" help="32014">
           <level>0</level>
           <default>true</default>
           <control type="toggle"/>
         </setting>
-        <setting id="posters_across" type="integer" label="32023" help="32024">
+        <setting id="notify" type="boolean" label="32015" help="32016">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+      </group>
+      <group id="3" label="32017">
+        <setting id="mod_letters" type="boolean" label="32018" help="32019">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="mod_wall" type="boolean" label="32020" help="32021">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="posters_across" type="integer" label="32025" help="32026">
           <level>0</level>
           <default>1</default>
           <constraints>
             <options>
-              <option label="32020">0</option>
-              <option label="32021">1</option>
-              <option label="32022">2</option>
+              <option label="32022">0</option>
+              <option label="32023">1</option>
+              <option label="32024">2</option>
             </options>
           </constraints>
           <control type="spinner" format="string"/>
@@ -58,8 +63,8 @@
           </dependencies>
         </setting>
       </group>
-      <group id="4" label="32025">
-        <setting id="do_kids" type="action" label="32026" help="32027">
+      <group id="4" label="32027">
+        <setting id="do_kids" type="action" label="32028" help="32029">
           <level>0</level>
           <data>RunScript(service.quickswitch.kodimods,kids)</data>
           <constraints>
@@ -69,7 +74,7 @@
             <close>true</close>
           </control>
         </setting>
-        <setting id="do_check" type="action" label="32028" help="32029">
+        <setting id="do_check" type="action" label="32030" help="32031">
           <level>0</level>
           <data>RunScript(service.quickswitch.kodimods)</data>
           <constraints>
@@ -81,14 +86,14 @@
         </setting>
       </group>
     </category>
-    <category id="trailers" label="32030" help="32031">
+    <category id="trailers" label="32032" help="32033">
       <group id="5">
-        <setting id="mod_trailers" type="boolean" label="32032" help="32033">
+        <setting id="mod_trailers" type="boolean" label="32034" help="32035">
           <level>0</level>
           <default>true</default>
           <control type="toggle"/>
         </setting>
-        <setting id="trailer_wait" type="integer" label="32034" help="32035">
+        <setting id="trailer_wait" type="integer" label="32036" help="32037">
           <level>0</level>
           <default>4</default>
           <constraints>
@@ -103,14 +108,14 @@
             <dependency type="enable" setting="mod_trailers">true</dependency>
           </dependencies>
         </setting>
-        <setting id="trailer_fade" type="integer" label="32039" help="32040">
+        <setting id="trailer_fade" type="integer" label="32041" help="32042">
           <level>0</level>
           <default>1</default>
           <constraints>
             <options>
-              <option label="32036">0</option>
-              <option label="32037">1</option>
-              <option label="32038">2</option>
+              <option label="32038">0</option>
+              <option label="32039">1</option>
+              <option label="32040">2</option>
             </options>
           </constraints>
           <control type="spinner" format="string"/>
@@ -119,16 +124,16 @@
           </dependencies>
         </setting>
       </group>
-      <group id="6" label="32041">
-        <setting id="trailer_size" type="integer" label="32046" help="32047">
+      <group id="6" label="32043">
+        <setting id="trailer_size" type="integer" label="32048" help="32049">
           <level>0</level>
           <default>0</default>
           <constraints>
             <options>
-              <option label="32042">0</option>
-              <option label="32043">1</option>
-              <option label="32044">2</option>
-              <option label="32045">3</option>
+              <option label="32044">0</option>
+              <option label="32045">1</option>
+              <option label="32046">2</option>
+              <option label="32047">3</option>
             </options>
           </constraints>
           <control type="spinner" format="string"/>
@@ -136,14 +141,14 @@
             <dependency type="enable" setting="mod_trailers">true</dependency>
           </dependencies>
         </setting>
-        <setting id="trailer_edge" type="integer" label="32051" help="32052">
+        <setting id="trailer_edge" type="integer" label="32053" help="32054">
           <level>0</level>
           <default>0</default>
           <constraints>
             <options>
-              <option label="32048">0</option>
-              <option label="32049">1</option>
-              <option label="32050">2</option>
+              <option label="32050">0</option>
+              <option label="32051">1</option>
+              <option label="32052">2</option>
             </options>
           </constraints>
           <control type="spinner" format="string"/>
@@ -152,15 +157,15 @@
           </dependencies>
         </setting>
       </group>
-      <group id="7" label="32053">
-        <setting id="trailer_info_size" type="integer" label="32046" help="32055">
+      <group id="7" label="32055">
+        <setting id="trailer_info_size" type="integer" label="32048" help="32057">
           <level>0</level>
           <default>2</default>
           <constraints>
             <options>
-              <option label="32042">0</option>
-              <option label="32054">1</option>
-              <option label="32044">2</option>
+              <option label="32044">0</option>
+              <option label="32056">1</option>
+              <option label="32046">2</option>
             </options>
           </constraints>
           <control type="spinner" format="string"/>
@@ -168,13 +173,13 @@
             <dependency type="enable" setting="mod_trailers">true</dependency>
           </dependencies>
         </setting>
-        <setting id="trailer_info_place" type="integer" label="32058" help="32059">
+        <setting id="trailer_info_place" type="integer" label="32060" help="32061">
           <level>0</level>
           <default>0</default>
           <constraints>
             <options>
-              <option label="32056">0</option>
-              <option label="32057">1</option>
+              <option label="32058">0</option>
+              <option label="32059">1</option>
             </options>
           </constraints>
           <control type="spinner" format="string"/>
@@ -184,26 +189,26 @@
         </setting>
       </group>
     </category>
-    <category id="skipping" label="32060" help="32061">
+    <category id="skipping" label="32062" help="32063">
       <group id="8">
-        <setting id="mod_skiplogo" type="boolean" label="32062" help="32063">
+        <setting id="mod_skiplogo" type="boolean" label="32064" help="32065">
           <level>0</level>
           <default>true</default>
           <control type="toggle"/>
         </setting>
-        <setting id="mod_trickplay" type="boolean" label="32064" help="32065">
+        <setting id="mod_trickplay" type="boolean" label="32066" help="32067">
           <level>0</level>
           <default>true</default>
           <control type="toggle"/>
         </setting>
-        <setting id="trickplay_size" type="integer" label="32066" help="32067">
+        <setting id="trickplay_size" type="integer" label="32068" help="32069">
           <level>0</level>
           <default>2</default>
           <constraints>
             <options>
-              <option label="32042">0</option>
-              <option label="32054">1</option>
-              <option label="32044">2</option>
+              <option label="32044">0</option>
+              <option label="32056">1</option>
+              <option label="32046">2</option>
             </options>
           </constraints>
           <control type="spinner" format="string"/>
@@ -213,23 +218,23 @@
         </setting>
       </group>
     </category>
-    <category id="weather" label="32068" help="32069">
+    <category id="weather" label="32070" help="32071">
       <group id="9">
-        <setting id="mod_weather" type="boolean" label="32070" help="32071">
+        <setting id="mod_weather" type="boolean" label="32072" help="32073">
           <level>0</level>
           <default>true</default>
           <control type="toggle"/>
         </setting>
       </group>
     </category>
-    <category id="folders" label="32072" help="32073">
+    <category id="folders" label="32074" help="32075">
       <group id="10">
-        <setting id="mod_folders" type="boolean" label="32074" help="32075">
+        <setting id="mod_folders" type="boolean" label="32076" help="32077">
           <level>0</level>
           <default>true</default>
           <control type="toggle"/>
         </setting>
-        <setting id="mod_infolders" type="boolean" label="32076" help="32077">
+        <setting id="mod_infolders" type="boolean" label="32078" help="32079">
           <level>0</level>
           <default>true</default>
           <control type="toggle"/>
@@ -237,7 +242,7 @@
             <dependency type="enable" setting="mod_folders">true</dependency>
           </dependencies>
         </setting>
-        <setting id="do_sources" type="action" label="32078" help="32079">
+        <setting id="do_sources" type="action" label="32080" help="32081">
           <level>0</level>
           <data>RunScript(service.quickswitch.kodimods,filesources)</data>
           <constraints>
@@ -249,9 +254,9 @@
         </setting>
       </group>
     </category>
-    <category id="sync" label="32080" help="32081">
-      <group id="11" label="32082">
-        <setting id="setup_folder" type="path" label="32083" help="32084">
+    <category id="sync" label="32082" help="32083">
+      <group id="11" label="32084">
+        <setting id="setup_folder" type="path" label="32085" help="32086">
           <level>0</level>
           <default/>
           <constraints>
@@ -259,25 +264,25 @@
             <writable>true</writable>
           </constraints>
           <control type="button" format="path">
-            <heading>32083</heading>
+            <heading>32085</heading>
           </control>
         </setting>
-        <setting id="box_name" type="string" label="32085" help="32086">
+        <setting id="box_name" type="string" label="32087" help="32088">
           <level>0</level>
           <default/>
           <constraints>
             <allowempty>true</allowempty>
           </constraints>
           <control type="edit" format="string">
-            <heading>32085</heading>
+            <heading>32087</heading>
           </control>
         </setting>
-        <setting id="is_master" type="boolean" label="32087" help="32088">
+        <setting id="is_master" type="boolean" label="32089" help="32090">
           <level>0</level>
           <default>false</default>
           <control type="toggle"/>
         </setting>
-        <setting id="tell_new" type="boolean" label="32089" help="32090">
+        <setting id="tell_new" type="boolean" label="32091" help="32092">
           <level>0</level>
           <default>true</default>
           <control type="toggle"/>
@@ -286,8 +291,8 @@
           </dependencies>
         </setting>
       </group>
-      <group id="12" label="32091">
-        <setting id="do_share" type="action" label="32092" help="32093">
+      <group id="12" label="32093">
+        <setting id="do_share" type="action" label="32094" help="32095">
           <level>0</level>
           <data>RunScript(service.quickswitch.kodimods,share)</data>
           <constraints>
@@ -300,7 +305,7 @@
             <dependency type="visible" setting="is_master">true</dependency>
           </dependencies>
         </setting>
-        <setting id="do_get" type="action" label="32094" help="32095">
+        <setting id="do_get" type="action" label="32096" help="32097">
           <level>0</level>
           <data>RunScript(service.quickswitch.kodimods,get)</data>
           <constraints>
@@ -313,7 +318,7 @@
             <dependency type="visible" setting="is_master">false</dependency>
           </dependencies>
         </setting>
-        <setting id="do_match" type="action" label="32096" help="32097">
+        <setting id="do_match" type="action" label="32098" help="32099">
           <level>0</level>
           <data>RunScript(service.quickswitch.kodimods,check)</data>
           <constraints>
@@ -326,7 +331,7 @@
             <dependency type="visible" setting="is_master">false</dependency>
           </dependencies>
         </setting>
-        <setting id="do_newbox" type="action" label="32098" help="32099">
+        <setting id="do_newbox" type="action" label="32100" help="32101">
           <level>0</level>
           <data>RunScript(service.quickswitch.kodimods,newbox)</data>
           <constraints>
@@ -340,8 +345,8 @@
           </dependencies>
         </setting>
       </group>
-      <group id="13" label="32100">
-        <setting id="do_backup" type="action" label="32101" help="32102">
+      <group id="13" label="32102">
+        <setting id="do_backup" type="action" label="32103" help="32104">
           <level>0</level>
           <data>RunScript(service.quickswitch.kodimods,backup)</data>
           <constraints>
@@ -351,7 +356,7 @@
             <close>true</close>
           </control>
         </setting>
-        <setting id="do_goback" type="action" label="32103" help="32104">
+        <setting id="do_goback" type="action" label="32105" help="32106">
           <level>0</level>
           <data>RunScript(service.quickswitch.kodimods,goback)</data>
           <constraints>

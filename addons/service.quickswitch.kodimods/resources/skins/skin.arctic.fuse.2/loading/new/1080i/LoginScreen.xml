@@ -34,6 +34,7 @@
                 <ondown>ActivateWindow(shutdownmenu)</ondown>
                 <onclick>SetProperty(ProfileLoading,1,Home)</onclick>
                 <onclick>SetFocus(52)</onclick>
+                <onclick condition="System.AddonIsEnabled(service.quickswitch.kodimods)">RunScript(service.quickswitch.kodimods,letgo)</onclick>
                 <onclick>AlarmClock(ProfileLoadingPick,Action(Select),00:01,silent)</onclick>
                 <onclick>AlarmClock(ProfileLoadingClear,ClearProperty(ProfileLoading,Home),00:04,silent)</onclick>
             </control>

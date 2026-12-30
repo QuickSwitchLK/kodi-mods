@@ -36,389 +36,397 @@ msgid "Favourites could open on its own after you used the Options menu. This st
 msgstr ""
 
 msgctxt "#32008"
-msgid "Messages"
+msgid "Skin Mouse Fix"
 msgstr ""
 
 msgctxt "#32009"
-msgid "Say When Profiles Are Loading"
+msgid "After the mouse passed over a menu, the skin could lose its place, and the arrows did nothing until the skin was loaded again. This stops it."
 msgstr ""
 
 msgctxt "#32010"
-msgid "Shows what is happening while Kodi switches to a profile and loads it, so it does not look stuck."
+msgid "Messages"
 msgstr ""
 
 msgctxt "#32011"
-msgid "Small Please Wait Box"
+msgid "Say When Profiles Are Loading"
 msgstr ""
 
 msgctxt "#32012"
-msgid "Shows a small box in the corner while the skin updates its menus, instead of the big panel with Cancel on it."
+msgid "Shows what is happening while Kodi switches to a profile and loads it, so it does not look stuck."
 msgstr ""
 
 msgctxt "#32013"
-msgid "Tell Me When the Skin Is Changed"
+msgid "Small Please Wait Box"
 msgstr ""
 
 msgctxt "#32014"
-msgid "Shows a short message when Kodi Mods adds something to the skin or puts it back."
+msgid "Shows a small box in the corner while the skin updates its menus, instead of the big panel with Cancel on it."
 msgstr ""
 
 msgctxt "#32015"
-msgid "Movie Walls"
+msgid "Tell Me When the Skin Is Changed"
 msgstr ""
 
 msgctxt "#32016"
-msgid "Show the Letter While You Scroll"
+msgid "Shows a short message when Kodi Mods adds something to the skin or puts it back."
 msgstr ""
 
 msgctxt "#32017"
-msgid "Shows # and A to Z in place of the scroll bar while you skip through a long list by letter, with the letter you are on lit up."
+msgid "Movie Walls"
 msgstr ""
 
 msgctxt "#32018"
-msgid "Wall Poster with Text"
+msgid "Show the Letter While You Scroll"
 msgstr ""
 
 msgctxt "#32019"
-msgid "Adds a view with smaller posters and the title under each one. Pick it in a list of movies, under View."
+msgid "Shows # and A to Z in place of the scroll bar while you skip through a long list by letter, with the letter you are on lit up."
 msgstr ""
 
 msgctxt "#32020"
-msgid "7"
+msgid "Wall Poster with Text"
 msgstr ""
 
 msgctxt "#32021"
-msgid "8"
+msgid "Adds a view with smaller posters and the title under each one. Pick it in a list of movies, under View."
 msgstr ""
 
 msgctxt "#32022"
-msgid "9"
+msgid "7"
 msgstr ""
 
 msgctxt "#32023"
-msgid "Posters Across"
+msgid "8"
 msgstr ""
 
 msgctxt "#32024"
-msgid "How many posters fit across the Wall Poster with Text view. More posters means smaller ones."
+msgid "9"
 msgstr ""
 
 msgctxt "#32025"
-msgid "Buttons"
+msgid "Posters Across"
 msgstr ""
 
 msgctxt "#32026"
-msgid "Add Kids Collections to Family Hub"
+msgid "How many posters fit across the Wall Poster with Text view. More posters means smaller ones."
 msgstr ""
 
 msgctxt "#32027"
-msgid "Adds two rows to the Family Hub page: collections of Family movies rated G or PG, and the movies in the one you are on. It only works in the profile that has a Family Hub, and it asks first."
+msgid "Buttons"
 msgstr ""
 
 msgctxt "#32028"
-msgid "Check and Repair the Skin"
+msgid "Add Kids Collections to Family Hub"
 msgstr ""
 
 msgctxt "#32029"
-msgid "Looks for anything a skin update has wiped, and puts it back. This also happens each time Kodi starts, so you only need it when something looks wrong."
+msgid "Adds two rows to the Family Hub page: collections of Family movies rated G or PG, and the movies in the one you are on. It only works in the profile that has a Family Hub, and it asks first."
 msgstr ""
 
 msgctxt "#32030"
-msgid "Trailer Mod"
+msgid "Check and Repair the Skin"
 msgstr ""
 
 msgctxt "#32031"
-msgid "Plays a movie's own trailer on the home rows and in Information."
+msgid "Looks for anything a skin update has wiped, and puts it back. This also happens each time Kodi starts, so you only need it when something looks wrong."
 msgstr ""
 
 msgctxt "#32032"
-msgid "Play Trailers by Themselves"
+msgid "Trailer Mod"
 msgstr ""
 
 msgctxt "#32033"
-msgid "Rest on a movie and its trailer plays, once. Only for movies in your library with their own trailer file. It never starts one from YouTube."
+msgid "Plays a movie's own trailer on the home rows and in Information."
 msgstr ""
 
 msgctxt "#32034"
-msgid "Seconds to Wait First"
+msgid "Play Trailers by Themselves"
 msgstr ""
 
 msgctxt "#32035"
-msgid "How long you stay on a movie, without pressing anything, before its trailer starts."
+msgid "Rest on a movie and its trailer plays, once. Only for movies in your library with their own trailer file. It never starts one from YouTube."
 msgstr ""
 
 msgctxt "#32036"
-msgid "Quick"
+msgid "Seconds to Wait First"
 msgstr ""
 
 msgctxt "#32037"
-msgid "Soft"
+msgid "How long you stay on a movie, without pressing anything, before its trailer starts."
 msgstr ""
 
 msgctxt "#32038"
-msgid "Slow"
+msgid "Quick"
 msgstr ""
 
 msgctxt "#32039"
-msgid "Fade Speed"
+msgid "Soft"
 msgstr ""
 
 msgctxt "#32040"
-msgid "How slowly a trailer fades in at the start and away at the end. Quick is half a second, Soft is one second and Slow is nearly two."
+msgid "Slow"
 msgstr ""
 
 msgctxt "#32041"
-msgid "On the Home Rows"
+msgid "Fade Speed"
 msgstr ""
 
 msgctxt "#32042"
-msgid "Small"
+msgid "How slowly a trailer fades in at the start and away at the end. Quick is half a second, Soft is one second and Slow is nearly two."
 msgstr ""
 
 msgctxt "#32043"
-msgid "Standard"
+msgid "On the Home Rows"
 msgstr ""
 
 msgctxt "#32044"
-msgid "Large"
+msgid "Small"
 msgstr ""
 
 msgctxt "#32045"
-msgid "Extra Large"
+msgid "Standard"
 msgstr ""
 
 msgctxt "#32046"
-msgid "Picture Size"
+msgid "Large"
 msgstr ""
 
 msgctxt "#32047"
-msgid "How big the trailer is at the top right. Small stops above the posters. The bigger ones run behind them, and behind the movie's title."
+msgid "Extra Large"
 msgstr ""
 
 msgctxt "#32048"
-msgid "Very Subtle"
+msgid "Picture Size"
 msgstr ""
 
 msgctxt "#32049"
-msgid "Subtle"
+msgid "How big the trailer is at the top right. Small stops above the posters. The bigger ones run behind them, and behind the movie's title."
 msgstr ""
 
 msgctxt "#32050"
-msgid "Softer"
+msgid "Very Subtle"
 msgstr ""
 
 msgctxt "#32051"
-msgid "Edge Softness"
+msgid "Subtle"
 msgstr ""
 
 msgctxt "#32052"
-msgid "How far the left and bottom edges fade into the dark. Very Subtle shows the most picture."
+msgid "Softer"
 msgstr ""
 
 msgctxt "#32053"
-msgid "In Information"
+msgid "Edge Softness"
 msgstr ""
 
 msgctxt "#32054"
-msgid "Medium"
+msgid "How far the left and bottom edges fade into the dark. Very Subtle shows the most picture."
 msgstr ""
 
 msgctxt "#32055"
-msgid "How big the trailer is in the poster's place. Large is the biggest that fits beside the writing. Press OK on the trailer to make it larger."
+msgid "In Information"
 msgstr ""
 
 msgctxt "#32056"
-msgid "Top"
+msgid "Medium"
 msgstr ""
 
 msgctxt "#32057"
-msgid "Middle"
+msgid "How big the trailer is in the poster's place. Large is the biggest that fits beside the writing. Press OK on the trailer to make it larger."
 msgstr ""
 
 msgctxt "#32058"
-msgid "Position"
+msgid "Top"
 msgstr ""
 
 msgctxt "#32059"
-msgid "Where the trailer sits in the poster's place: in line with the top of it, or in the middle."
+msgid "Middle"
 msgstr ""
 
 msgctxt "#32060"
-msgid "Trickplay Mod"
+msgid "Position"
 msgstr ""
 
 msgctxt "#32061"
-msgid "Uses Jellyfin's Trickplay files to show you a picture of where you're up to while you skip through a video."
+msgid "Where the trailer sits in the poster's place: in line with the top of it, or in the middle."
 msgstr ""
 
 msgctxt "#32062"
-msgid "Show the Clear Logo with Extra Details"
+msgid "Trickplay Mod"
 msgstr ""
 
 msgctxt "#32063"
-msgid "Shows the movie's clear logo at the bottom left while you skip, with the picture quality, year and other details under it. If there's no logo, it shows the title."
+msgid "Uses Jellyfin's Trickplay files to show you a picture of where you're up to while you skip through a video."
 msgstr ""
 
 msgctxt "#32064"
-msgid "Show a Preview Picture"
+msgid "Show the Clear Logo with Extra Details"
 msgstr ""
 
 msgctxt "#32065"
-msgid "Shows a picture of the place you are skipping to. It needs the Trickplay pictures Jellyfin saves next to a video. A video without them just has no preview."
+msgid "Shows the movie's clear logo at the bottom left while you skip, with the picture quality, year and other details under it. If there's no logo, it shows the title."
 msgstr ""
 
 msgctxt "#32066"
-msgid "Preview Picture Size"
+msgid "Show a Preview Picture"
 msgstr ""
 
 msgctxt "#32067"
-msgid "How big the preview picture is. Small is the sharpest, because Jellyfin's pictures are only little."
+msgid "Shows a picture of the place you are skipping to. It needs the Trickplay pictures Jellyfin saves next to a video. A video without them just has no preview."
 msgstr ""
 
 msgctxt "#32068"
-msgid "Weather Mod"
+msgid "Preview Picture Size"
 msgstr ""
 
 msgctxt "#32069"
-msgid "The big weather screen on the home page."
+msgid "How big the preview picture is. Small is the sharpest, because Jellyfin's pictures are only little."
 msgstr ""
 
 msgctxt "#32070"
-msgid "Use the Full Weather Screen"
+msgid "Weather Mod"
 msgstr ""
 
 msgctxt "#32071"
-msgid "Fills the screen with the weather, the radar, the next 10 hours and 7 days. It needs the OzWeather add-on."
+msgid "The big weather screen on the home page."
 msgstr ""
 
 msgctxt "#32072"
-msgid "Folder Mods"
+msgid "Use the Full Weather Screen"
 msgstr ""
 
 msgctxt "#32073"
-msgid "Pictures for your folders, and your file sources in order."
+msgid "Fills the screen with the weather, the radar, the next 10 hours and 7 days. It needs the OzWeather add-on."
 msgstr ""
 
 msgctxt "#32074"
-msgid "Show Pictures on Folders"
+msgid "Folder Mods"
 msgstr ""
 
 msgctxt "#32075"
-msgid "Gives your file sources and folders their own pictures instead of the plain folder. Kodi has to restart to show them."
+msgid "Pictures for your folders, and your file sources in order."
 msgstr ""
 
 msgctxt "#32076"
-msgid "Copy Them into the My Multimedia Folders"
+msgid "Show Pictures on Folders"
 msgstr ""
 
 msgctxt "#32077"
-msgid "Saves the pictures into the folders themselves as well, so they show when you look inside My Multimedia. It never replaces a picture of your own."
+msgid "Gives your file sources and folders their own pictures instead of the plain folder. Kodi has to restart to show them."
 msgstr ""
 
 msgctxt "#32078"
-msgid "Sort My File Sources"
+msgid "Copy Them into the My Multimedia Folders"
 msgstr ""
 
 msgctxt "#32079"
-msgid "Adds any of your usual NAS folders that are missing, and puts them in the right rows on the Files page. It does not move or delete any files."
+msgid "Saves the pictures into the folders themselves as well, so they show when you look inside My Multimedia. It never replaces a picture of your own."
 msgstr ""
 
 msgctxt "#32080"
-msgid "Profile Sync"
+msgid "Sort My File Sources"
 msgstr ""
 
 msgctxt "#32081"
-msgid "Keeps the boxes the same: share a setup, copy it, and make backups."
+msgid "Adds any of your usual NAS folders that are missing, and puts them in the right rows on the Files page. It does not move or delete any files."
 msgstr ""
 
 msgctxt "#32082"
-msgid "This Box"
+msgid "Profile Sync"
 msgstr ""
 
 msgctxt "#32083"
-msgid "Shared Folder on the NAS"
+msgid "Keeps the boxes the same: share a setup, copy it, and make backups."
 msgstr ""
 
 msgctxt "#32084"
-msgid "Where the boxes keep the shared setup and their backups. Choose the same folder on every box."
+msgid "This Box"
 msgstr ""
 
 msgctxt "#32085"
-msgid "Name of This Box"
+msgid "Shared Folder on the NAS"
 msgstr ""
 
 msgctxt "#32086"
-msgid "What this box is called in the messages and on its backups, such as Front Living Room."
+msgid "Where the boxes keep the shared setup and their backups. Choose the same folder on every box."
 msgstr ""
 
 msgctxt "#32087"
-msgid "This Is the Master"
+msgid "Name of This Box"
 msgstr ""
 
 msgctxt "#32088"
-msgid "Switch this on for the one box you make your changes on. The other boxes copy from it."
+msgid "What this box is called in the messages and on its backups, such as Front Living Room."
 msgstr ""
 
 msgctxt "#32089"
-msgid "Ask When There's a New Setup"
+msgid "This Is the Master"
 msgstr ""
 
 msgctxt "#32090"
-msgid "Asks you at the start when the Master has shared something new."
+msgid "Switch this on for the one box you make your changes on. The other boxes copy from it."
 msgstr ""
 
 msgctxt "#32091"
-msgid "Share and Copy"
+msgid "Ask When There's a New Setup"
 msgstr ""
 
 msgctxt "#32092"
-msgid "Share My Setup"
+msgid "Asks you at the start when the Master has shared something new."
 msgstr ""
 
 msgctxt "#32093"
-msgid "Saves this box's menus, skin and add-on settings to the shared folder for the other boxes. PINs and Trakt sign-ins are never copied."
+msgid "Share and Copy"
 msgstr ""
 
 msgctxt "#32094"
-msgid "Get Setup from the Master"
+msgid "Share My Setup"
 msgstr ""
 
 msgctxt "#32095"
-msgid "Copies the setup from the Master to this box. You choose what comes across, and this box is backed up first."
+msgid "Saves this box's menus, skin and add-on settings to the shared folder for the other boxes. PINs and Trakt sign-ins are never copied."
 msgstr ""
 
 msgctxt "#32096"
-msgid "Check Against the Master"
+msgid "Get Setup from the Master"
 msgstr ""
 
 msgctxt "#32097"
-msgid "Compares this box with the Master's shared setup, and lists anything that is different or missing. It changes nothing."
+msgid "Copies the setup from the Master to this box. You choose what comes across, and this box is backed up first."
 msgstr ""
 
 msgctxt "#32098"
-msgid "Set Up a New Box"
+msgid "Check Against the Master"
 msgstr ""
 
 msgctxt "#32099"
-msgid "For a box that has just been installed. It goes through the profiles, sources and add-ons step by step."
+msgid "Compares this box with the Master's shared setup, and lists anything that is different or missing. It changes nothing."
 msgstr ""
 
 msgctxt "#32100"
-msgid "Backups"
+msgid "Set Up a New Box"
 msgstr ""
 
 msgctxt "#32101"
-msgid "Back Up This Box"
+msgid "For a box that has just been installed. It goes through the profiles, sources and add-ons step by step."
 msgstr ""
 
 msgctxt "#32102"
-msgid "Saves this box's menus, skin and add-on settings, so you can go back to them."
+msgid "Backups"
 msgstr ""
 
 msgctxt "#32103"
-msgid "Go Back to a Backup"
+msgid "Back Up This Box"
 msgstr ""
 
 msgctxt "#32104"
+msgid "Saves this box's menus, skin and add-on settings, so you can go back to them."
+msgstr ""
+
+msgctxt "#32105"
+msgid "Go Back to a Backup"
+msgstr ""
+
+msgctxt "#32106"
 msgid "Lists this box's backups and puts the one you choose back."
 msgstr ""

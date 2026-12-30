@@ -258,6 +258,7 @@
                 <oninfo>Close</oninfo>
                 <onclick>Close</onclick>
                 <onclick condition="Skin.HasSetting(SkinUserLogin.Disabled)">SetProperty(ProfileSwitching,1,Home)</onclick>
+                <onclick condition="Skin.HasSetting(SkinUserLogin.Disabled) + System.AddonIsEnabled(service.quickswitch.kodimods)">RunScript(service.quickswitch.kodimods,letgo)</onclick>
                 <onclick condition="Skin.HasSetting(SkinUserLogin.Disabled)">AlarmClock(ProfileSwitchLogOff,System.LogOff,00:01,silent)</onclick>
                 <onclick condition="Skin.HasSetting(SkinUserLogin.Disabled)">AlarmClock(ProfileSwitchClear,ClearProperty(ProfileSwitching,Home),00:45,silent)</onclick>
                 <onclick condition="!Skin.HasSetting(SkinUserLogin.Disabled)">ActivateWindow(1195)</onclick>
