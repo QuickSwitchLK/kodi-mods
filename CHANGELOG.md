@@ -1,5 +1,9 @@
 # Changelog
 
+## Kodi Mods 1.12.2 – 30 Dec 2026
+
+- **Favourites Fix** has its own switch in the settings, under Arctic Fuse 2. It stays on whether or not the Weather Screen is.
+
 ## Kodi Mods 1.12.1 – 30 Dec 2026
 
 - **Weather Screen:** more space under the menu and at the bottom. The details are on three lines, with wind gusts added. 7 Days starts right under Hourly. The radar's title, time and progress marks are off the map. A long description scrolls.

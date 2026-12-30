@@ -18,12 +18,16 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
+import favourites
 import letters
 
 ADDON_ID = "service.quickswitch.kodimods"
+# files that two switches change: the small change, the switch for it, and the switch that has its own copy of the file
+TWO_WAY = ((letters, "letters", "wall"), (favourites, "favourites", "weather"))
+TWO_WAY_FILES = tuple(os.path.join(*small.FILE.split("/")) for small, _, _ in TWO_WAY)
 # files that change with the number of posters across
 SIZED = ("Includes_KodiMods.xml", "skinviewtypes.json")
-SHARED = ("mod_pin", "mod_loading", "mod_smallbox", "mod_letters", "mod_wall", "mod_folders", "mod_infolders", "mod_weather", "posters_across", "notify", "setup_folder", "box_name",
+SHARED = ("mod_pin", "mod_loading", "mod_smallbox", "mod_letters", "mod_wall", "mod_folders", "mod_infolders", "mod_weather", "mod_favourites", "posters_across", "notify", "setup_folder", "box_name",
           "is_master", "tell_new")
 # space across, space down, poster width, poster height
 # space down stays at 350, the same as the skin's own Wall Poster view: exactly two rows, with no slice of a third underneath
@@ -129,7 +133,7 @@ class Mods(object):
         for mod, meta in info["mods"].items():
             is_on = self.on(mod)
             result["on" if is_on else "off"].append(meta["name"])
-            if meta.get("made"):  # made from another file, see letters_file
+            if meta.get("made"):  # made from another file, see two_way
                 continue
             changed = self.apply(os.path.join(ours, mod), target) if is_on else self.undo(os.path.join(ours, mod), target)
             if changed:
@@ -140,31 +144,32 @@ class Mods(object):
                     for rel in files_in(os.path.join(ours, "rebuild")):
                         write(os.path.join(target, rel), read(os.path.join(ours, "rebuild", rel)))
                     result["rebuild"] = True
-        self.letters_file(info, ours, target, result)
+        for small, mod, big in TWO_WAY:
+            self.two_way(small, mod, big, info, ours, target, result)
         return result
 
-    def letters_file(self, info, ours, target, result):
-        """The one file two mods change: Wall Poster with Text's version or the skin's own, with or without the letters."""
-        name, rel = info["mods"]["letters"]["name"], os.path.join(*letters.FILE.split("/"))
-        original, wall = (read(os.path.join(ours, "wall", which, rel)) for which in ("original", "new"))
-        base = wall if self.on("wall") else original
-        want = letters.add(base) if self.on("letters") else base
+    def two_way(self, small, mod, big, info, ours, target, result):
+        """A file two switches change: the big one's version or the skin's own, with or without the small change."""
+        name, rel = info["mods"][mod]["name"], os.path.join(*small.FILE.split("/"))
+        original, theirs = (read(os.path.join(ours, big, which, rel)) for which in ("original", "new"))
+        base = theirs if self.on(big) else original
+        want = small.add(base) if self.on(mod) else base
         path = os.path.join(target, rel)
         have = read(path)
         if same(have, want):
             return
-        known = any(same(have, v) for v in (original, wall, letters.add(original), letters.add(wall)))
+        known = any(same(have, v) for v in (original, theirs, small.add(original), small.add(theirs)))
         if not known and have is not None:
-            if not self.on("wall") and not self.on("letters"):
+            if not self.on(big) and not self.on(mod):
                 return  # somebody else's change: leave it
             self.keep(rel, have)
         write(path, want)
-        had = have is not None and letters.MARK.encode() in have
-        if had != self.on("letters"):
+        had = have is not None and small.MARK.encode() in have
+        if had != self.on(mod):
             result["removed" if had else "added"].append(name)
             log("{}: {} ({})".format(name, "taken out" if had else "put in place", rel))
         elif not (result["added"] or result["removed"]):
-            result["added"].append(info["mods"]["wall"]["name"] if self.on("wall") else name)
+            result["added"].append(info["mods"][big]["name"] if self.on(big) else name)
             log("Put {} back".format(rel))
 
     def keep(self, rel, have):
@@ -186,8 +191,8 @@ class Mods(object):
     def apply(self, mod_folder, target):
         changed = []
         for rel in sorted(files_in(os.path.join(mod_folder, "new"))):
-            if rel == os.path.join(*letters.FILE.split("/")):
-                continue  # see letters_file
+            if rel in TWO_WAY_FILES:
+                continue  # see two_way
             want, path = self.wanted(mod_folder, rel), os.path.join(target, rel)
             have = read(path)
             if same(have, want):
@@ -202,8 +207,8 @@ class Mods(object):
     def undo(self, mod_folder, target):
         changed = []
         for rel in sorted(files_in(os.path.join(mod_folder, "new"))):
-            if rel == os.path.join(*letters.FILE.split("/")):
-                continue  # see letters_file
+            if rel in TWO_WAY_FILES:
+                continue  # see two_way
             path, original = os.path.join(target, rel), read(os.path.join(mod_folder, "original", rel))
             have = read(path)
             if have is None or same(have, original):
