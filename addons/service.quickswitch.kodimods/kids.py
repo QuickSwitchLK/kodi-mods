@@ -69,9 +69,30 @@ def with_rows(menu):
     return menu
 
 
+def menu_file():
+    return xbmcvfs.translatePath("special://profile/addon_data/script.skinvariables/nodes/{}/{}".format(SKIN, FILE))
+
+
+def forget_menu(name=FILE):
+    """The skin keeps its menus in memory, so it has to let go of this one to see the change."""
+    xbmcgui.Window(10000).clearProperty("SkinVariables.ShortcutsNode.{}-{}".format(SKIN, name))
+
+
+def rebuild_next():
+    """The skin makes its rows again the next time it loads."""
+    forget_menu()
+    xbmc.executebuiltin("Skin.Reset(script-skinvariables-generator-hash)", True)
+    xbmc.executebuiltin("Skin.SetString(Shortcuts.RebuildDateTime,{})".format(time.strftime("%Y-%m-%d_%H:%M:%S")), True)
+
+
+def show_menu():
+    rebuild_next()
+    xbmc.executebuiltin("ReloadSkin()", True)
+
+
 def run():
     box = xbmcgui.Dialog()
-    path = xbmcvfs.translatePath("special://profile/addon_data/script.skinvariables/nodes/{}/{}".format(SKIN, FILE))
+    path = menu_file()
     if xbmc.getSkinDir() != SKIN:
         return box.ok("Kids Collections", "This needs Arctic Fuse 2.")
     try:
@@ -90,9 +111,6 @@ def run():
     os.makedirs(keep, exist_ok=True)
     shutil.copyfile(path, os.path.join(keep, "menu before kids collections.json"))
     mods.write(path, json.dumps(after, indent=4, ensure_ascii=False).encode("utf-8"))
-    xbmcgui.Window(10000).clearProperty("SkinVariables.ShortcutsNode.{}-{}".format(SKIN, FILE))
-    xbmc.executebuiltin("Skin.Reset(script-skinvariables-generator-hash)", True)
-    xbmc.executebuiltin("Skin.SetString(Shortcuts.RebuildDateTime,{})".format(time.strftime("%Y-%m-%d_%H:%M:%S")), True)
-    xbmc.executebuiltin("ReloadSkin()", True)
+    show_menu()
     box.notification("Kodi Mods", "Kids Collections is on {}".format(PAGE), xbmcgui.NOTIFICATION_INFO, 5000, False)
     return True

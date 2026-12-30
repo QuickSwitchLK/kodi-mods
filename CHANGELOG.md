@@ -1,5 +1,10 @@
 # Changelog
 
+## Kodi Mods 1.13.0 – 30 Dec 2026
+
+- **New:** **Sort My File Sources**, in the settings under Arctic Fuse 2. It finds the folders next to your New and Clean ones that Kodi doesn't have yet, adds the ones you tick, and splits the home screen's File Sources row into four: NAS Sources, New File Sources, Clean File Sources and Library Sources. Everything already in the row is kept, and the old menu and sources are copied first. It works on the profile that's open.
+- The folder pictures in those rows are squares with no text under them.
+
 ## Kodi Mods 1.12.2 – 30 Dec 2026
 
 - **Favourites Fix** has its own switch in the settings, under Arctic Fuse 2. It stays on whether or not the Weather Screen is.
