@@ -24,6 +24,11 @@ if __name__ == "__main__":
         mods.log("Forgetting the last profile's menus failed: {!r}".format(e), xbmc.LOGERROR)
     if not monitor.waitForAbort(5):
         mods.Mods().load_shared()
+        try:
+            import weather
+            weather.Screen(monitor, lambda: mods.Mods().on("weather")).start()
+        except Exception as e:
+            mods.log("The weather screen didn't start: {!r}".format(type(e)), xbmc.LOGERROR)
         first = True
         while True:
             try:

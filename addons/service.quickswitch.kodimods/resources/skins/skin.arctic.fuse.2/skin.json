@@ -7,6 +7,7 @@
         "smallbox": {"name": "Small Please Wait Box"},
         "letters": {"name": "Letters While You Skip", "made": true},
         "wall":    {"name": "Wall Poster with Text", "rebuild_views": true},
-        "folders": {"name": "Folder Pictures"}
+        "folders": {"name": "Folder Pictures"},
+        "weather": {"name": "Weather Screen"}
     }
 }

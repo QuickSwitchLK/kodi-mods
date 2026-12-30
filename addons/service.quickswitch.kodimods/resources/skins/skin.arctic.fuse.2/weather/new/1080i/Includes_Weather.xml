@@ -1,0 +1,889 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+    <include name="Weather_Dialog">
+        <definition>
+
+            <include>Dialog_Dim_Overlay</include>
+
+            <control type="group">
+                <include>Dimension_DialogHugeMenu</include>
+                <include>Animation_Right_Delay</include>
+
+                <include content="Dialog_Foreground_Side">
+                    <param name="dialog_size">Dimension_DialogHugeMenu</param>
+                    <param name="topline">false</param>
+                    <param name="subline">false</param>
+                </include>
+
+                <control type="group">
+                    <!-- Header -->
+                    <include content="Dialog_Head">
+                        <param name="label">$INFO[Weather.Location]</param>
+                    </include>
+                    <include content="Dialog_Manage_Head_Button">
+                        <param name="onclick">SetFocus(9898)</param>
+                    </include>
+
+                    <!-- Content -->
+                    <control type="group">
+                        <include>Dimension_Dialog_Body</include>
+                        <control type="group">
+                            <include>Dialog_Group</include>
+
+                            <include>Weather_Details_Today</include>
+                            <control type="group">
+                                <left>520</left>
+                                <right>0</right>
+                                <top>-40</top>
+                                <bottom>-40</bottom>
+                                <include>Weather_Details_Panel</include>
+                            </control>
+                        </control>
+                        <include content="Dialog_Scrollbar">
+                            <param name="inset">true</param>
+                            <onright>9898</onright>
+                        </include>
+                    </control>
+                </control>
+            </control>
+
+            <include content="Dialog_Manage">
+                <param name="onback">61</param>
+                <param name="focus_id">90</param>
+                <param name="include">Items_DialogWeather</param>
+            </include>
+        </definition>
+    </include>
+
+    <include name="Weather_Details_Today">
+        <control type="group">
+            <width>480</width>
+            <control type="image">
+                <left>0</left>
+                <top>-40</top>
+                <height>1</height>
+                <texture colordiffuse="$VAR[Color_DialogBorder]">common/white.png</texture>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <bottom>-40</bottom>
+                <height>1</height>
+                <texture colordiffuse="$VAR[Color_DialogBorder]">common/white.png</texture>
+            </control>
+
+            <control type="grouplist">
+                <orientation>vertical</orientation>
+
+                <control type="label">
+                    <label>$LOCALIZE[33006]</label>
+                    <font>font_head_bold</font>
+                    <textcolor>dialog_fg_90</textcolor>
+                    <height>40</height>
+                    <align>center</align>
+                </control>
+                <control type="label">
+                    <label>$INFO[Weather.Conditions]</label>
+                    <font>font_main</font>
+                    <textcolor>dialog_fg_90</textcolor>
+                    <height>40</height>
+                    <align>center</align>
+                </control>
+
+                <control type="grouplist">
+                    <top>40</top>
+                    <height>120</height>
+                    <orientation>horizontal</orientation>
+                    <align>center</align>
+                    <control type="label">
+                        <top>-2</top>
+                        <label>$INFO[Window(Weather).Property(Current.Temperature),[B],[/B]°]</label>
+                        <align>left</align>
+                        <aligny>center</aligny>
+                        <font>font_title_huge</font>
+                        <textcolor>dialog_fg_90</textcolor>
+                        <width>auto</width>
+                    </control>
+                    <control type="image">
+                        <left>20</left>
+                        <centertop>50%</centertop>
+                        <width>128</width>
+                        <height>128</height>
+                        <aspectratio>keep</aspectratio>
+                        <texture colordiffuse="dialog_fg_90">resource://resource.images.weathericons.white/$INFO[Weather.FanartCode].png</texture>
+                    </control>
+                </control>
+
+                <control type="group">
+                    <top>20</top>
+                    <height>40</height>
+                    <control type="image">
+                        <centertop>50%</centertop>
+                        <height>1</height>
+                        <texture colordiffuse="$VAR[Color_DialogBorder]">common/white.png</texture>
+                    </control>
+                </control>
+
+                <control type="grouplist">
+                    <top>0</top>
+                    <height>120</height>
+                    <orientation>horizontal</orientation>
+                    <align>center</align>
+                    <!-- UV -->
+                    <include content="Weather_Dialog_Details">
+                        <param name="top_label">UV</param>
+                        <param name="sub_label">$INFO[Window(Weather).Property(Current.UVIndex)]</param>
+                        <visible>!String.IsEmpty(Window(Weather).Property(Current.UVIndex))</visible>
+                    </include>
+                    <!-- UV -->
+                    <include content="Weather_Dialog_Details">
+                        <param name="top_label">$INFO[Window(Weather).Property(Current.FeelsLike), ,°]</param>
+                        <param name="sub_label">[CAPITALIZE]$LOCALIZE[402][/CAPITALIZE]</param>
+                        <visible>!String.IsEmpty(Window(Weather).Property(Current.FeelsLike))</visible>
+                    </include>
+                    <!-- Chance Rain -->
+                    <include content="Weather_Dialog_Details">
+                        <param name="sub_label">[CAPITALIZE]$LOCALIZE[31465][/CAPITALIZE]</param>
+                        <param name="top_label">$INFO[Window(Weather).Property(Current.ChancePrecipitation)]</param>
+                        <visible>!String.IsEmpty(Window(Weather).Property(Current.ChancePrecipitation))</visible>
+                    </include>
+                </control>
+
+                <control type="group">
+                    <top>0</top>
+                    <height>40</height>
+                    <control type="image">
+                        <centertop>50%</centertop>
+                        <height>1</height>
+                        <texture colordiffuse="$VAR[Color_DialogBorder]">common/white.png</texture>
+                    </control>
+                </control>
+
+                <control type="group">
+                    <top>20</top>
+                    <height>280</height>
+                    <width>480</width>
+                    <include>Weather_Fanart_HighLow</include>
+                </control>
+
+            </control>
+
+
+        </control>
+    </include>
+
+    <include name="Weather_Fanart_HighLow">
+        <param name="fanartcode">$INFO[Weather.FanartCode]</param>
+        <param name="diffuse">diffuse/landscape_w480_h270.png</param>
+        <param name="day">Day0</param>
+        <definition>
+            <include content="Dialog_Outline_Box">
+                <control type="multiimage">
+                    <timeperimage>20000</timeperimage>
+                    <randomize>true</randomize>
+                    <fadetime>400</fadetime>
+                    <aspectratio scalediffuse="false">scale</aspectratio>
+                    <imagepath diffuse="$PARAM[diffuse]">resource://resource.images.weatherfanart.multi/$PARAM[fanartcode]/</imagepath>
+                </control>
+                <control type="group">
+                    <height>120</height>
+                    <width>140</width>
+                    <left>20</left>
+                    <top>20</top>
+                    <include content="Dialog_Outline_Box">
+                        <control type="image">
+                            <texture colordiffuse="7f7f7f7f" border="20">common/dialog.png</texture>
+                        </control>
+                        <control type="image">
+                            <texture colordiffuse="panel_fg_12" border="20">common/dialog.png</texture>
+                        </control>
+                        <control type="label">
+                            <height>60</height>
+                            <label>$INFO[Window(Weather).Property($PARAM[day].HighTemp),$LOCALIZE[393] ,°]</label>
+                            <align>center</align>
+                            <textcolor>panel_fg_90</textcolor>
+                            <font>font_mini_bold</font>
+                            <shadowcolor>panel_bg_70</shadowcolor>
+                        </control>
+                        <control type="group">
+                            <height>2</height>
+                            <centertop>50%</centertop>
+                            <left>20</left>
+                            <right>20</right>
+                            <control type="image">
+                                <height>1</height>
+                                <texture colordiffuse="33000000">common/white.png</texture>
+                            </control>
+                            <control type="image">
+                                <bottom>0</bottom>
+                                <height>1</height>
+                                <texture colordiffuse="panel_fg_12">common/white.png</texture>
+                            </control>
+                        </control>
+                        <control type="label">
+                            <height>60</height>
+                            <bottom>0</bottom>
+                            <label>$INFO[Window(Weather).Property($PARAM[day].LowTemp),$LOCALIZE[391] ,°]</label>
+                            <align>center</align>
+                            <textcolor>panel_fg_90</textcolor>
+                            <font>font_mini_bold</font>
+                            <shadowcolor>panel_bg_70</shadowcolor>
+                        </control>
+                    </include>
+                </control>
+            </include>
+        </definition>
+    </include>
+
+    <include name="_Weather_Details_HighLow">
+        <param name="diffuse">diffuse/landscape_w480_h270.png</param>
+        <param name="day">Day0</param>
+        <param name="temp_height">160</param>
+        <param name="temp_centertop">33%</param>
+        <param name="title_top">20</param>
+        <param name="title_height">80</param>
+        <param name="title_control">textbox</param>
+        <param name="outlook_bottom">20</param>
+        <param name="outlook_height">80</param>
+        <param name="outlook_control">textbox</param>
+        <param name="icon_height">160</param>
+        <param name="icon_centerbottom">33%</param>
+        <definition>
+
+
+            <include content="Object_ItemBack">
+                <param name="selected">false</param>
+                <param name="shadow_colordiffuse">shadow_hard</param>
+            </include>
+
+            <control type="multiimage">
+                <timeperimage>20000</timeperimage>
+                <randomize>true</randomize>
+                <fadetime>400</fadetime>
+                <aspectratio scalediffuse="false">scale</aspectratio>
+                <imagepath diffuse="$PARAM[diffuse]">$PARAM[imagepath]</imagepath>
+            </control>
+
+            <control type="group">
+                <control type="image">
+                    <texture colordiffuse="7f000000">$PARAM[diffuse]</texture>
+                </control>
+                <control type="$PARAM[title_control]">
+                    <top>$PARAM[title_top]</top>
+                    <height>$PARAM[title_height]</height>
+                    <label>$PARAM[title]</label>
+                    <textcolor>panel_fg_100</textcolor>
+                    <font>font_main_bold</font>
+                    <aligny>center</aligny>
+                    <align>center</align>
+                </control>
+                <control type="group">
+                    <centertop>$PARAM[temp_centertop]</centertop>
+                    <height>$PARAM[temp_height]</height>
+                    <control type="label">
+                        <label>$PARAM[hightemp]$INFO[System.TemperatureUnits]</label>
+                        <textcolor>panel_fg_100</textcolor>
+                        <font>font_title_huge</font>
+                        <aligny>center</aligny>
+                        <align>center</align>
+                        <height>80%</height>
+                    </control>
+                    <control type="label">
+                        <label>$PARAM[lowtemp]$INFO[System.TemperatureUnits]</label>
+                        <textcolor>panel_fg_100</textcolor>
+                        <font>font_main_bold</font>
+                        <aligny>center</aligny>
+                        <align>center</align>
+                        <height>20%</height>
+                        <bottom>0</bottom>
+                    </control>
+                </control>
+                <control type="image">
+                    <texture background="true" colordiffuse="panel_fg_100">resource://resource.images.weathericons.white/$PARAM[fanartcode].png</texture>
+                    <width>160</width>
+                    <height>$PARAM[icon_height]</height>
+                    <centerbottom>$PARAM[icon_centerbottom]</centerbottom>
+                    <centerleft>50%</centerleft>
+                    <aspectratio>keep</aspectratio>
+                </control>
+                <control type="$PARAM[outlook_control]">
+                    <bottom>$PARAM[outlook_bottom]</bottom>
+                    <height>$PARAM[outlook_height]</height>
+                    <left>40</left>
+                    <right>40</right>
+                    <label>$PARAM[outlook]</label>
+                    <textcolor>panel_fg_100</textcolor>
+                    <font>font_main_plot</font>
+                    <aligny>center</aligny>
+                    <align>center</align>
+                </control>
+            </control>
+
+        </definition>
+    </include>
+
+    <include name="Weather_Details_HighLow">
+        <param name="diffuse">diffuse/landscape_w480_h270.png</param>
+        <param name="day">Day0</param>
+        <definition>
+            <include content="_Weather_Details_HighLow">
+                <param name="diffuse">$PARAM[diffuse]</param>
+                <param name="fanartcode">$INFO[Window(weather).Property($PARAM[day].FanartCode)]</param>
+                <param name="title">$INFO[Window(weather).Property($PARAM[day].Title)]</param>
+                <param name="hightemp">$INFO[Window(weather).Property($PARAM[day].HighTemp)]</param>
+                <param name="lowtemp">$INFO[Window(weather).Property($PARAM[day].LowTemp)]</param>
+                <param name="outlook">$INFO[Window(weather).Property($PARAM[day].Outlook)]</param>
+                <param name="imagepath">resource://resource.images.weatherfanart.multi/$INFO[Window(weather).Property($PARAM[day].FanartCode)]/</param>
+            </include>
+        </definition>
+    </include>
+
+    <include name="Weather_Details_HighLow_Item">
+        <item>
+            <label>$INFO[Window(weather).Property($PARAM[day].Title)][CR]$INFO[Window(weather).Property($PARAM[day].HighTemp)]$INFO[System.TemperatureUnits] - $INFO[Window(weather).Property($PARAM[day].LowTemp)]$INFO[System.TemperatureUnits]</label>
+            <property name="fanartcode">$INFO[Window(weather).Property($PARAM[day].FanartCode)]</property>
+            <property name="title">$INFO[Window(weather).Property($PARAM[day].Title)]</property>
+            <property name="hightemp">$INFO[Window(weather).Property($PARAM[day].HighTemp)]</property>
+            <property name="lowtemp">$INFO[Window(weather).Property($PARAM[day].LowTemp)]</property>
+            <property name="outlook">$INFO[Window(weather).Property($PARAM[day].Outlook)]</property>
+            <property name="biography">$INFO[Window(weather).Property($PARAM[day].Outlook),,[CR]]$INFO[Window(weather).Property($PARAM[day].ChancePrecipitation),$LOCALIZE[31465]: ,]</property>
+            <property name="fanart">resource://resource.images.weatherfanart.multi/$INFO[Window(weather).Property($PARAM[day].FanartCode)]/weather-$INFO[Window(weather).Property($PARAM[day].FanartCode)]-00.jpg</property>
+            <property name="imagepath">resource://resource.images.weatherfanart.multi/$INFO[Window(weather).Property($PARAM[day].FanartCode)]/</property>
+            <property name="CustomInfo01">$LOCALIZE[8]</property>
+            <property name="CustomInfo02">$INFO[Weather.Location]</property>
+            <property name="is_weather">true</property>
+            <onclick condition="![Window.IsVisible(home) + $EXP[Exp_KodiMods_WeatherHeading]]">ActivateWindow(1161)</onclick>
+            <onclick condition="Window.IsVisible(home) + $EXP[Exp_KodiMods_WeatherHeading]">ActivateWindow(1164)</onclick>
+        </item>
+    </include>
+
+    <include name="Weather_Details_HighLow_Items">
+        <content>
+            <include content="Weather_Details_HighLow_Item">
+                <param name="day">Day0</param>
+            </include>
+            <include content="Weather_Details_HighLow_Item">
+                <param name="day">Day1</param>
+            </include>
+            <include content="Weather_Details_HighLow_Item">
+                <param name="day">Day2</param>
+            </include>
+            <include content="Weather_Details_HighLow_Item">
+                <param name="day">Day3</param>
+            </include>
+            <include content="Weather_Details_HighLow_Item">
+                <param name="day">Day4</param>
+            </include>
+            <include content="Weather_Details_HighLow_Item">
+                <param name="day">Day5</param>
+            </include>
+            <include content="Weather_Details_HighLow_Item">
+                <param name="day">Day6</param>
+            </include>
+        </content>
+    </include>
+
+    <include name="Weather_Details_WindRain_Itemlayout">
+        <control type="group">
+            <include content="Dimension_Padding">
+                <param name="pad">20</param>
+            </include>
+            <include content="Dialog_Outline_Box">
+                <control type="label">
+                    <top>20</top>
+                    <left>30</left>
+                    <right>30</right>
+                    <height>40</height>
+                    <label>$INFO[ListItem.Label]</label>
+                    <textcolor>dialog_fg_90</textcolor>
+                    <font>font_mini_bold</font>
+                    <aligny>center</aligny>
+                    <align>right</align>
+                </control>
+                <control type="image">
+                    <texture background="true" colordiffuse="dialog_fg_90">$INFO[ListItem.Icon]</texture>
+                    <left>30</left>
+                    <right>30</right>
+                    <top>30</top>
+                    <bottom>30</bottom>
+                    <aspectratio align="left">keep</aspectratio>
+                </control>
+                <control type="label">
+                    <bottom>20</bottom>
+                    <height>40</height>
+                    <left>30</left>
+                    <right>30</right>
+                    <label>$INFO[ListItem.Label2]</label>
+                    <textcolor>dialog_fg_90</textcolor>
+                    <font>font_mini</font>
+                    <aligny>center</aligny>
+                    <align>right</align>
+                </control>
+            </include>
+        </control>
+    </include>
+
+    <include name="Weather_Details_WindRain">
+        <param name="width">506.66</param>
+        <definition>
+            <control type="list">
+                <nested />
+                <orientation>vertical</orientation>
+                <width>$PARAM[width]</width>
+                <height>320</height>
+                <itemlayout width="$PARAM[width]" height="160">
+                    <include>Weather_Details_WindRain_Itemlayout</include>
+                </itemlayout>
+                <focusedlayout width="$PARAM[width]" height="160">
+                    <include>Weather_Details_WindRain_Itemlayout</include>
+                </focusedlayout>
+
+                <content>
+                    <item>
+                        <label>$LOCALIZE[383]</label>
+                        <label2>$INFO[Window(Weather).Property(Current.Wind)]</label2>
+                        <icon>$INFO[Window(Weather).Property(Current.WindDirection),weather/wind/,.png]</icon>
+                    </item>
+                    <item>
+                        <label>$LOCALIZE[1448]</label>
+                        <label2>$INFO[Window(Weather).Property(Current.Precipitation)]$INFO[Window(Weather).Property(Current.Humidity), $LOCALIZE[19107] , [LOWERCASE]$LOCALIZE[406][/LOWERCASE]]</label2>
+                        <icon>weather/rainfall.png</icon>
+                    </item>
+
+
+                </content>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Weather_Details_SunriseSunset_Itemlayout">
+        <control type="group">
+            <include content="Dimension_Padding">
+                <param name="pad">20</param>
+            </include>
+            <include content="Dialog_Outline_Box">
+                <control type="label">
+                    <top>20</top>
+                    <left>30</left>
+                    <right>30</right>
+                    <height>40</height>
+                    <label>$INFO[ListItem.Label]</label>
+                    <textcolor>dialog_fg_90</textcolor>
+                    <font>font_mini_bold</font>
+                    <aligny>center</aligny>
+                    <align>center</align>
+                </control>
+                <control type="label">
+                    <bottom>20</bottom>
+                    <height>40</height>
+                    <left>30</left>
+                    <right>30</right>
+                    <label>$INFO[ListItem.Label2]</label>
+                    <textcolor>dialog_fg_90</textcolor>
+                    <font>font_mini</font>
+                    <aligny>center</aligny>
+                    <align>center</align>
+                </control>
+            </include>
+        </control>
+    </include>
+
+    <include name="Weather_Details_SunriseSunset">
+        <param name="width">253.33</param>
+        <definition>
+            <control type="list">
+                <nested />
+                <orientation>vertical</orientation>
+                <width>$PARAM[width]</width>
+                <height>320</height>
+                <itemlayout width="$PARAM[width]" height="160">
+                    <include>Weather_Details_SunriseSunset_Itemlayout</include>
+                </itemlayout>
+                <focusedlayout width="$PARAM[width]" height="160">
+                    <include>Weather_Details_SunriseSunset_Itemlayout</include>
+                </focusedlayout>
+
+                <content>
+                    <item>
+                        <label>$LOCALIZE[33027]</label>
+                        <label2>$VAR[Weather_Sunrise]</label2>
+                        <icon>$INFO[Window(Weather).Property(Current.WindDirection),weather/wind/,.png]</icon>
+                    </item>
+                    <item>
+                        <label>$LOCALIZE[33028]</label>
+                        <label2>$VAR[Weather_Sunset]</label2>
+                        <icon>$INFO[Window(Weather).Property(Current.WindDirection),weather/wind/,.png]</icon>
+                    </item>
+                </content>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Weather_Details_Daily_Itemlayout">
+        <control type="group">
+            <include content="Dimension_Padding">
+                <param name="pad">20</param>
+            </include>
+            <include content="Dialog_Outline_Box">
+                <control type="label">
+                    <top>20</top>
+                    <height>40</height>
+                    <label>$INFO[ListItem.Property(DayName)]</label>
+                    <textcolor>dialog_fg_90</textcolor>
+                    <font>font_mini_bold</font>
+                    <aligny>center</aligny>
+                    <align>center</align>
+                </control>
+                <control type="image">
+                    <texture background="true" colordiffuse="dialog_fg_90">$INFO[ListItem.Icon]</texture>
+                    <include content="Dimension_Padding">
+                        <param name="pad">50</param>
+                    </include>
+                    <aspectratio>keep</aspectratio>
+                </control>
+                <control type="label">
+                    <bottom>20</bottom>
+                    <height>40</height>
+                    <label>[COLOR=00ffffff]°[/COLOR]$INFO[ListItem.Label]</label>
+                    <textcolor>dialog_fg_90</textcolor>
+                    <font>font_mini_bold</font>
+                    <aligny>center</aligny>
+                    <align>center</align>
+                </control>
+            </include>
+        </control>
+    </include>
+
+    <include name="Weather_Details_Daily">
+        <param name="width">253.33</param>
+        <param name="height">240</param>
+        <definition>
+            <control type="panel">
+                <nested />
+                <itemlayout width="$PARAM[width]" height="$PARAM[height]">
+                    <include>Weather_Details_Daily_Itemlayout</include>
+                </itemlayout>
+                <focusedlayout width="$PARAM[width]" height="$PARAM[height]">
+                    <include>Weather_Details_Daily_Itemlayout</include>
+                </focusedlayout>
+                <content>
+                    <include>Weather_Forecast_Weekly_Items</include>
+                </content>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Weather_Details_Panel">
+        <include content="Dialog_Outline_InnerBox">
+
+            <control type="grouplist">
+                <orientation>vertical</orientation>
+                <pagecontrol>61</pagecontrol>
+
+
+                <include>Weather_Details_Panel_Standard</include>
+                <include>Weather_Details_Panel_Forecast</include>
+                <include>Weather_Details_Panel_Graph</include>
+                <include>Weather_Details_Panel_Radar</include>
+            </control>
+        </include>
+    </include>
+
+    <include name="Weather_Details_Panel_Standard">
+        <control type="group">
+            <height>840</height>
+            <control type="group">
+                <include content="Dimension_Padding">
+                    <param name="pad">40</param>
+                </include>
+
+                <include content="Weather_Details_Daily">
+                    <include content="Dimension_Padding">
+                        <param name="pad">-20</param>
+                    </include>
+                    <height>480</height>
+                </include>
+
+                <include content="Weather_Details_WindRain">
+                    <top>460</top>
+                    <left>-20</left>
+                </include>
+                <include content="Weather_Details_SunriseSunset">
+                    <top>460</top>
+                    <right>-20</right>
+                </include>
+            </control>
+        </control>
+    </include>
+
+    <include name="Weather_Item_Backing">
+        <include>Object_Shadow_40</include>
+        <control type="multiimage">
+            <timeperimage>20000</timeperimage>
+            <randomize>true</randomize>
+            <fadetime>400</fadetime>
+            <aspectratio scalediffuse="false">scale</aspectratio>
+            <imagepath diffuse="$PARAM[diffuse]" colordiffuse="ff555555">$PARAM[imagepath]</imagepath>
+        </control>
+        <control type="image">
+            <texture colordiffuse="panel_fg_12" border="20">common/box.png</texture>
+        </control>
+    </include>
+
+    <include name="Weather_Item_Icon">
+        <control type="group">
+            <nested />
+            <height>$PARAM[size]</height>
+            <width>$PARAM[size]</width>
+            <control type="image">
+                <left>1</left>
+                <top>1</top>
+                <height>$PARAM[size]</height>
+                <width>$PARAM[size]</width>
+                <aspectratio align="center" aligny="center">keep</aspectratio>
+                <texture colordiffuse="panel_bg_70">$PARAM[icon]</texture>
+            </control>
+            <control type="image">
+                <height>$PARAM[size]</height>
+                <width>$PARAM[size]</width>
+                <aspectratio align="center" aligny="center">keep</aspectratio>
+                <texture colordiffuse="panel_fg_90">$PARAM[icon]</texture>
+            </control>
+        </control>
+    </include>
+
+    <include name="Weather_Item_Label">
+        <control type="label">
+            <nested />
+            <height>40</height>
+            <font>font_main_bold</font>
+            <shadowcolor>panel_bg_70</shadowcolor>
+            <textcolor>panel_fg_90</textcolor>
+        </control>
+    </include>
+
+    <include name="Weather_Dialog_Details">
+        <control type="group">
+            <nested />
+            <width>160</width>
+            <control type="label">
+                <top>20</top>
+                <height>40</height>
+                <label>$PARAM[top_label]</label>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>font_midi_bold</font>
+                <textcolor>dialog_fg_90</textcolor>
+            </control>
+            <control type="label">
+                <height>40</height>
+                <bottom>20</bottom>
+                <label>$PARAM[sub_label]</label>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>font_mini</font>
+                <textcolor>dialog_fg_90</textcolor>
+            </control>
+        </control>
+    </include>
+
+    <variable name="Weather_Sunrise">
+        <value condition="!String.IsEmpty(Window(Weather).Property(Current.Sunrise))">$INFO[Window(Weather).Property(Current.Sunrise)]</value>
+        <value condition="!String.IsEmpty(Window(Weather).Property(Today.Sunrise))">$INFO[Window(Weather).Property(Today.Sunrise)]</value>
+    </variable>
+
+    <variable name="Weather_Sunset">
+        <value condition="!String.IsEmpty(Window(Weather).Property(Current.Sunset))">$INFO[Window(Weather).Property(Current.Sunset)]</value>
+        <value condition="!String.IsEmpty(Window(Weather).Property(Today.Sunset))">$INFO[Window(Weather).Property(Today.Sunset)]</value>
+    </variable>
+
+    <variable name="Weather_LowTemp">
+        <value condition="!String.IsEmpty(Window(Weather).Property(Current.LowTemp))">$INFO[Window(Weather).Property(Current.LowTemp),,°]</value>
+        <value condition="!String.IsEmpty(Window(Weather).Property(Day0.LowTemp))">$INFO[Window(Weather).Property(Day0.LowTemp),,°]</value>
+    </variable>
+    <variable name="Weather_HighTemp">
+        <value condition="!String.IsEmpty(Window(Weather).Property(Current.HighTemp))">$INFO[Window(Weather).Property(Current.HighTemp),,°]</value>
+        <value condition="!String.IsEmpty(Window(Weather).Property(Day0.HighTemp))">$INFO[Window(Weather).Property(Day0.HighTemp),,°]</value>
+    </variable>
+
+    <!-- ======================================== Kodi Mods: the weather screen ======================================== -->
+    <!-- weather.py in Kodi Mods fills in the KodiMods.W properties and draws the pictures. Until it has, everything below stays hidden. -->
+    <expression name="Exp_KodiMods_Weather">!String.IsEmpty(Window(Home).Property(KodiMods.W.Ready))</expression>
+    <!-- the heading you're on in the home menu only holds the Weather row -->
+    <expression name="Exp_KodiMods_WeatherHeading">[$EXP[Exp_KodiMods_Weather] + [String.IsEqual(Container(300).ListItem.Property(guid),Window(Home).Property(KodiMods.W.Guid1)) | String.IsEqual(Container(300).ListItem.Property(guid),Window(Home).Property(KodiMods.W.Guid2))]]</expression>
+
+    <variable name="KodiMods_Weather_Sky">
+        <value condition="Control.IsVisible(7601) + !String.IsEmpty(Window(Home).Property(KodiMods.W.Sky1))">special://home/addons/service.quickswitch.kodimods/resources/weather/sky-$INFO[Window(Home).Property(KodiMods.W.Sky1)].jpg</value>
+        <value condition="Control.IsVisible(7602) + !String.IsEmpty(Window(Home).Property(KodiMods.W.Sky2))">special://home/addons/service.quickswitch.kodimods/resources/weather/sky-$INFO[Window(Home).Property(KodiMods.W.Sky2)].jpg</value>
+        <value condition="Control.IsVisible(7603) + !String.IsEmpty(Window(Home).Property(KodiMods.W.Sky3))">special://home/addons/service.quickswitch.kodimods/resources/weather/sky-$INFO[Window(Home).Property(KodiMods.W.Sky3)].jpg</value>
+        <value condition="Control.IsVisible(7604) + !String.IsEmpty(Window(Home).Property(KodiMods.W.Sky4))">special://home/addons/service.quickswitch.kodimods/resources/weather/sky-$INFO[Window(Home).Property(KodiMods.W.Sky4)].jpg</value>
+        <value condition="Control.IsVisible(7605) + !String.IsEmpty(Window(Home).Property(KodiMods.W.Sky5))">special://home/addons/service.quickswitch.kodimods/resources/weather/sky-$INFO[Window(Home).Property(KodiMods.W.Sky5)].jpg</value>
+        <value condition="Control.IsVisible(7606) + !String.IsEmpty(Window(Home).Property(KodiMods.W.Sky6))">special://home/addons/service.quickswitch.kodimods/resources/weather/sky-$INFO[Window(Home).Property(KodiMods.W.Sky6)].jpg</value>
+        <value>special://home/addons/service.quickswitch.kodimods/resources/weather/sky-$INFO[Window(Home).Property(KodiMods.W.Sky0)].jpg</value>
+    </variable>
+
+    <!-- which day is picked, as controls that show or hide, because each menu gives its row a different number -->
+    <include name="KodiMods_Weather_Days">
+        <control type="group" id="7601"><width>1</width><height>1</height><visible>Control.HasFocus($PARAM[id]) + Integer.IsEqual(Container($PARAM[id]).CurrentItem,2)</visible></control>
+        <control type="group" id="7602"><width>1</width><height>1</height><visible>Control.HasFocus($PARAM[id]) + Integer.IsEqual(Container($PARAM[id]).CurrentItem,3)</visible></control>
+        <control type="group" id="7603"><width>1</width><height>1</height><visible>Control.HasFocus($PARAM[id]) + Integer.IsEqual(Container($PARAM[id]).CurrentItem,4)</visible></control>
+        <control type="group" id="7604"><width>1</width><height>1</height><visible>Control.HasFocus($PARAM[id]) + Integer.IsEqual(Container($PARAM[id]).CurrentItem,5)</visible></control>
+        <control type="group" id="7605"><width>1</width><height>1</height><visible>Control.HasFocus($PARAM[id]) + Integer.IsEqual(Container($PARAM[id]).CurrentItem,6)</visible></control>
+        <control type="group" id="7606"><width>1</width><height>1</height><visible>Control.HasFocus($PARAM[id]) + Integer.IsEqual(Container($PARAM[id]).CurrentItem,7)</visible></control>
+    </include>
+
+    <include name="KodiMods_Weather_Screen">
+        <param name="now">Sub0</param>
+        <param name="focused">false</param>
+        <definition>
+        <control type="image">
+            <texture background="true">$VAR[KodiMods_Weather_Sky]</texture>
+            <fadetime>1100</fadetime>
+        </control>
+        <control type="group"><visible>!Control.IsVisible(7601)</visible><visible>!Control.IsVisible(7602)</visible><visible>!Control.IsVisible(7603)</visible><visible>!Control.IsVisible(7604)</visible><visible>!Control.IsVisible(7605)</visible><visible>!Control.IsVisible(7606)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation>
+            <control type="image"><left>80</left><top>132</top><width>640</width><height>150</height><texture background="true">$INFO[Window(Home).Property(KodiMods.W.Dir)]now-0.png</texture></control>
+            <control type="label"><left>84</left><top>282</top><width>552</width><height>46</height><font>font_head_bold</font><textcolor>fff0f0f2</textcolor><scroll>false</scroll><label>$INFO[Window(Home).Property(KodiMods.W.Text0)]</label></control>
+            <control type="label"><left>84</left><top>328</top><width>552</width><height>36</height><font>font_main</font><textcolor>ffbcc1ce</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.$PARAM[now])]</label></control>
+            <control type="label"><left>622</left><top>152</top><width>122</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Rain Today</label></control>
+            <control type="label"><left>622</left><top>181</top><width>122</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.F1)]</label></control>
+            <control type="label"><left>752</left><top>152</top><width>168</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Rain Since 9 am</label></control>
+            <control type="label"><left>752</left><top>181</top><width>168</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.F2)]</label></control>
+            <control type="label"><left>926</left><top>152</top><width>176</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Wind</label></control>
+            <control type="label"><left>926</left><top>181</top><width>176</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.F3)]</label></control>
+            <control type="label"><left>1110</left><top>152</top><width>132</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Humidity</label></control>
+            <control type="label"><left>1110</left><top>181</top><width>132</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.F4)]</label></control>
+            <control type="label"><left>622</left><top>247</top><width>122</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>UV Today</label></control>
+            <control type="label"><left>622</left><top>276</top><width>122</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.F5)]</label></control>
+            <control type="label"><left>752</left><top>247</top><width>168</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Fire Danger</label></control>
+            <control type="label"><left>752</left><top>276</top><width>168</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.F6)]</label></control>
+            <control type="label"><left>926</left><top>247</top><width>176</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Sunrise</label></control>
+            <control type="label"><left>926</left><top>276</top><width>176</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.F7)]</label></control>
+            <control type="label"><left>1110</left><top>247</top><width>132</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Sunset</label></control>
+            <control type="label"><left>1110</left><top>276</top><width>132</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.F8)]</label></control>
+        </control>
+        <control type="group"><visible>Control.IsVisible(7601)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation>
+            <control type="image"><left>80</left><top>132</top><width>640</width><height>150</height><texture background="true">$INFO[Window(Home).Property(KodiMods.W.Dir)]now-1.png</texture></control>
+            <control type="label"><left>84</left><top>282</top><width>552</width><height>46</height><font>font_head_bold</font><textcolor>fff0f0f2</textcolor><scroll>false</scroll><label>$INFO[Window(Home).Property(KodiMods.W.Text1)]</label></control>
+            <control type="label"><left>84</left><top>328</top><width>552</width><height>36</height><font>font_main</font><textcolor>ffbcc1ce</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.Sub1)]</label></control>
+            <control type="label"><left>646</left><top>152</top><width>180</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Rain Chance</label></control>
+            <control type="label"><left>646</left><top>181</top><width>180</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.R1)]</label></control>
+            <control type="label"><left>826</left><top>152</top><width>200</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Rain Amount</label></control>
+            <control type="label"><left>826</left><top>181</top><width>200</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.A1)]</label></control>
+            <control type="label"><left>1026</left><top>152</top><width>210</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>UV</label></control>
+            <control type="label"><left>1026</left><top>181</top><width>210</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.U1)]</label></control>
+            <control type="textbox"><left>646</left><top>240</top><width>560</width><height>122</height><font>font_mini</font><textcolor>ffe2e4ea</textcolor><autoscroll delay="4000" time="2500" repeat="6000">true</autoscroll><label>$INFO[Window(Home).Property(KodiMods.W.Long1)]</label></control>
+        </control>
+        <control type="group"><visible>Control.IsVisible(7602)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation>
+            <control type="image"><left>80</left><top>132</top><width>640</width><height>150</height><texture background="true">$INFO[Window(Home).Property(KodiMods.W.Dir)]now-2.png</texture></control>
+            <control type="label"><left>84</left><top>282</top><width>552</width><height>46</height><font>font_head_bold</font><textcolor>fff0f0f2</textcolor><scroll>false</scroll><label>$INFO[Window(Home).Property(KodiMods.W.Text2)]</label></control>
+            <control type="label"><left>84</left><top>328</top><width>552</width><height>36</height><font>font_main</font><textcolor>ffbcc1ce</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.Sub2)]</label></control>
+            <control type="label"><left>646</left><top>152</top><width>180</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Rain Chance</label></control>
+            <control type="label"><left>646</left><top>181</top><width>180</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.R2)]</label></control>
+            <control type="label"><left>826</left><top>152</top><width>200</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Rain Amount</label></control>
+            <control type="label"><left>826</left><top>181</top><width>200</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.A2)]</label></control>
+            <control type="label"><left>1026</left><top>152</top><width>210</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>UV</label></control>
+            <control type="label"><left>1026</left><top>181</top><width>210</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.U2)]</label></control>
+            <control type="textbox"><left>646</left><top>240</top><width>560</width><height>122</height><font>font_mini</font><textcolor>ffe2e4ea</textcolor><autoscroll delay="4000" time="2500" repeat="6000">true</autoscroll><label>$INFO[Window(Home).Property(KodiMods.W.Long2)]</label></control>
+        </control>
+        <control type="group"><visible>Control.IsVisible(7603)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation>
+            <control type="image"><left>80</left><top>132</top><width>640</width><height>150</height><texture background="true">$INFO[Window(Home).Property(KodiMods.W.Dir)]now-3.png</texture></control>
+            <control type="label"><left>84</left><top>282</top><width>552</width><height>46</height><font>font_head_bold</font><textcolor>fff0f0f2</textcolor><scroll>false</scroll><label>$INFO[Window(Home).Property(KodiMods.W.Text3)]</label></control>
+            <control type="label"><left>84</left><top>328</top><width>552</width><height>36</height><font>font_main</font><textcolor>ffbcc1ce</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.Sub3)]</label></control>
+            <control type="label"><left>646</left><top>152</top><width>180</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Rain Chance</label></control>
+            <control type="label"><left>646</left><top>181</top><width>180</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.R3)]</label></control>
+            <control type="label"><left>826</left><top>152</top><width>200</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Rain Amount</label></control>
+            <control type="label"><left>826</left><top>181</top><width>200</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.A3)]</label></control>
+            <control type="label"><left>1026</left><top>152</top><width>210</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>UV</label></control>
+            <control type="label"><left>1026</left><top>181</top><width>210</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.U3)]</label></control>
+            <control type="textbox"><left>646</left><top>240</top><width>560</width><height>122</height><font>font_mini</font><textcolor>ffe2e4ea</textcolor><autoscroll delay="4000" time="2500" repeat="6000">true</autoscroll><label>$INFO[Window(Home).Property(KodiMods.W.Long3)]</label></control>
+        </control>
+        <control type="group"><visible>Control.IsVisible(7604)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation>
+            <control type="image"><left>80</left><top>132</top><width>640</width><height>150</height><texture background="true">$INFO[Window(Home).Property(KodiMods.W.Dir)]now-4.png</texture></control>
+            <control type="label"><left>84</left><top>282</top><width>552</width><height>46</height><font>font_head_bold</font><textcolor>fff0f0f2</textcolor><scroll>false</scroll><label>$INFO[Window(Home).Property(KodiMods.W.Text4)]</label></control>
+            <control type="label"><left>84</left><top>328</top><width>552</width><height>36</height><font>font_main</font><textcolor>ffbcc1ce</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.Sub4)]</label></control>
+            <control type="label"><left>646</left><top>152</top><width>180</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Rain Chance</label></control>
+            <control type="label"><left>646</left><top>181</top><width>180</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.R4)]</label></control>
+            <control type="label"><left>826</left><top>152</top><width>200</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Rain Amount</label></control>
+            <control type="label"><left>826</left><top>181</top><width>200</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.A4)]</label></control>
+            <control type="label"><left>1026</left><top>152</top><width>210</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>UV</label></control>
+            <control type="label"><left>1026</left><top>181</top><width>210</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.U4)]</label></control>
+            <control type="textbox"><left>646</left><top>240</top><width>560</width><height>122</height><font>font_mini</font><textcolor>ffe2e4ea</textcolor><autoscroll delay="4000" time="2500" repeat="6000">true</autoscroll><label>$INFO[Window(Home).Property(KodiMods.W.Long4)]</label></control>
+        </control>
+        <control type="group"><visible>Control.IsVisible(7605)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation>
+            <control type="image"><left>80</left><top>132</top><width>640</width><height>150</height><texture background="true">$INFO[Window(Home).Property(KodiMods.W.Dir)]now-5.png</texture></control>
+            <control type="label"><left>84</left><top>282</top><width>552</width><height>46</height><font>font_head_bold</font><textcolor>fff0f0f2</textcolor><scroll>false</scroll><label>$INFO[Window(Home).Property(KodiMods.W.Text5)]</label></control>
+            <control type="label"><left>84</left><top>328</top><width>552</width><height>36</height><font>font_main</font><textcolor>ffbcc1ce</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.Sub5)]</label></control>
+            <control type="label"><left>646</left><top>152</top><width>180</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Rain Chance</label></control>
+            <control type="label"><left>646</left><top>181</top><width>180</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.R5)]</label></control>
+            <control type="label"><left>826</left><top>152</top><width>200</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Rain Amount</label></control>
+            <control type="label"><left>826</left><top>181</top><width>200</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.A5)]</label></control>
+            <control type="label"><left>1026</left><top>152</top><width>210</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>UV</label></control>
+            <control type="label"><left>1026</left><top>181</top><width>210</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.U5)]</label></control>
+            <control type="textbox"><left>646</left><top>240</top><width>560</width><height>122</height><font>font_mini</font><textcolor>ffe2e4ea</textcolor><autoscroll delay="4000" time="2500" repeat="6000">true</autoscroll><label>$INFO[Window(Home).Property(KodiMods.W.Long5)]</label></control>
+        </control>
+        <control type="group"><visible>Control.IsVisible(7606)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation>
+            <control type="image"><left>80</left><top>132</top><width>640</width><height>150</height><texture background="true">$INFO[Window(Home).Property(KodiMods.W.Dir)]now-6.png</texture></control>
+            <control type="label"><left>84</left><top>282</top><width>552</width><height>46</height><font>font_head_bold</font><textcolor>fff0f0f2</textcolor><scroll>false</scroll><label>$INFO[Window(Home).Property(KodiMods.W.Text6)]</label></control>
+            <control type="label"><left>84</left><top>328</top><width>552</width><height>36</height><font>font_main</font><textcolor>ffbcc1ce</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.Sub6)]</label></control>
+            <control type="label"><left>646</left><top>152</top><width>180</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Rain Chance</label></control>
+            <control type="label"><left>646</left><top>181</top><width>180</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.R6)]</label></control>
+            <control type="label"><left>826</left><top>152</top><width>200</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>Rain Amount</label></control>
+            <control type="label"><left>826</left><top>181</top><width>200</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.A6)]</label></control>
+            <control type="label"><left>1026</left><top>152</top><width>210</width><height>28</height><font>font_tiny</font><textcolor>ffbcc1ce</textcolor><label>UV</label></control>
+            <control type="label"><left>1026</left><top>181</top><width>210</width><height>36</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.U6)]</label></control>
+            <control type="textbox"><left>646</left><top>240</top><width>560</width><height>122</height><font>font_mini</font><textcolor>ffe2e4ea</textcolor><autoscroll delay="4000" time="2500" repeat="6000">true</autoscroll><label>$INFO[Window(Home).Property(KodiMods.W.Long6)]</label></control>
+        </control>
+        <control type="group">
+            <visible>!String.IsEmpty(Window(Home).Property(KodiMods.W.Hours))</visible>
+            <control type="label"><left>80</left><top>404</top><width>600</width><height>40</height><font>font_midi_bold</font><textcolor>fff0f0f2</textcolor><label>Hourly</label></control>
+            <control type="image"><left>80</left><top>466</top><width>1110</width><height>200</height><texture background="true" colordiffuse="$VAR[ColorHighlight]">$INFO[Window(Home).Property(KodiMods.W.Dir)]hours-line.png</texture></control>
+            <control type="image"><left>80</left><top>466</top><width>1110</width><height>200</height><texture background="true" colordiffuse="$VAR[ColorGradient]">$INFO[Window(Home).Property(KodiMods.W.Dir)]hours-line-2.png</texture></control>
+            <control type="image"><left>80</left><top>466</top><width>1110</width><height>200</height><texture background="true">$INFO[Window(Home).Property(KodiMods.W.Dir)]hours.png</texture></control>
+        </control>
+        <control type="label"><left>80</left><top>510</top><width>1110</width><height>40</height><font>font_main</font><textcolor>ffbcc1ce</textcolor><align>center</align><visible>String.IsEmpty(Window(Home).Property(KodiMods.W.Hours))</visible><label>The hourly forecast isn't available right now</label></control>
+        <control type="label"><left>80</left><top>708</top><width>600</width><height>40</height><font>font_midi_bold</font><textcolor>fff0f0f2</textcolor><label>7 Days</label></control>
+        <control type="image"><left>337</left><top>770</top><width>240</width><height>286</height><visible>Control.IsVisible(7601)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation><texture background="true" colordiffuse="1affffff">special://home/addons/service.quickswitch.kodimods/resources/weather/day-fill.png</texture></control>
+        <control type="image"><left>337</left><top>770</top><width>240</width><height>286</height><visible>Control.IsVisible(7601)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation><texture background="true" colordiffuse="$VAR[ColorHighlight]">special://home/addons/service.quickswitch.kodimods/resources/weather/day-line.png</texture></control>
+        <control type="image"><left>589</left><top>770</top><width>240</width><height>286</height><visible>Control.IsVisible(7602)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation><texture background="true" colordiffuse="1affffff">special://home/addons/service.quickswitch.kodimods/resources/weather/day-fill.png</texture></control>
+        <control type="image"><left>589</left><top>770</top><width>240</width><height>286</height><visible>Control.IsVisible(7602)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation><texture background="true" colordiffuse="$VAR[ColorHighlight]">special://home/addons/service.quickswitch.kodimods/resources/weather/day-line.png</texture></control>
+        <control type="image"><left>840</left><top>770</top><width>240</width><height>286</height><visible>Control.IsVisible(7603)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation><texture background="true" colordiffuse="1affffff">special://home/addons/service.quickswitch.kodimods/resources/weather/day-fill.png</texture></control>
+        <control type="image"><left>840</left><top>770</top><width>240</width><height>286</height><visible>Control.IsVisible(7603)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation><texture background="true" colordiffuse="$VAR[ColorHighlight]">special://home/addons/service.quickswitch.kodimods/resources/weather/day-line.png</texture></control>
+        <control type="image"><left>1092</left><top>770</top><width>240</width><height>286</height><visible>Control.IsVisible(7604)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation><texture background="true" colordiffuse="1affffff">special://home/addons/service.quickswitch.kodimods/resources/weather/day-fill.png</texture></control>
+        <control type="image"><left>1092</left><top>770</top><width>240</width><height>286</height><visible>Control.IsVisible(7604)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation><texture background="true" colordiffuse="$VAR[ColorHighlight]">special://home/addons/service.quickswitch.kodimods/resources/weather/day-line.png</texture></control>
+        <control type="image"><left>1343</left><top>770</top><width>240</width><height>286</height><visible>Control.IsVisible(7605)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation><texture background="true" colordiffuse="1affffff">special://home/addons/service.quickswitch.kodimods/resources/weather/day-fill.png</texture></control>
+        <control type="image"><left>1343</left><top>770</top><width>240</width><height>286</height><visible>Control.IsVisible(7605)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation><texture background="true" colordiffuse="$VAR[ColorHighlight]">special://home/addons/service.quickswitch.kodimods/resources/weather/day-line.png</texture></control>
+        <control type="image"><left>1595</left><top>770</top><width>240</width><height>286</height><visible>Control.IsVisible(7606)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation><texture background="true" colordiffuse="1affffff">special://home/addons/service.quickswitch.kodimods/resources/weather/day-fill.png</texture></control>
+        <control type="image"><left>1595</left><top>770</top><width>240</width><height>286</height><visible>Control.IsVisible(7606)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation><texture background="true" colordiffuse="$VAR[ColorHighlight]">special://home/addons/service.quickswitch.kodimods/resources/weather/day-line.png</texture></control>
+        <control type="image"><left>86</left><top>770</top><width>240</width><height>286</height><visible>$PARAM[focused]</visible><visible>!Control.IsVisible(7601)</visible><visible>!Control.IsVisible(7602)</visible><visible>!Control.IsVisible(7603)</visible><visible>!Control.IsVisible(7604)</visible><visible>!Control.IsVisible(7605)</visible><visible>!Control.IsVisible(7606)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation><texture background="true" colordiffuse="1affffff">special://home/addons/service.quickswitch.kodimods/resources/weather/day-fill.png</texture></control>
+        <control type="image"><left>86</left><top>770</top><width>240</width><height>286</height><visible>$PARAM[focused]</visible><visible>!Control.IsVisible(7601)</visible><visible>!Control.IsVisible(7602)</visible><visible>!Control.IsVisible(7603)</visible><visible>!Control.IsVisible(7604)</visible><visible>!Control.IsVisible(7605)</visible><visible>!Control.IsVisible(7606)</visible><animation effect="fade" start="0" end="100" time="300">Visible</animation><texture background="true" colordiffuse="$VAR[ColorHighlight]">special://home/addons/service.quickswitch.kodimods/resources/weather/day-line.png</texture></control>
+        <control type="image"><left>80</left><top>770</top><width>1760</width><height>286</height><texture background="true" colordiffuse="$VAR[ColorHighlight]">$INFO[Window(Home).Property(KodiMods.W.Dir)]week-fill.png</texture></control>
+        <control type="image"><left>80</left><top>770</top><width>1760</width><height>286</height><texture background="true" colordiffuse="$VAR[ColorHighlight]">$INFO[Window(Home).Property(KodiMods.W.Dir)]week-line.png</texture></control>
+        <control type="image"><left>80</left><top>770</top><width>1760</width><height>286</height><texture background="true" colordiffuse="$VAR[ColorGradient]">$INFO[Window(Home).Property(KodiMods.W.Dir)]week-line-2.png</texture></control>
+        <control type="image"><left>80</left><top>770</top><width>1760</width><height>286</height><texture background="true">$INFO[Window(Home).Property(KodiMods.W.Dir)]week.png</texture></control>
+        <control type="group">
+            <visible>!String.IsEmpty(Window(Home).Property(KodiMods.W.Radar))</visible>
+            <control type="image"><left>1250</left><top>146</top><width>590</width><height>514</height><texture background="true">$INFO[Window(Home).Property(KodiMods.W.Radar)]radar-map.png</texture></control>
+            <control type="multiimage"><left>1250</left><top>146</top><width>590</width><height>514</height><imagepath>$INFO[Window(Home).Property(KodiMods.W.Radar)]radar/</imagepath><timeperimage>400</timeperimage><pauseatend>1200</pauseatend><fadetime>0</fadetime><randomize>false</randomize><loop>yes</loop></control>
+            <control type="image"><left>1250</left><top>146</top><width>590</width><height>514</height><texture background="true">$INFO[Window(Home).Property(KodiMods.W.Radar)]radar-names.png</texture></control>
+            <control type="label"><left>1272</left><top>160</top><width>300</width><height>38</height><font>font_main_bold</font><textcolor>fff0f0f2</textcolor><shadowcolor>ff000000</shadowcolor><label>Rain Radar</label></control>
+        </control>
+        </definition>
+    </include>
+
+    <include name="KodiMods_Weather_HideRows">
+        <animation effect="fade" start="100" end="0" time="200" reversible="false" condition="$EXP[Exp_KodiMods_WeatherHeading]">Conditional</animation>
+    </include>
+
+    <!-- on the home screen: under the menu, over everything else -->
+    <include name="KodiMods_Weather_Home">
+        <control type="group">
+            <visible>$EXP[Exp_KodiMods_WeatherHeading]</visible>
+            <visible>!$EXP[Exp_InfoDialogs]</visible>
+            <animation effect="fade" start="0" end="100" time="400">Visible</animation>
+            <animation effect="fade" start="100" end="0" time="300">Hidden</animation>
+            <include content="KodiMods_Weather_Screen"><param name="focused">!$EXP[Exp_HomeMenu_HasFocus]</param></include>
+            <control type="label"><right>80</right><top>46</top><width>300</width><height>44</height><align>right</align><font>font_midi_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[System.Time]</label></control>
+        </control>
+    </include>
+
+</includes>

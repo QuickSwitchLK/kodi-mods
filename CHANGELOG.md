@@ -1,5 +1,11 @@
 # Changelog
 
+## Kodi Mods 1.12.0 – 30 Dec 2026
+
+- **New:** the **Weather Screen**. When a home page heading only holds the Weather row, the weather fills the screen under the menu: what it's doing now, the rain radar moving on a darkened map, the next 10 hours and 7 days. Go down to pick a day, and press OK for the radar on its own. The Weather window looks the same.
+- The background follows the weather, and the lines follow the colours picked in the skin.
+- It needs the [OzWeather](https://github.com/bossanova808/weather.ozweather) add-on, version 3 or later for the hourly forecast. With any other weather add-on, or with **Weather Screen** switched off in the settings, the skin's own weather is left alone.
+
 ## Kodi Mods 1.11.0 – 30 Dec 2026
 
 - **New:** **Add Kids Collections to Family Hub**, in the settings under Arctic Fuse 2. It adds two rows to a home page called Family Hub: collections of Family movies rated G or PG, and the movies in the one you're on. A movie with a higher rating, or no rating, is left out, and so is a collection with only one movie that fits.

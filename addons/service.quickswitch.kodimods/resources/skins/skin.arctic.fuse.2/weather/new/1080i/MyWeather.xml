@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window id="2600">
+    <defaultcontrol always="true">8500</defaultcontrol>
+    <menucontrol>9000</menucontrol>
+    <onload>SetProperty(TMDbHelper.WidgetContainer,8000)</onload>
+    <include content="_Action_Blur_Onload">
+        <param name="sourceimage">Art(fanart)|Property(fanart)|Icon</param>
+    </include>
+    <controls>
+
+        <include>Defs_Background_Loader</include>
+        <include>Background</include>
+
+        <!-- Kodi Mods: the weather screen -->
+        <control type="group">
+            <visible>$EXP[Exp_KodiMods_Weather]</visible>
+            <include>Animation_View_WindowChange</include>
+            <include content="KodiMods_Weather_Screen">
+                <param name="now">SubW</param>
+                <param name="focused">true</param>
+            </include>
+            <include content="KodiMods_Weather_Days"><param name="id">8001</param></include>
+            <control type="label"><left>80</left><top>50</top><width>1400</width><height>62</height><font>font_title_main</font><textcolor>fff0f0f2</textcolor><label>$INFO[Window(Home).Property(KodiMods.W.Town)]</label></control>
+            <control type="label"><right>80</right><top>60</top><width>400</width><height>40</height><align>right</align><font>font_midi_bold</font><textcolor>fff0f0f2</textcolor><label>$INFO[System.Time]</label></control>
+        </control>
+        <control type="group" id="8500">
+            <control type="fixedlist" id="8001">
+                <left>80</left><top>770</top><width>1760</width><height>286</height>
+                <visible>$EXP[Exp_KodiMods_Weather]</visible>
+                <orientation>horizontal</orientation>
+                <focusposition>0</focusposition>
+                <movement>6</movement>
+                <onup>ActivateWindow(1161)</onup>
+                <ondown>Weather.LocationNext</ondown>
+                <onclick>ActivateWindow(1164)</onclick>
+                <itemlayout width="251" height="286" />
+                <focusedlayout width="251" height="286" />
+                <content>
+                    <item><label>1</label></item><item><label>2</label></item><item><label>3</label></item><item><label>4</label></item>
+                    <item><label>5</label></item><item><label>6</label></item><item><label>7</label></item>
+                </content>
+            </control>
+            <control type="button" id="8002">
+                <visible>!$EXP[Exp_KodiMods_Weather]</visible>
+                <left>-10</left><width>1</width><height>1</height><texturefocus /><texturenofocus />
+                <onfocus>SetFocus(8000)</onfocus>
+            </control>
+        </control>
+
+        <control type="group">
+            <visible>!$EXP[Exp_KodiMods_Weather]</visible>
+            <include>Animation_View_WindowChange</include>
+
+            <control type="list" id="8000">
+                <orientation>vertical</orientation>
+                <autoscroll delay="0" time="20000" repeat="0">true</autoscroll>
+                <onclick>Weather.LocationNext</onclick>
+                <onleft>ActivateWindow(1161)</onleft>
+                <onright>ActivateWindow(1161)</onright>
+                <itemlayout />
+                <focusedlayout />
+                <include>Items_Weather_Screenshots</include>
+            </control>
+
+            <control type="group">
+                <include>Dimension_Info</include>
+                <control type="group">
+                    <right>-40</right>
+                    <control type="group">
+                        <left>0%</left>
+                        <height>viewlist_poster_h</height>
+                        <centertop>50%</centertop>
+                        <width>20%</width>
+                        <control type="group">
+                            <right>40</right>
+                            <include content="Weather_Details_HighLow">
+                                <param name="diffuse">diffuse/tall_w320_h720.png</param>
+                                <param name="day">Day0</param>
+                            </include>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <left>20%</left>
+                        <height>viewlist_poster_h</height>
+                        <centertop>50%</centertop>
+                        <width>20%</width>
+                        <control type="group">
+                            <right>40</right>
+                            <include content="Weather_Details_HighLow">
+                                <param name="diffuse">diffuse/tall_w320_h720.png</param>
+                                <param name="day">Day1</param>
+                            </include>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <left>40%</left>
+                        <height>viewlist_poster_h</height>
+                        <centertop>50%</centertop>
+                        <width>20%</width>
+                        <control type="group">
+                            <right>40</right>
+                            <include content="Weather_Details_HighLow">
+                                <param name="diffuse">diffuse/tall_w320_h720.png</param>
+                                <param name="day">Day2</param>
+                            </include>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <left>60%</left>
+                        <height>viewlist_poster_h</height>
+                        <centertop>50%</centertop>
+                        <width>20%</width>
+                        <control type="group">
+                            <right>40</right>
+                            <include content="Weather_Details_HighLow">
+                                <param name="diffuse">diffuse/tall_w320_h720.png</param>
+                                <param name="day">Day3</param>
+                            </include>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <left>80%</left>
+                        <height>viewlist_poster_h</height>
+                        <centertop>50%</centertop>
+                        <width>20%</width>
+                        <control type="group">
+                            <right>40</right>
+                            <include content="Weather_Details_HighLow">
+                                <param name="diffuse">diffuse/tall_w320_h720.png</param>
+                                <param name="day">Day4</param>
+                            </include>
+                        </control>
+                    </control>
+                </control>
+            </control>
+
+            <control type="group">
+                <include>Dimension_Bottombar</include>
+                <control type="group">
+                    <include>Dimension_Furniture_Gutters</include>
+                    <include content="View_Furniture_Bottom_ViewLine">
+                        <param name="label">$INFO[Weather.Location]$INFO[Window(weather).Property(WeatherProvider), | ,]</param>
+                        <param name="align">left</param>
+                    </include>
+                </control>
+            </control>
+
+        </control>
+
+
+        <control type="group">
+            <visible>!$EXP[Exp_KodiMods_Weather]</visible>
+            <include>Furniture_Bottom_Right</include>
+            <include>Furniture_Top</include>
+        </control>
+
+        <include content="Furniture_Busy">
+            <param name="hasspinner">true</param>
+            <param name="spinspinner">true</param>
+            <param name="icon">special://skin/extras/icons/kodi.png</param>
+            <param name="haslabel">false</param>
+            <param name="spinnervisible">[!Window.IsActive(DialogVolumeBar.xml) | Player.Muted]</param>
+            <param name="visible">!Weather.IsFetched</param>
+        </include>
+
+    </controls>
+
+</window>
