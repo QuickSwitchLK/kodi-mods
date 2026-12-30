@@ -11,6 +11,7 @@
     <setting id="mod_infolders" type="bool" label="Copy Pictures into the My Multimedia Folders" default="true" enable="eq(-1,true)"/>
     <setting id="mod_weather" type="bool" label="Weather Screen (Needs OzWeather)" default="true"/>
     <setting id="mod_favourites" type="bool" label="Favourites Fix" default="true"/>
+    <setting id="mod_skiplogo" type="bool" label="Logo While You Skip" default="true"/>
     <setting type="sep"/>
     <setting id="notify" type="bool" label="Say So on Screen When Something Changes" default="true"/>
     <setting type="action" label="Sort My File Sources" action="RunScript(service.quickswitch.kodimods,filesources)" option="close"/>

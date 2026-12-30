@@ -9,6 +9,7 @@
         "wall":    {"name": "Wall Poster with Text", "rebuild_views": true},
         "folders": {"name": "Folder Pictures"},
         "weather": {"name": "Weather Screen"},
-        "favourites": {"name": "Favourites Fix", "made": true}
+        "favourites": {"name": "Favourites Fix", "made": true},
+        "skiplogo": {"name": "Logo While You Skip"}
     }
 }

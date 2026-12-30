@@ -1,5 +1,9 @@
 # Changelog
 
+## Kodi Mods 1.14.0 – 30 Dec 2026
+
+- **New:** **Logo While You Skip**. Skipping through a video shows its logo at the bottom left, above the seek bar, with the details line under it. It shows the title when there's no logo. The skin had this as "Seekbar displays title details while seeking" up to version 2.2.8. It only shows while you skip, so pausing and the controls stay as they are.
+
 ## Kodi Mods 1.13.0 – 30 Dec 2026
 
 - **New:** **Sort My File Sources**, in the settings under Arctic Fuse 2. It finds the folders next to your New and Clean ones that Kodi doesn't have yet, adds the ones you tick, and splits the home screen's File Sources row into four: NAS Sources, New File Sources, Clean File Sources and Library Sources. Everything already in the row is kept, and the old menu and sources are copied first. It works on the profile that's open.

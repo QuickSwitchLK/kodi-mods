@@ -27,7 +27,7 @@ TWO_WAY = ((letters, "letters", "wall"), (favourites, "favourites", "weather"))
 TWO_WAY_FILES = tuple(os.path.join(*small.FILE.split("/")) for small, _, _ in TWO_WAY)
 # files that change with the number of posters across
 SIZED = ("Includes_KodiMods.xml", "skinviewtypes.json")
-SHARED = ("mod_pin", "mod_loading", "mod_smallbox", "mod_letters", "mod_wall", "mod_folders", "mod_infolders", "mod_weather", "mod_favourites", "posters_across", "notify", "setup_folder", "box_name",
+SHARED = ("mod_pin", "mod_loading", "mod_smallbox", "mod_letters", "mod_wall", "mod_folders", "mod_infolders", "mod_weather", "mod_favourites", "mod_skiplogo", "posters_across", "notify", "setup_folder", "box_name",
           "is_master", "tell_new")
 # space across, space down, poster width, poster height
 # space down stays at 350, the same as the skin's own Wall Poster view: exactly two rows, with no slice of a third underneath
