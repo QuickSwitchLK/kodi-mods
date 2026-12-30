@@ -1,5 +1,9 @@
 # Changelog
 
+## Kodi Mods 1.14.2 – 30 Dec 2026
+
+- The folder pictures shown as squares on the home screen have their names under them again. A long name scrolls when you're on it.
+
 ## Kodi Mods 1.14.1 – 30 Dec 2026
 
 - **Sort My File Sources, outside the main profile:** My Arr Stack Downloads is never added whole. It asks which folders inside it to show, and makes one source from those. If the whole folder was already there, this replaces it.

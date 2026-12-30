@@ -2574,9 +2574,6 @@
                         <param name="listitem">$PARAM[listitem]</param>
                     </include>
                 </control>
-                <!-- Kodi Mods: no text under a folder picture on the home screen, its name is already at the top left -->
-                <control type="group">
-                    <visible>![Window.IsVisible(home) + String.Contains($PARAM[listitem].Icon,kodimods/resources/folders/)]</visible>
                 <include content="Layout_Labels" condition="![$PARAM[variation]]">
                     <param name="top">10</param>
                     <param name="item_h">$PARAM[item_h]</param>
@@ -2585,7 +2582,6 @@
                     <param name="textcolor">$PARAM[textcolor]</param>
                     <param name="use_label2">$PARAM[use_label2]</param>
                 </include>
-                </control>
             </control>
         </definition>
     </include>
