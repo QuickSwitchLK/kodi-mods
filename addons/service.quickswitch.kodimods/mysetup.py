@@ -348,6 +348,12 @@ def without(data, pattern):
     return ET.tostring(tree, encoding="utf-8")
 
 
+def level_of(data):
+    """Basic, Standard, Advanced or Expert, as Kodi's number."""
+    found = re.search(rb"<settinglevel>(\d)</settinglevel>", data or b"")
+    return int(found.group(1)) if found else None
+
+
 def cleaned(rel, data):
     if rel.endswith(".json"):
         text = no_logins(data.decode("utf-8-sig"))
@@ -382,6 +388,8 @@ def collect(why, say):
         settings = kodisettings.collect(read(home + "guisettings.xml"), name == this_profile())
         if settings:
             files[sub + KODI + kodisettings.FILE] = settings
+        if why != "Shared":  # sound, screen and refresh rate: only ever put back on the box they came from
+            files[sub + KODI + kodisettings.OWN] = kodisettings.own(read(home + "guisettings.xml"), name == this_profile())
         for rel in kodi_files(home):
             files[sub + KODI + rel] = read(home + rel)
         for rel in LOGIN_FILES:
@@ -497,6 +505,11 @@ def changed_settings(data):
         return {}
 
 
+def offline_here():
+    import offline
+    return offline.possible()
+
+
 def items(info, files, all_on, new=False):
     """What can be ticked: key, name, note, ticked. And the add-ons that aren't on this box."""
     here, names, remembered = profiles(), installed(), state().get("ticks", {})
@@ -513,7 +526,9 @@ def items(info, files, all_on, new=False):
         add("skin", "Arctic Fuse Settings", "Colours and More", True)
     if any(f.endswith(KODI + kodisettings.FILE) for f in ours):
         add("kodi", "Kodi Settings", "Lists, Library, Subtitles and Control", True)
-    if any(KODI in f and not f.endswith(KODI + kodisettings.FILE) for f in ours):
+    if all_on and offline_here() and any(f.endswith(KODI + kodisettings.OWN) for f in ours):
+        add("hardware", "This Box's Sound and Screen", "And Its Other Own Settings", True)
+    if any(KODI in f and not f.endswith((KODI + kodisettings.FILE, KODI + kodisettings.OWN)) for f in ours):
         add("own", "Favourites, News Feeds and Playlists", "Each Profile's Own", True)
     if out and mod_choices(info):
         add("mods", "Kodi Mods Settings", "Switches and Choices", True)
@@ -671,6 +686,61 @@ def keep_sign_ins(new, now):
     return ET.tostring(tree, encoding="utf-8")
 
 
+def plan(info, files, picked, extra=None):
+    """The same as put_on, as a list for when Kodi is closed. Nothing is changed yet."""
+    import newbox
+    import offline
+    todo, here = offline.Plan(), profiles()
+    del NO_PASSWORD[:]
+    levels = {p.get("name"): p.get("level") for p in info.get("box_profiles", {}).get("profiles", [])}
+    for name, sub in info["profiles"].items():
+        if name not in here:
+            continue
+        home, data = here[name], here[name] + "addon_data/"
+        mine = {f[len(sub + MENUS_AND_SKIN):]: d for f, d in files.items() if f.startswith(sub + MENUS_AND_SKIN)}
+        layout = {r: d for r, d in mine.items() if r.startswith(NODES) or r == VIEWS}
+        if "menus" in picked and layout:
+            for rel in skin_files(data):
+                if rel.startswith(NODES) and rel not in layout:
+                    todo.delete(data + rel)
+            for rel, d in layout.items():
+                todo.write(data + rel, cleaned(rel, d))
+            if "skin" not in picked and xbmcvfs.exists(data + SKIN_SETTINGS):  # so the skin builds the menus when it's next opened
+                todo.write(data + SKIN_SETTINGS, without(read(data + SKIN_SETTINGS), BUILT))
+        if "skin" in picked:
+            for rel, d in mine.items():
+                if rel not in layout:
+                    todo.write(data + rel, cleaned(rel, d))
+        for f, d in files.items():
+            if f.startswith(sub + ADDONS):
+                rel = f[len(sub + ADDONS):]
+                if "addon:" + rel.split("/", 1)[0] in picked:
+                    todo.write(data + rel, keep_sign_ins(d, read(data + rel)) if rel.endswith("/settings.xml") else d)
+            elif f == sub + KODI + kodisettings.FILE:
+                if "kodi" in picked:
+                    settings, waits = kodisettings.without_web(kodisettings.wanted(d, installed()), kodisettings.password_in(read(home + "guisettings.xml")))
+                    if waits:
+                        NO_PASSWORD.append(name)
+                    todo.settings(home + "guisettings.xml", settings, levels.get(name))
+            elif f == sub + KODI + kodisettings.OWN:
+                if "hardware" in picked:
+                    todo.settings(home + "guisettings.xml", kodisettings.own_wanted(d))
+            elif f.startswith(sub + KODI) and "own" in picked:
+                todo.write(home + f[len(sub + KODI):], d)
+            elif f.startswith(SOURCES + sub + "/") and "sources" in picked:
+                todo.write(home + f.rsplit("/", 1)[1], d)
+    if "advanced" in picked and WHOLE + "advancedsettings.xml" in files:
+        todo.write("special://masterprofile/advancedsettings.xml", files[WHOLE + "advancedsettings.xml"])
+    if "no advanced" in picked:
+        todo.delete("special://masterprofile/advancedsettings.xml")
+    if "kodi" in picked and not PLANNED:
+        flags = {p["name"]: {f: v for f, v in p.get("flags", {}).items() if f in newbox.FLAGS and re.match(r"(true|false|\d+)$", v or "")}
+                 for p in info.get("box_profiles", {}).get("profiles", []) if p.get("name") in here and p.get("name") in info["profiles"]}
+        if flags:
+            todo.flags(flags)
+    return todo
+
+
 def put_on(info, files, picked, say):
     """Returns what Kodi has to restart for, or nothing."""
     here, current = profiles(), this_profile()
@@ -719,7 +789,7 @@ def put_on(info, files, picked, say):
                         live_ones = settings
                     else:
                         write(home + "guisettings.xml", kodisettings.put_file(own, settings))
-            elif f.startswith(sub + KODI) and "own" in picked:
+            elif f.startswith(sub + KODI) and f != sub + KODI + kodisettings.OWN and "own" in picked:
                 later.append((home + f[len(sub + KODI):], d))
             elif f.startswith(SOURCES + sub + "/") and "sources" in picked:
                 later.append((home + f.rsplit("/", 1)[1], d))
@@ -771,6 +841,27 @@ def finish(done, short, restart, what):
     return ""
 
 
+def close_and_put_on(info, files, picked, say, what, short):
+    """On LibreELEC and CoreELEC: everything goes in while Kodi is closed. True if that isn't possible here, so it has to go in the other way."""
+    import offline
+    if not offline.possible():
+        return True
+    todo = plan(info, files, picked)
+    todo.make_ready(say)
+    say(98, "Ready")
+    if not xbmcgui.Dialog().yesno("Ready to Put It On", "{}[CR]Kodi will close, put everything in and start again. It takes about a minute, and the screen may go black.{}".format(
+            what, password_note()), nolabel="Cancel", yeslabel="Carry On", defaultbutton=xbmcgui.DLG_YESNO_YES_BTN):
+        offline.clear()
+        raise Problem("Nothing was changed.")
+    if "mods" in picked:
+        use_mod_choices(info)
+    state(tell=short)
+    if todo.go():
+        return False
+    state(tell="")
+    raise Problem("Kodi couldn't be restarted, so nothing was put in. Restart the box, then try again.")
+
+
 def right_skin():
     if xbmc.getSkinDir() != SKIN:
         raise Problem("Switch to the Arctic Fuse 2 skin first, then try again.")
@@ -797,8 +888,16 @@ def do_get(say):
                 len(picked), "" if len(picked) == 1 else "s", "[CR]" + notes if notes else ""), nolabel="Cancel", yeslabel="Go Ahead"):
         return ""
     back_up(mine, "Before New Setup", say, 20, 55)
-    restart = put_on(info, files, picked, say)
+    short = "The New Setup Is On"
+    seen = state()
     state(seen=info["saved"], skipped="")
+    try:
+        if not close_and_put_on(info, files, picked, say, "The setup from {} is ready on this box.".format(name), short):
+            return ""
+    except Exception:
+        state(seen=seen.get("seen", ""), skipped=seen.get("skipped", ""))
+        raise
+    restart = put_on(info, files, picked, say)
     return finish("This box now has the setup from {}, shared {}.".format(name, nice(info["saved"])), "The New Setup Is On", restart,
                   "The new setup from {} is on this box.".format(name))
 
@@ -848,6 +947,8 @@ def do_goback(say):
                 len(picked), "" if len(picked) == 1 else "s", nice(info["saved"]), "[CR]" + notes if notes else ""), nolabel="Cancel", yeslabel="Go Ahead"):
         return ""
     back_up(mine, "Before Going Back", say, 20, 55)
+    if not close_and_put_on(info, files, picked, say, "Your backup is ready to go back.", "Back to Your Backup"):
+        return ""
     return finish("This box is back to how it was on {}.".format(nice(info["saved"])), "Back to Your Backup", put_on(info, files, picked, say),
                   "Your backup is back on this box.")
 
@@ -864,7 +965,14 @@ def at_start(monitor):
     home = xbmcgui.Window(10000)
     if newbox.check(monitor):
         return
-    tell = state().get("tell")
+    import offline
+    went, tell = offline.outcome(), state().get("tell")
+    if went is not None:
+        mods.log("Put in while Kodi was closed: {}".format(went))
+        if not went["ok"]:
+            state(tell="", seen="")
+            xbmcgui.Dialog().ok("The Setup Didn't Go On", "Something stopped it, so this box was left as it was. The reason is in the Kodi log.[CR]You can try again from Kodi Mods, Profile Sync.")
+            return
     if tell:
         state(tell="")
         xbmcgui.Dialog().notification("Kodi Mods", tell, xbmcaddon.Addon(mods.ADDON_ID).getAddonInfo("icon"), 8000)

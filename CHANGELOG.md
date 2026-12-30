@@ -1,5 +1,14 @@
 # Changelog
 
+## Kodi Mods 1.19.0 – 30 Dec 2026
+
+- **Get Setup, Go Back to a Backup and Set Up a New Box** now put everything in while Kodi is closed, on LibreELEC and CoreELEC. Kodi keeps its settings, sign-ins and menus in memory, and could write its own copy back over a new file. Now everything is copied to the box and checked first, Kodi closes, it all goes in, and Kodi starts again.
+- If anything goes wrong part way, every file goes back as it was, Kodi still starts, and a message says so. On other systems it works as before.
+- **Profile locks** (what each profile may open) and the **settings level** (Basic to Expert) travel with Kodi Settings. A PIN never does, and one that's already on a box stays.
+- **Backups of a box** now hold its own sound, screen, refresh rate and other settings, to go back to on that box. They're never shared, and passwords are left out.
+- Get Setup says which add-ons your rows need that this box doesn't have.
+- An add-on that isn't installed says **Not Installed**, where Kodi gave the date 1601.
+
 ## Kodi Mods 1.18.0 – 30 Dec 2026
 
 - **Trailer button in Information:** if a movie is still playing, it's left alone and a message says to stop it first.

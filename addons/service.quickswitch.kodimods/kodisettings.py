@@ -13,6 +13,7 @@ import xml.etree.ElementTree as ET
 import xbmc
 
 FILE = "kodi settings.json"
+OWN = "this box only.json"  # sound, screen and so on: in a box's own backups, never shared
 GROUPS = ("filelists", "myvideos", "videolibrary", "musiclibrary", "mymusic", "musicfiles", "pictures", "slideshow", "subtitles", "locale", "accessibility",
           "screensaver", "eventlog", "scrapers")
 ALSO = ("videoplayer.autoplaynextitem", "videoplayer.seeksteps", "videoplayer.seekdelay", "videoplayer.preferdefaultflag", "videoplayer.filestreamdisplayorder",
@@ -83,6 +84,30 @@ def collect(data, in_use):
             if travels(key):
                 found[key] = None if value == default else as_text(value)
     return json.dumps(found, indent=1, sort_keys=True).encode("utf-8") if found else b""
+
+
+SECRET = re.compile(r"password|passcode|token|secret|\.pin$|username|devicename|deviceuuid", re.I)
+
+
+def own(data, in_use):
+    """The settings that belong to this one box, for its own backups. Never a password."""
+    try:
+        tree = ET.fromstring(data or b"<settings/>")
+    except ET.ParseError:
+        return b"{}"
+    found = {s.get("id"): None if s.get("default") == "true" else s.text or "" for s in tree.iter("setting") if s.get("id")}
+    if in_use:
+        for key, (kind, value, default) in live().items():
+            if key in found:
+                found[key] = None if value == default else as_text(value)
+    return json.dumps({k: v for k, v in found.items() if not travels(k) and not SECRET.search(k)}, indent=1, sort_keys=True).encode("utf-8")
+
+
+def own_wanted(data):
+    try:
+        return {k: v for k, v in json.loads(data).items() if not travels(k) and not SECRET.search(k) and (v is None or isinstance(v, str))}
+    except ValueError:
+        return {}
 
 
 def wanted(data, have):

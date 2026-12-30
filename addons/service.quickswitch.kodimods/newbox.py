@@ -22,6 +22,7 @@ import xbmcvfs
 
 import mods
 import mysetup as ms
+import offline
 
 TITLE = "Set Up a New Box"
 MAIN = "special://masterprofile/"
@@ -52,6 +53,7 @@ def describe():
         home = folder if "://" in folder else MAIN + folder
         out.append({"name": p.findtext("name") or "", "folder": "" if "://" in folder else folder,
                     "flags": {f: p.findtext(f) for f in FLAGS if p.findtext(f) is not None},
+                    "level": ms.level_of(ms.read(home.rstrip("/") + "/guisettings.xml")),
                     "region": region_of(home.rstrip("/") + "/")})
     auto = tree.findtext("autologin") or "-1"
     return {"profiles": out, "auto": int(auto) if re.match(r"-?\d+$", auto) else -1, "login_screen": tree.findtext("useloginscreen") == "true"}
@@ -257,7 +259,7 @@ def do(say):
     missed = install(info, say)
     if missed is None:
         return ""
-    main, others = box["profiles"][0], box["profiles"][1:]
+    main, others, todo = box["profiles"][0], box["profiles"][1:], None
     ms.PLANNED.clear()
     ms.PLANNED[main["name"]] = MAIN
     ms.PLANNED.update({p["name"]: MAIN + folder_of(p) for p in others})
@@ -271,14 +273,29 @@ def do(say):
         for p in others:
             say(50, "Making " + p["name"])
             seed(p, picked)
-        ms.put_on(info, files, picked, say)
-        if "region" in picked:
-            region_here(main["region"])
+        if offline.possible():
+            todo = ms.plan(info, files, picked)
+            if "region" in picked:
+                there = usable(main["region"])
+                todo.settings(MAIN + "guisettings.xml", {k: there.get(k) for k in REGION if k in there or k not in NEEDS_ADDON})
+            todo.write(MAIN + "profiles.xml", profile_list(box))
+            todo.make_ready(say)
+            if "mods" in picked:
+                ms.use_mod_choices(info)
+        else:
+            ms.put_on(info, files, picked, say)
+            if "region" in picked:
+                region_here(main["region"])
     finally:
         ms.PLANNED.clear()
     ms.write(LIST, profile_list(box))
     ms.state(seen=info["saved"], skipped="", newbox=[p["name"] for p in box["profiles"]])
     xbmcgui.Dialog().ok("Ready to Restart", "Everything is in place." + ms.password_note() + " Press OK to restart Kodi, and the profiles will be there when it comes back.")
+    if todo:
+        if not todo.go():
+            ms.state(seen="", newbox=[])
+            raise ms.Problem("Kodi couldn't be restarted, so nothing was put in. Restart the box, then try again.")
+        return ""
     restart_with_profiles()
     return ""
 
@@ -289,6 +306,13 @@ def check(monitor):
     wanted = ms.state().get("newbox")
     if not wanted:
         return False
+    went = offline.outcome()
+    if went is not None:
+        mods.log("Put in while Kodi was closed: {}".format(went))
+        if not went["ok"]:
+            ms.state(newbox=[], seen="")
+            xbmcgui.Dialog().ok("The Setup Didn't Go On", "Something stopped it, so this box was left as it was. The reason is in the Kodi log.[CR]You can press Set Up a New Box again.")
+            return True
     quiet = 0
     while quiet < 4:
         if monitor.waitForAbort(1):
