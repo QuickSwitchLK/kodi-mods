@@ -482,8 +482,8 @@
         <onup condition="[Skin.String(Home.LeftMenu.Action,Menu) | String.IsEmpty(Skin.String(Home.LeftMenu.Action))] + !Control.HasFocus(308) + !Control.HasFocus(309) + Window.IsVisible(Home)">SetProperty(GUID,$VAR[Action_HomeMenu_OnLeft_GUID],1163)</onup>
         <onup condition="[Skin.String(Home.LeftMenu.Action,Menu) | String.IsEmpty(Skin.String(Home.LeftMenu.Action))] + !Control.HasFocus(308) + !Control.HasFocus(309) + Window.IsVisible(Home)">ActivateWindow(1163)</onup>
 
-        <onup condition="[Skin.String(Home.LeftMenu.Action,Options) | [Control.HasFocus(308) + !Skin.String(Home.LeftMenu.Action,Bump)]] + Window.IsVisible(Home)">ActivateWindow(1170)</onup>
-        <onup condition="[Skin.String(Home.LeftMenu.Action,Favourites) | [Control.HasFocus(309) + !Skin.String(Home.LeftMenu.Action,Bump)]] + Window.IsVisible(Home)">ActivateWindow(1160)</onup>
+        <onup condition="[Skin.String(Home.LeftMenu.Action,Options) | [Control.HasFocus(308) + !Skin.String(Home.LeftMenu.Action,Bump) + !Skin.String(Home.LeftMenu.Action,Favourites)]] + Window.IsVisible(Home)">ActivateWindow(1170)</onup>
+        <onup condition="[Skin.String(Home.LeftMenu.Action,Favourites) | [Control.HasFocus(309) + !Skin.String(Home.LeftMenu.Action,Bump) + !Skin.String(Home.LeftMenu.Action,Options)]] + Window.IsVisible(Home)">ActivateWindow(1160)</onup>
 
         <onup condition="Skin.String(Home.LeftMenu.Action,Bump) | !Window.IsVisible(Home)">SetProperty(List.ViewContainer,300)</onup>
         <onup condition="Skin.String(Home.LeftMenu.Action,Bump) | !Window.IsVisible(Home)">SetFocus(333)</onup>

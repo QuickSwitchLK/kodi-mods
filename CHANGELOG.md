@@ -1,5 +1,10 @@
 # Changelog
 
+## Kodi Mods 1.12.1 – 30 Dec 2026
+
+- **Weather Screen:** more space under the menu and at the bottom. The details are on three lines, with wind gusts added. 7 Days starts right under Hourly. The radar's title, time and progress marks are off the map. A long description scrolls.
+- **Fixed:** with Up set to open Options, pressing Up on the search icon opened Options and then Favourites as well, which showed up when Options closed. It only opens Options now. This one comes with the Weather Screen, so it needs that switched on.
+
 ## Kodi Mods 1.12.0 – 30 Dec 2026
 
 - **New:** the **Weather Screen**. When a home page heading only holds the Weather row, the weather fills the screen under the menu: what it's doing now, the rain radar moving on a darkened map, the next 10 hours and 7 days. Go down to pick a day, and press OK for the radar on its own. The Weather window looks the same.

@@ -144,16 +144,16 @@ class Pen:
 
 
 def draw_now(pen, n, kind, temp, high, low):
-    im = pen.blank(640, 150)
-    pen.icon(im, kind, 0, 16, 118)
-    text, x = "-" if temp is None else str(whole(temp)), 140
+    im = pen.blank(640, 134)
+    pen.icon(im, kind, 0, 10, 108)
+    text, x = "-" if temp is None else str(whole(temp)), 130
     for letter in text:  # closer together than the font has them, like the mock-up
-        pen.write(im, (x, 126), letter, 140, anchor="ls")
-        x += int(pen.font(140).getlength(letter)) - 13
+        pen.write(im, (x, 112), letter, 126, anchor="ls")
+        x += int(pen.font(126).getlength(letter)) - 12
     x += 16
-    pen.write(im, (x, 62), u"\u00b0C", 50, GREY, "ls")
-    x += int(pen.font(50).getlength(u"\u00b0C")) + 22
-    for value, arrow, colour, y in ((high, "up", WHITE, 70), (low, "down", LOW, 114 if high is not None else 92)):
+    pen.write(im, (x, 54), u"\u00b0C", 46, GREY, "ls")
+    x += int(pen.font(46).getlength(u"\u00b0C")) + 22
+    for value, arrow, colour, y in ((high, "up", WHITE, 62), (low, "down", LOW, 104 if high is not None else 83)):
         if value is not None:
             pen.icon(im, arrow, x, y - 25, 26)
             pen.write(im, (x + 32, y), u"{}\u00b0".format(whole(value)), 32, colour, "ls")
@@ -161,26 +161,27 @@ def draw_now(pen, n, kind, temp, high, low):
 
 
 def draw_hours(pen, hours):
-    w, h, top, bottom, c = 1110, 200, 114, 150, 111.0
+    w, h, top, bottom, c = 1110, 176, 104, 134, 111.0
     temps = [a["temp"] for a in hours]
     low, high = min(temps), max(temps)
     points = [(c * (i + .5), bottom - (t - low) / ((high - low) or 1) * (bottom - top)) for i, t in enumerate(temps)]
     im = pen.blank(w, h)
     for (x, y), a in zip(points, hours):
-        pen.write(im, (x, 24), a["name"], 24, GREY, bold=False)
-        pen.icon(im, a["kind"], x - 22, 32, 44)
+        pen.write(im, (x, 22), a["name"], 24, GREY, bold=False)
+        pen.icon(im, a["kind"], x - 20, 28, 40)
         pen.write(im, (x, y - 14), u"{}\u00b0".format(whole(a["temp"])), 28)
         if a["rain"] is not None:
-            pen.write(im, (x, h - 10), "{}%".format(whole(a["rain"])), 23, BLUE if a["rain"] >= 40 else SOFT, bold=False)
+            pen.write(im, (x, h - 6), "{}%".format(whole(a["rain"])), 23, BLUE if a["rain"] >= 40 else SOFT, bold=False)
     pen.save(im, "hours")
     pen.two_colours(pen.line(w, h, points, 5), "hours-line")
 
 
 def draw_week(pen, days):
-    w, h, top, bottom, c = 1760, 286, 142, 202, 1760 / 7.0
+    w, h, top, bottom = 1760, 228, 114, 158
     low = min(d["low"] for d in days)
     span = (max(d["high"] for d in days) - low) or 1
-    place = lambda i, t: (c * (i + .5), bottom - (t - low) / span * (bottom - top))
+    # the first day is right under the first hour, and the last is as far from the other side
+    place = lambda i, t: (55.5 + 274.83 * i, bottom - (t - low) / span * (bottom - top))
     highs, lows = [place(i, d["high"]) for i, d in enumerate(days)], [place(i, d["low"]) for i, d in enumerate(days)]
     im, soft = pen.blank(w, h), pen.Image.new("RGBA", (w, h), (141, 144, 156, 0))
     if len(days) > 1:
@@ -188,12 +189,12 @@ def draw_week(pen, days):
         im.alpha_composite(soft)
     for i, d in enumerate(days):
         x = highs[i][0]
-        pen.write(im, (x, 36), d["name"], 27)
-        pen.icon(im, d["kind"], x - 27, 45, 54)
-        pen.write(im, (x, highs[i][1] - 16), u"{}\u00b0".format(whole(d["high"])), 31)
-        pen.write(im, (x, lows[i][1] + 34), u"{}\u00b0".format(whole(d["low"])), 29, LOW)
+        pen.write(im, (x, 26), d["name"], 26)
+        pen.icon(im, d["kind"], x - 23, 33, 46)
+        pen.write(im, (x, highs[i][1] - 13), u"{}\u00b0".format(whole(d["high"])), 28)
+        pen.write(im, (x, lows[i][1] + 30), u"{}\u00b0".format(whole(d["low"])), 26, LOW)
         if d["rain"] is not None:
-            pen.write(im, (x, h - 10), "{}%".format(whole(d["rain"])), 24, BLUE if d["rain"] >= 40 else SOFT, bold=False)
+            pen.write(im, (x, h - 6), "{}%".format(whole(d["rain"])), 23, BLUE if d["rain"] >= 40 else SOFT, bold=False)
     pen.save(im, "week")
     pen.two_colours(pen.line(w, h, highs, 5), "week-line")
     area = pen.Image.new("L", (w * 2, h * 2), 0)
@@ -249,48 +250,47 @@ def draw_radar(pen, radar, stop):
             im = Image.merge("RGBA", (light, light, light, im.getchannel("A").point(lambda v: int(v * strength))))
             (names if name == "locations" else base).alpha_composite(im)
     is_12 = "%I" in xbmc.getRegion("time") or "xx" in xbmc.getRegion("time")
-    for folder, w, h, shape in (("radar", 590, 514, "radar-shape"), ("radar-large", 1000, 1000, "radar-shape-large")):
+    # each picture is a line of space for the title and the time, then the map, then the marks: nothing sits on the map
+    for folder, w, h, shape, size in (("radar", 590, 414, "radar-shape", 26), ("radar-large", 920, 920, "radar-shape-large", 34)):
         os.makedirs(os.path.join(pen.folder, folder), exist_ok=True)
         with Image.open(os.path.join(pen.art, shape + ".png")) as im:
             shape = im.convert("RGBA").getchannel("A")
+        top, tall = 44, h + 66
         cut = 512.0 * h / w
         # the top strip is the Bureau's title bar, so the square one leaves that out
         box = (0, (512 - cut) / 2, 512, (512 + cut) / 2) if h < w else (8.5, 17, 503.5, 512)
 
-        def fit(im, smooth=Image.BICUBIC):
-            im = im.resize((w, h), smooth, box=box)
+        def fit(im):
+            im = im.resize((w, h), Image.BICUBIC, box=box)
             im.putalpha(pen.Chops.multiply(im.getchannel("A"), shape))
             return im
 
-        pen.save(fit(base), folder + "-map")
+        def placed(im):
+            whole_thing = pen.blank(w, tall)
+            whole_thing.paste(im, (0, top))
+            return whole_thing
+
+        pen.save(placed(fit(base)), folder + "-map")
         over = fit(names)
         glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        glow.putalpha(over.getchannel("A").filter(pen.Filter.GaussianBlur(3)).point(lambda v: min(255, v * 2)))
+        glow.putalpha(pen.Chops.multiply(over.getchannel("A").filter(pen.Filter.GaussianBlur(3)).point(lambda v: min(255, v * 2)), shape))
         glow.alpha_composite(over)
-        pen.save(glow, folder + "-names")
-        big, count = w > 600, len(frames)
+        pen.save(placed(glow), folder + "-names")
+        count = len(frames)
+        step = (w + 6) / float(count)
         for i, (stamp, path) in enumerate(frames):
             if stop():
                 return False
             with Image.open(path) as im:
                 rain = im.convert("RGBA").crop((0, 0, 512, 512))
             pen.Draw.Draw(rain).rectangle((0, 0, 512, 17), fill=(0, 0, 0, 0))  # the Bureau's own title bar
-            rain = fit(rain)
+            rain = placed(fit(rain))
             when = time.localtime(calendar.timegm(time.strptime(stamp, "%Y%m%d%H%M")))
             text = time.strftime("%I:%M %p" if is_12 else "%H:%M", when)
-            text = text.lstrip("0") if is_12 else text
-            dark = Image.new("L", (w, h), 0)
-            pen.Draw.Draw(dark).text((w - 22, 44), text, font=pen.font(34 if big else 26), fill=255, anchor="rs")
-            shade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-            shade.putalpha(dark.filter(pen.Filter.GaussianBlur(4)).point(lambda v: min(255, v * 2)))
-            rain.alpha_composite(shade)
-            pen.write(rain, (w - 22, 44), text, 34 if big else 26, anchor="rs")
-            step = (w - 44 + 6) / float(count)
-            marks = Image.new("RGBA", (w, h), (255, 255, 255, 0))
-            d = pen.Draw.Draw(marks)
+            pen.write(rain, (w, 28), text.lstrip("0") if is_12 else text, size, anchor="rs")
+            d = pen.Draw.Draw(rain)
             for j in range(count):
-                d.rounded_rectangle((22 + j * step, h - 25, 22 + (j + 1) * step - 6, h - 18), 3, fill=(255, 255, 255, 255 if j <= i else 64))
-            rain.alpha_composite(marks)
+                d.rounded_rectangle((j * step, tall - 8, (j + 1) * step - 6, tall - 1), 3, fill=(255, 255, 255, 255 if j <= i else 64))
             pen.save(rain, os.path.join(folder, "{:02d}".format(i)))
     return True
 
@@ -387,18 +387,21 @@ class Screen(threading.Thread):
         self.names = set()
 
     def signature(self):
-        names = ["Location", "Forecast.Latitude", "Current.Ozw_Temperature", "Current.Temperature", "Current.RainSince9", "Current.Wind", "Current.Location", "Updated"]
+        names = ["Location", "Forecast.Latitude", "Current.Ozw_Temperature", "Current.Temperature", "Current.RainSince9", "Current.Wind", "Current.WindGust", "Current.Location", "Updated"]
         names += ["Day{}.{}".format(i, k) for i in range(7) for k in ("FanartCode", "HighTemp", "LowTemp", "RainChance", "ShortDay")]
         return [self.w(n) for n in names] + [time.localtime().tm_hour, self.hourly.hours == [] and int(time.time() // 660), fonts()[0]]
 
     def run(self):
         shutil.rmtree(self.root, ignore_errors=True)
         seen = seen_radar = None
-        checked = 0
+        checked = asked = 0
+        on = True
         self.clear()
         while not self.monitor.waitForAbort(2):
             try:
-                if not (self.switched_on() and xbmc.getSkinDir() == "skin.arctic.fuse.2" and xbmc.getCondVisibility("String.IsEqual(Weather.Plugin,{})".format(OZ))):
+                if time.time() - asked > 20:  # not every time: Kodi reads the whole settings file to answer
+                    asked, on = time.time(), self.switched_on()
+                if not (on and xbmc.getSkinDir() == "skin.arctic.fuse.2" and xbmc.getCondVisibility("String.IsEqual(Weather.Plugin,{})".format(OZ))):
                     if seen:
                         self.clear()
                     seen = seen_radar = None
@@ -483,10 +486,11 @@ class Screen(threading.Thread):
         speed = self.w("Current.Ozw_WindSpeed") or self.w("Current.OzW_WindSpeed") or self.w("Current.WindSpeed")
         speed = speed + " km/h" if re.match(r"^[\d.]+$", speed) else speed
         wind = " ".join(x for x in (self.w("Current.WindDirection"), speed) if x)
+        gust = self.w("Current.WindGust")
         humidity = self.w("Current.Ozw_Humidity") or self.w("Current.Humidity")
         for i, value in enumerate((chance(0), (self.w("Current.RainSince9") or "0") + " mm", wind or "-", "-" if humidity in ("", "N/A") else humidity.rstrip("%") + "%",
                                    self.w("Day0.UVIndex").split(" (")[0] or "-", self.w("Current.FireDanger") or "-", clock(self.w("Current.Sunrise")) or "-",
-                                   clock(self.w("Current.Sunset")) or "-"), 1):
+                                   clock(self.w("Current.Sunset")) or "-", "-" if number(gust) is None else "{} km/h".format(whole(number(gust)))), 1):
             self.put("F{}".format(i), value)
         for i in range(1, 7):
             here = i < len(days)
