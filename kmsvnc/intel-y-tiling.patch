@@ -1,0 +1,157 @@
+diff --git a/src/kms/capture.rs b/src/kms/capture.rs
+index 353039c..ec6a24f 100644
+--- a/src/kms/capture.rs
++++ b/src/kms/capture.rs
+@@ -19,6 +19,11 @@ enum Tiling {
+     Linear,
+     /// Intel X tiling: 512-byte x 8-row tiles (I915_FORMAT_MOD_X_TILED).
+     IntelX,
++    /// Intel Y tiling: 128-byte x 32-row tiles made of 16-byte columns
++    /// (I915_FORMAT_MOD_Y_TILED). Kodi on Gen9+ Intel uses it once render
++    /// compression is off (INTEL_DEBUG=noccs); the compressed CCS variants
++    /// cannot be read by the CPU at all.
++    IntelY,
+ }
+ 
+ const DRM_PLANE_TYPE_OVERLAY: u64 = 0;
+@@ -384,6 +389,10 @@ impl Capturer {
+                 pixel_format::detile_intel_x(&mut detiled, raw, pitch, self.height);
+                 &detiled
+             }
++            Tiling::IntelY => {
++                pixel_format::detile_intel_y(&mut detiled, raw, pitch, self.height);
++                &detiled
++            }
+         };
+         let result = if !pixel_format::is_direct_copy(format) {
+             self.convert_diffed(dst, src, format, pitch, dirty_tiles)
+@@ -548,9 +557,21 @@ impl Capturer {
+                 }
+                 Tiling::IntelX
+             }
++            Some(DrmModifier::I915_y_tiled) => {
++                if pitch % 128 != 0 {
++                    bail!("Y-tiled framebuffer with pitch {pitch}, not a multiple of 128");
++                }
++                Tiling::IntelY
++            }
+             Some(modifier) => bail!(
+                 "Framebuffer has modifier {modifier:?}; only linear and \
+-                 Intel X-tiled buffers can be read via mmap"
++                 Intel X- or Y-tiled buffers can be read via mmap{}",
++                if format!("{modifier:?}").contains("ccs") {
++                    " (this one is compressed: start Kodi with INTEL_DEBUG=noccs, \
++                     e.g. in /storage/.config/kodi.conf on LibreELEC)"
++                } else {
++                    ""
++                }
+             ),
+         };
+ 
+@@ -610,10 +631,11 @@ impl Capturer {
+         format: DrmFourcc,
+         tiling: Tiling,
+     ) -> Result<CachedBuffer> {
+-        // A tiled buffer covers whole tile rows (8 for X tiling).
++        // A tiled buffer covers whole tile rows (8 for X tiling, 32 for Y).
+         let rows = match tiling {
+             Tiling::Linear => self.height,
+             Tiling::IntelX => self.height.div_ceil(8) * 8,
++            Tiling::IntelY => self.height.div_ceil(32) * 32,
+         };
+         let size = (rows as usize) * (pitch as usize);
+         let fb_key = u32::from(fb_handle);
+diff --git a/src/kms/pixel_format.rs b/src/kms/pixel_format.rs
+index ed5a1d3..04f64e4 100644
+--- a/src/kms/pixel_format.rs
++++ b/src/kms/pixel_format.rs
+@@ -107,6 +107,44 @@ pub fn detile_intel_x(dst: &mut Vec<u8>, src: &[u8], pitch: u32, height: u32) {
+     }
+ }
+ 
++/// Rearrange an Intel Y-tiled surface into linear rows with the same pitch.
++///
++/// Y tiles are 128 bytes wide and 32 rows tall (4 KiB), stored left to right
++/// and then top to bottom. Inside a tile the bytes run down 16-byte columns:
++/// column 0 holds rows 0..32 of bytes 0..16, then column 1 bytes 16..32, and
++/// so on for 8 columns. Gen9+ display hardware uses no bit-6 swizzling.
++/// Reads the source strictly in memory order, which keeps uncached
++/// (write-combined) mappings fast.
++pub fn detile_intel_y(dst: &mut Vec<u8>, src: &[u8], pitch: u32, height: u32) {
++    const TILE_W: usize = 128;
++    const TILE_H: usize = 32;
++    const COL_W: usize = 16;
++    const TILE_BYTES: usize = TILE_W * TILE_H;
++
++    let pitch = pitch as usize;
++    let height = height as usize;
++    let tiles_per_row = pitch / TILE_W;
++    dst.clear();
++    dst.resize(pitch * height, 0);
++
++    for tile_row in 0..height.div_ceil(TILE_H) {
++        for tx in 0..tiles_per_row {
++            let tile = &src[(tile_row * tiles_per_row + tx) * TILE_BYTES..][..TILE_BYTES];
++            for col in 0..TILE_W / COL_W {
++                let column = &tile[col * TILE_H * COL_W..][..TILE_H * COL_W];
++                for r in 0..TILE_H {
++                    let y = tile_row * TILE_H + r;
++                    if y >= height {
++                        break;
++                    }
++                    let out = y * pitch + tx * TILE_W + col * COL_W;
++                    dst[out..out + COL_W].copy_from_slice(&column[r * COL_W..(r + 1) * COL_W]);
++                }
++            }
++        }
++    }
++}
++
+ /// XRGB2101010 / XBGR2101010 (10 bits per colour, little-endian u32,
+ /// [X:2][R:10][G:10][B:10] or [X:2][B:10][G:10][R:10]).
+ /// Keeps the top 8 bits of each colour. Output BGRA, forced opaque.
+@@ -163,6 +201,44 @@ mod tests {
+         assert_eq!(out, linear);
+     }
+ 
++    /// Build a Y-tiled buffer from a linear one, the way the GPU lays it out.
++    fn tile_intel_y(linear: &[u8], pitch: usize, height: usize) -> Vec<u8> {
++        let rows = height.div_ceil(32) * 32;
++        let mut tiled = vec![0u8; pitch * rows];
++        for y in 0..height {
++            for x in 0..pitch {
++                let (tx, ty) = (x / 128, y / 32);
++                let off = (ty * (pitch / 128) + tx) * 4096 + ((x % 128) / 16) * 512 + (y % 32) * 16 + x % 16;
++                tiled[off] = linear[y * pitch + x];
++            }
++        }
++        tiled
++    }
++
++    #[test]
++    fn detile_intel_y_roundtrip() {
++        // 3 tiles wide, 45 rows (last tile row partly used).
++        let (pitch, height) = (384usize, 45usize);
++        let linear: Vec<u8> = (0..pitch * height).map(|i| (i * 13 + i / 128) as u8).collect();
++        let tiled = tile_intel_y(&linear, pitch, height);
++        let mut out = Vec::new();
++        detile_intel_y(&mut out, &tiled, pitch as u32, height as u32);
++        assert_eq!(out, linear);
++    }
++
++    #[test]
++    fn detile_intel_y_4k() {
++        // The real Kodi screen: 3840x2160 ARGB8888, pitch 15360.
++        let (pitch, height) = (15360usize, 2160usize);
++        let linear: Vec<u8> = (0..pitch * height).map(|i| (i % 251) as u8).collect();
++        let tiled = tile_intel_y(&linear, pitch, height);
++        let mut out = Vec::new();
++        let t = std::time::Instant::now();
++        detile_intel_y(&mut out, &tiled, pitch as u32, height as u32);
++        eprintln!("4K Y detile: {:?}", t.elapsed());
++        assert_eq!(out, linear);
++    }
++
+     #[test]
+     fn xrgb2101010_to_bgra() {
+         // R = 0x3FF (white-ish), G = 0x200 (half), B = 0x004 (almost none)

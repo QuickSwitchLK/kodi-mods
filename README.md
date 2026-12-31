@@ -80,10 +80,14 @@ It also has Unwatched, In Progress, Top Rated and Random Movies playlists with U
 
 For a Kodi box used with a Logitech Harmony Hub and Home Assistant. Shuts the box down when the Harmony moves to something else, and keeps the hub's Bluetooth keyboard link connected. It can go on every box, and does nothing until you press **Choose This Room's Harmony** in its settings. That asks for your Home Assistant address and token, lists the Harmony Hubs it finds there, and asks which activities use the box. Each room has its own status sensor in Home Assistant. Auto shutdown can stay off: the Bluetooth link is kept connected either way. Every profile on the box uses the same ones, and they stay on your box.
 
+### VNC Server
+
+Kodi's screen in any VNC app (port 5900), with its mouse and keyboard. It's [Eugeniusz-Gienek's VNC Server (kmsvnc)](https://github.com/Eugeniusz-Gienek/kodi-addons) with kmsvnc taught to read Intel's Y-tiled pictures, so it works on newer Intel boxes too (see [`kmsvnc/`](kmsvnc)). If the picture is compressed, add `INTEL_DEBUG=noccs` to `/storage/.config/kodi.conf` and restart; the TV picture doesn't change. A password is made on the box at the first start and can be changed in its settings. x86_64 boxes only for now.
+
 ## Changing an Add-On
 
 Edit it in `addons/` (or `pack/` for the list New Box Starter installs), raise its version in `addon.xml`, run `python3 build.py`, and commit the lot. `build.py` refuses to build if it finds anything that looks private, such as home network addresses or tokens.
 
 ## Licence and Credit
 
-The add-on code is under the [MIT licence](LICENSE). The changed skin files in `addons/service.quickswitch.kodimods/resources/skins/` come from Arctic Fuse 2 by [jurialmunkey](https://github.com/jurialmunkey) and stay under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The [arctic-fuse-2](https://github.com/QuickSwitchLK/kodi-mods/tree/arctic-fuse-2) branch holds an unchanged copy of Arctic Fuse 2 version 2.12.12, also by jurialmunkey and under the same CC BY-NC-SA 4.0 licence. This is not an official part of the skin, so please don't report problems with it there.
+The add-on code is under the [MIT licence](LICENSE). The changed skin files in `addons/service.quickswitch.kodimods/resources/skins/` come from Arctic Fuse 2 by [jurialmunkey](https://github.com/jurialmunkey) and stay under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The [arctic-fuse-2](https://github.com/QuickSwitchLK/kodi-mods/tree/arctic-fuse-2) branch holds an unchanged copy of Arctic Fuse 2 version 2.12.12, also by jurialmunkey and under the same CC BY-NC-SA 4.0 licence. This is not an official part of the skin, so please don't report problems with it there. VNC Server's Kodi code is by Eugeniusz-Gienek under the [Apache 2.0 licence](addons/service.quickswitch.vnc/LICENSE.txt), and kmsvnc is by signal-slot and Eugeniusz-Gienek under the [MIT licence](addons/service.quickswitch.vnc/bin/LICENSE.kmsvnc); our change to kmsvnc is in [`kmsvnc/intel-y-tiling.patch`](kmsvnc/intel-y-tiling.patch).

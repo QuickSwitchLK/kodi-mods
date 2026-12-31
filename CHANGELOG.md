@@ -1,5 +1,12 @@
 # Changelog
 
+## VNC Server 1.0.0 – 1 Jan 2027
+
+- **New add-on: Kodi's screen in any VNC app** (Termix, RealVNC Viewer and the like), on port 5900. It's Eugeniusz-Gienek's VNC Server (kmsvnc) with one change: kmsvnc now reads Intel's **Y-tiled** pictures, which KODI-Server's EliteDesk uses. Before, it stopped with `GET_FB failed`.
+- **Needs `INTEL_DEBUG=noccs`** in `/storage/.config/kodi.conf` on Intel boxes that compress their picture (it shows as `CCS`). The TV picture doesn't change.
+- **x86_64 boxes only for now.** Uninstall the Gienek one first so they don't both use port 5900.
+- Frames per second start at 10, since putting a 4K picture back together costs some CPU.
+
 ## Harmony Helper 2.4.0 – 31 Dec 2026
 
 - **For any room.** Choose This Room's Harmony, at the top of its settings, finds the Harmony Hubs in Home Assistant, shows what each one is doing now, and asks which activities use this box. No more typing entity names.
