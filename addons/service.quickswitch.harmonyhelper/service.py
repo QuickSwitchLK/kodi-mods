@@ -14,8 +14,11 @@ What it does, in plain English:
     nothing: the box stays on. Failing "on" is the safe direction.
   * Problems show on the TV (short), and in full on the status screen (status.py, opened
     from Kodi's add-on menu) and in the Status tab of the settings.
+  * With auto shutdown off it still keeps the Bluetooth link alive.
   * It reports to a status sensor in Home Assistant and writes shutdowns to the logbook.
   * It does nothing until "Use Harmony Helper on This Box" is switched on.
+  * Choose This Room's Harmony in the settings fills in the hub, its activities and a status sensor
+    for this room (rooms.py). After that it won't shut down until that Harmony has used this box once.
   * Every profile on this box uses the same settings, so they're typed in once (shared.py).
   * First start after replacing an older version: copies its settings across, then
     switches it off so only one of them runs.
@@ -106,6 +109,7 @@ class Settings(object):
         self.boot_grace = _int(a.getSetting("boot_grace_minutes"), 5) * 60
         self.countdown = _int(a.getSetting("countdown_seconds"), 30)
         self.poll = max(5, _int(a.getSetting("poll_seconds"), 15))
+        self.wait_for_first_use = a.getSetting("wait_for_first_use") == "true"
         self.status_entity = a.getSetting("status_entity").strip()
         self.status_name = a.getSetting("status_name").strip()
         self.logbook = a.getSetting("logbook") == "true"
@@ -364,6 +368,7 @@ class HarmonyHelper(object):
         error = self.ha.post_status(state, {
             "icon": icon,
             "harmony_activity": nice_activity(activity) if activity else None,
+            "harmony_entity": self.s.activity_entity,  # which hub: another box checks this before following the same one
             "kodi_playing": self.player.isPlaying(),
             "shutdown_in_seconds": shutdown_in,
             "test_mode": self.s.test_mode,
@@ -427,7 +432,9 @@ class HarmonyHelper(object):
             "home_assistant_url": s.url,
             "sensor_updates": self.write_problem or ("Working" if self.problem is None else "Unknown"),
             "harmony_activity": nice_activity(self.activity) if self.activity else None,
+            "harmony_entity": s.activity_entity,
             "auto_shutdown": "Switched Off" if not (s.enabled and s.switched_on) else (
+                "Waiting Until This Harmony Has Been on {}".format(s.keep_on_text) if s.wait_for_first_use else
                 "Test Mode" if s.test_mode else "On ({} min grace, {} s countdown)".format(s.grace // 60, s.countdown)),
             "keep_on_activities": s.keep_on_text,
             "bluetooth": self.bt.details(),
@@ -498,7 +505,7 @@ class HarmonyHelper(object):
             missing = [n for n, v in (("Address", s.url), ("Token", s.token), ("Activity Entity", s.activity_entity)) if not v]
             self.report_problem("Not Set Up - No " + " or ".join(missing))
             return
-        if not s.enabled:
+        if not s.enabled and not s.bt_enabled:
             self.off_since = None
             self.status("Switched Off in Settings", "mdi:power-plug-off-outline")
             return
@@ -524,12 +531,21 @@ class HarmonyHelper(object):
         if kind == "keep_on":
             self.off_since = None
             self.test_fired = False
+            if s.wait_for_first_use:  # the right Harmony was chosen: auto shutdown can start working
+                s.wait_for_first_use = False
+                xbmcaddon.Addon(ADDON_ID).setSetting("wait_for_first_use", "false")
+                event("This Harmony has been on {}".format(nice_activity(activity)))
             bt_changed = self.bt.check(active=True)
             self.status("Watching" if self.player.isPlaying() else "On – " + nice_activity(activity),
                         "mdi:play-circle-outline", activity, force=bt_changed)
             return
 
         # Harmony is on something that doesn't use this box.
+        if not s.enabled or s.wait_for_first_use:
+            self.off_since = None
+            self.status("Harmony on {} – {}".format(nice_activity(activity), "Auto Shutdown Off" if not s.enabled else "Staying On Until It's First Used"),
+                        "mdi:power-plug-off-outline", activity)
+            return
         now = time.monotonic()
         if self.off_since is None:
             self.off_since = now

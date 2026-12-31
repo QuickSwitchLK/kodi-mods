@@ -4,12 +4,16 @@
   <category label="Status">
     <!-- The main switch, off until somebody turns it on. The same for every profile on this box. -->
     <setting id="switched_on" type="bool" label="Use Harmony Helper on This Box" default="false"/>
+    <!-- Finds the hubs in Home Assistant and fills in the Harmony and Reporting tabs for this room. -->
+    <setting type="action" label="Choose This Room's Harmony" action="RunScript(service.quickswitch.harmonyhelper,choose)" option="close"/>
     <!-- Filled in by the service while it runs (read-only here). -->
     <setting id="status_now" type="text" label="Status" default="Starting…" enable="false"/>
     <setting id="status_bt" type="text" label="Bluetooth" default="" enable="false"/>
     <setting id="status_last" type="text" label="Last Event" default="" enable="false"/>
     <setting type="action" label="Open Full Status Screen" action="RunScript(service.quickswitch.harmonyhelper)" option="close"/>
     <setting id="migrated" type="bool" label="Settings Copied From the Older Version" default="false" visible="false"/>
+    <!-- On after a new Harmony is chosen, off once it has been on an activity that uses this box: until then it never shuts down. -->
+    <setting id="wait_for_first_use" type="bool" label="Wait for This Harmony to Use the Box Once" default="false" visible="false"/>
   </category>
   <category label="Home Assistant">
     <setting id="enabled" type="bool" label="Auto Shutdown Switched On" default="true"/>

@@ -1,5 +1,17 @@
 # Changelog
 
+## Harmony Helper 2.4.0 – 31 Dec 2026
+
+- **For any room.** Choose This Room's Harmony, at the top of its settings, finds the Harmony Hubs in Home Assistant, shows what each one is doing now, and asks which activities use this box. No more typing entity names.
+- **It still does nothing until it's set up on that box.** A box that's already set up carries on as it was, with the same status sensor.
+- **Each room gets its own status sensor**, named after its hub. Before, every box used the same one unless it was changed by hand. It also says if another box already follows the hub you pick.
+- **After choosing a hub**, auto shutdown waits until that Harmony has been on an activity that uses this box once, so a wrong choice doesn't switch the box off straight away.
+- **Bluetooth is kept connected with Auto Shutdown switched off too.** Before, switching that off stopped both.
+
+## New Box Starter 1.0.1 – 31 Dec 2026
+
+- **Harmony Helper goes on every new box**, switched off, so there's no question about it any more. New Box Pack 1.0.1 brings it.
+
 ## Kodi Mods 1.22.0 – 31 Dec 2026
 
 - **Kids Collections also shows a collection when every movie in it is rated G or PG**, whatever its genre. Before, only movies tagged Family counted. One movie with a higher rating, or no rating, still keeps a collection like that out.

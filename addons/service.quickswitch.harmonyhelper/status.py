@@ -9,6 +9,7 @@ with word wrap (unlike the corner notifications, which cut long messages off).
 """
 import json
 import os
+import sys
 
 import xbmcaddon
 import xbmcgui
@@ -36,6 +37,7 @@ def build(s):
         "[B]Now[/B]",
         line("Status", s.get("status")),
         line("Harmony", s.get("harmony_activity")),
+        line("Follows", s.get("harmony_entity")),
         line("Auto Shutdown", s.get("auto_shutdown")),
         line("Activities That Keep the Box On", s.get("keep_on_activities")),
         "",
@@ -98,4 +100,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["choose"]:
+        import rooms
+        rooms.choose()
+    else:
+        main()

@@ -78,7 +78,7 @@ It also has Unwatched, In Progress, Top Rated and Random Movies playlists with U
 
 ### Harmony Helper
 
-For a Kodi box used with a Logitech Harmony Hub and Home Assistant. Shuts the box down when the Harmony moves to something else, and keeps the hub's Bluetooth keyboard link connected. It's off until you switch on **Use Harmony Helper on This Box** in its settings. Fill in your own Home Assistant address, token and Harmony entity there too. Every profile on the box uses the same ones, and they stay on your box.
+For a Kodi box used with a Logitech Harmony Hub and Home Assistant. Shuts the box down when the Harmony moves to something else, and keeps the hub's Bluetooth keyboard link connected. It can go on every box, and does nothing until you press **Choose This Room's Harmony** in its settings. That asks for your Home Assistant address and token, lists the Harmony Hubs it finds there, and asks which activities use the box. Each room has its own status sensor in Home Assistant. Auto shutdown can stay off: the Bluetooth link is kept connected either way. Every profile on the box uses the same ones, and they stay on your box.
 
 ## Changing an Add-On
 

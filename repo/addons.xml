@@ -77,6 +77,25 @@
     </assets>
   </extension>
 </addon>
+<addon id="script.quickswitch.newbox" name="New Box Starter" version="1.0.1" provider-name="QuickSwitchLK">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.python.script" library="default.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Puts the skin and all its add-ons on a fresh Kodi box, in the right order.</summary>
+    <description lang="en_GB">For a fresh box with Kodi 22. It installs Arctic Fuse 2 version 2.12.12 by jurialmunkey and everything it uses, switches to the skin and opens Set Up a New Box in Kodi Mods.[CR][CR]First, in Settings, System, Add-ons: switch on Unknown Sources, and set Update Official Add-ons From to Any Repositories.[CR][CR]If something can't be installed it stops and says which one. Open it again to carry on from there.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <source>https://github.com/QuickSwitchLK/kodi-mods</source>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+    <news>1.0.1 - Harmony Helper goes on every box, switched off until it's set up for that room, so there's no question about it any more.</news>
+  </extension>
+</addon>
 <addon id="script.quickswitch.newbox" name="New Box Starter" version="1.0.0" provider-name="QuickSwitchLK">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
@@ -94,6 +113,31 @@
       <icon>icon.png</icon>
     </assets>
     <news>1.0.0 - First version.</news>
+  </extension>
+</addon>
+<addon id="service.quickswitch.harmonyhelper"
+       name="Harmony Helper"
+       version="2.4.0"
+       provider-name="QuickSwitchLK">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <!-- The background service: auto shutdown, Bluetooth Watch, reporting to Home Assistant. -->
+  <extension point="xbmc.service" library="service.py" start="login"/>
+  <!-- The status screen: Add-ons › Program Add-ons › Harmony Helper. -->
+  <extension point="xbmc.python.script" library="status.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Shuts this Kodi box down when the Harmony moves off Kodi, and keeps the Harmony's Bluetooth link alive.</summary>
+    <description lang="en_GB">Off until you set it up: press Choose This Room's Harmony in its settings, and it finds the hubs in Home Assistant for you. Each box follows its own room's Harmony. If an older version of this add-on is installed, it copies that one's settings on first start and switches it off. Asks Home Assistant which Harmony activity is running. If it isn't one that uses this box for the grace period, it stops anything playing and shuts the box down. It only ever turns the box off, never on, and does nothing if Home Assistant can't be reached. While Watch KODI is on, it keeps the Harmony Hub's Bluetooth keyboard link connected. Open it from the Program Add-ons menu for a full status screen.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <source>https://github.com/QuickSwitchLK/kodi-mods</source>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+    <news>2.4.0 - For any room: Choose This Room's Harmony finds your hubs in Home Assistant and sets this box up. Each room has its own status sensor, and Bluetooth is kept connected with auto shutdown off too.</news>
   </extension>
 </addon>
 <addon id="service.quickswitch.harmonyhelper"
