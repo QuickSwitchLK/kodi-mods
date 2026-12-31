@@ -39,7 +39,7 @@ WITH_SKIN = ("script.skinvariables", "script.texturemaker", "plugin.video.themov
              "resource.images.studios.coloured", "resource.font.robotocjksc")
 WITH_PACK = (SKIN, WAVES, MODS, "plugin.video.quickswitch.ufcevents", "plugin.video.quickswitch.multimedia", "service.mdblist-scrobbler",
              "script.artistslideshow", "service.upnext", "plugin.program.autocompletion", "weather.ozweather", "plugin.video.youtube",
-             "resource.images.weatherfanart.multi", "resource.images.moviecountryicons.maps", "resource.images.studios.white")
+             "resource.images.weatherfanart.multi", "resource.images.moviecountryicons.maps", "resource.images.studios.white", HARMONY)
 
 
 class Stop(Exception):
@@ -180,13 +180,11 @@ def run():
         if addons().get(SKIN) != SKIN_VERSION:
             raise Stop("Arctic Fuse 2 is version {}, and Kodi Mods needs {}. Don't go on until Kodi Mods has been updated for it.".format(
                 addons().get(SKIN), SKIN_VERSION))
+        install(HARMONY)  # it comes with the pack, unless an older pack was already on. It does nothing until it's set up
         missing = [i for i in WITH_SKIN + WITH_PACK if i not in addons()]
         if missing:
             raise Stop("Not on this box, or switched off: {}.".format(names(missing)))
         bar.update(90, TITLE, "Nearly done")
-        if HARMONY not in addons() and xbmcgui.Dialog().yesno(
-                TITLE, "Does this box use a Harmony remote with Home Assistant?[CR]Only one box should.", nolabel="No", yeslabel="Yes", defaultbutton=xbmcgui.DLG_YESNO_NO_BTN):
-            install(HARMONY)
         let_kodi_mods_finish()
     finally:
         bar.close()

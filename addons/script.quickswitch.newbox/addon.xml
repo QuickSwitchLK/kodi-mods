@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="script.quickswitch.newbox" name="New Box Starter" version="1.0.0" provider-name="QuickSwitchLK">
+<addon id="script.quickswitch.newbox" name="New Box Starter" version="1.0.1" provider-name="QuickSwitchLK">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -15,6 +15,6 @@
     <assets>
       <icon>icon.png</icon>
     </assets>
-    <news>1.0.0 - First version.</news>
+    <news>1.0.1 - Harmony Helper goes on every box, switched off until it's set up for that room, so there's no question about it any more.</news>
   </extension>
 </addon>
