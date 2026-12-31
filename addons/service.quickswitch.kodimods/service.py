@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Kodi Mods: checks the skin when Kodi starts, and again when the settings change. Also asks about a new shared setup."""
+"""Kodi Mods: checks the skin when Kodi starts, and again when the settings change. After a new setup, says how it went."""
 import threading
 
 import xbmc
@@ -41,6 +41,11 @@ if __name__ == "__main__":
             mods.log("Trailers didn't start: {!r}".format(type(e)), xbmc.LOGERROR)
         first = True
         while True:
+            try:  # before anything opens a folder on the NAS
+                import mysetup
+                mysetup.take_login_off(first)
+            except Exception as e:  # only the kind of error: the text could hold an address
+                mods.log("The shared folder's address couldn't be checked: " + type(e).__name__, xbmc.LOGERROR)
             try:
                 mods.run(monitor)
             except Exception as e:  # never take Kodi down with us
@@ -57,7 +62,7 @@ if __name__ == "__main__":
                     import mysetup
                     mysetup.at_start(monitor)
                 except Exception as e:
-                    mods.log("Looking for a new setup failed: {!r}".format(e), xbmc.LOGERROR)
+                    mods.log("Saying how the new setup went failed: {!r}".format(e), xbmc.LOGERROR)
             try:
                 if mods.Mods().on("folders") and mods.Mods().on("infolders"):
                     import infolders

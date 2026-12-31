@@ -282,14 +282,6 @@
           <default>false</default>
           <control type="toggle"/>
         </setting>
-        <setting id="tell_new" type="boolean" label="32091" help="32092">
-          <level>0</level>
-          <default>true</default>
-          <control type="toggle"/>
-          <dependencies>
-            <dependency type="visible" setting="is_master">false</dependency>
-          </dependencies>
-        </setting>
       </group>
       <group id="12" label="32093">
         <setting id="do_share" type="action" label="32094" help="32095">

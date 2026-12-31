@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+    <zorder>1002</zorder>
+    <controls>
+
+        <control type="group">
+
+            <include content="Furniture_Busy_Main">
+                <param name="minilabel" />
+                <param name="mainlabel">$INFO[Control.GetLabel(401)]</param>
+                <param name="visible_condition">!$EXP[Exp_FurnitureBusy_AnimationCond_DialogNotification]</param>
+                <param name="windowopen_condition">!$EXP[Exp_FurnitureBusy_AnimationCond_DialogNotification]</param>
+            </include>
+
+            <include content="Furniture_Busy_Base">
+                <param name="hasicon">false</param>
+            </include>
+
+            <!-- Kodi Mods: the message itself. The skin cuts a long one off, and this one scrolls -->
+            <control type="label">
+                <left>20</left>
+                <right>85</right>
+                <bottom>7</bottom>
+                <height>40</height>
+                <font>font_tiny</font>
+                <textcolor>dialog_fg_70</textcolor>
+                <aligny>center</aligny>
+                <scroll>true</scroll>
+                <scrollspeed>120</scrollspeed>
+                <label>$INFO[Control.GetLabel(402)]</label>
+            </control>
+
+            <!-- Left -->
+            <include content="Info_FooterItemIcon">
+                <param name="icon">special://skin/extras/icons/comment-dots.png</param>
+                <param name="flipped">true</param>
+                <param name="right">15</param>
+                <param name="visible">String.StartsWith(Control.GetLabel(400),Default)</param>
+                <param name="size">50</param>
+            </include>
+            <include content="Info_FooterItemIcon">
+                <param name="icon">$INFO[Control.GetLabel(400)]</param>
+                <param name="icon_colordiffuse">white</param>
+                <param name="bordersize">2</param>
+                <param name="flipped">true</param>
+                <param name="right">15</param>
+                <param name="visible">!String.StartsWith(Control.GetLabel(400),Default)</param>
+                <param name="size">50</param>
+            </include>
+        </control>
+
+        <control type="image" id="400">
+            <include>Object_Hidden_Item_Definition</include>
+        </control>
+        <control type="label" id="401">
+            <include>Object_Hidden_Item_Definition</include>
+        </control>
+        <control type="label" id="402">
+            <include>Object_Hidden_Item_Definition</include>
+        </control>
+    </controls>
+</window>

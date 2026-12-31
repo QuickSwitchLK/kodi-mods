@@ -87,7 +87,7 @@ def ask_folder():
         picked = xbmcgui.Dialog().browse(3, "Choose the Shared Folder on the NAS", "files")
         if not picked:
             return False
-        xbmcaddon.Addon(mods.ADDON_ID).setSetting("setup_folder", picked)
+        xbmcaddon.Addon(mods.ADDON_ID).setSetting("setup_folder", ms.address(picked))
         mods.Mods().save_shared()
     return True
 
@@ -270,6 +270,7 @@ def do(say):
                     ms.box_name(), name, " and ".join(p["name"] for p in box["profiles"]),
                     "[CR]Couldn't install: {}.".format(", ".join(missed)) if missed else ""), nolabel="Cancel", yeslabel="Go Ahead"):
             return ""
+        files = ms.with_own_sign_ins(info, files)
         for p in others:
             say(50, "Making " + p["name"])
             seed(p, picked)
@@ -289,11 +290,11 @@ def do(say):
     finally:
         ms.PLANNED.clear()
     ms.write(LIST, profile_list(box))
-    ms.state(seen=info["saved"], skipped="", newbox=[p["name"] for p in box["profiles"]])
+    ms.state(newbox=[p["name"] for p in box["profiles"]])
     xbmcgui.Dialog().ok("Ready to Restart", "Everything is in place." + ms.password_note() + " Press OK to restart Kodi, and the profiles will be there when it comes back.")
     if todo:
         if not todo.go():
-            ms.state(seen="", newbox=[])
+            ms.state(newbox=[])
             raise ms.Problem("Kodi couldn't be restarted, so nothing was put in. Restart the box, then try again.")
         return ""
     restart_with_profiles()
@@ -310,7 +311,7 @@ def check(monitor):
     if went is not None:
         mods.log("Put in while Kodi was closed: {}".format(went))
         if not went["ok"]:
-            ms.state(newbox=[], seen="")
+            ms.state(newbox=[])
             xbmcgui.Dialog().ok("The Setup Didn't Go On", "Something stopped it, so this box was left as it was. The reason is in the Kodi log.[CR]You can press Set Up a New Box again.")
             return True
     quiet = 0

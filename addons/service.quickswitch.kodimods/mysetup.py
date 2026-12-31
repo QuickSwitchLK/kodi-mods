@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-Kodi Mods, Profile Sync: one box is the Master and shares its setup through a folder (on a NAS, for example). The other boxes are told when
-there's a new one, and take what they want from it. Every box keeps its own dated backups in the same folder.
+Kodi Mods, Profile Sync: one box is the Master and shares its setup through a folder (on a NAS, for example). The other boxes take
+what they want from it when somebody presses Get Setup. Nothing looks in the folder by itself. Every box keeps its own dated backups in the same folder.
 
   <the folder>/
     <box name> (Master)/
@@ -67,6 +67,9 @@ LOGINS = (
     re.compile(r"(?i)\b((?:smb|nfs|s?ftps?|https?|davs?)%3a%2f%2f)(?:(?!%2f)[^\s\"'<>/@])*?%40"),
     re.compile(r"(?i)\b((?:smb|nfs|s?ftps?|https?|davs?)%253a%252f%252f)(?:(?!%252f)[^\s\"'<>/@])*?%2540"),
 )
+
+
+IN_ADDRESS = re.compile(r"^([a-z]+://)[^/]*@", re.I)
 
 
 class Problem(Exception):
@@ -177,12 +180,59 @@ def sign_ins(data):
     return {(p.findtext("from") or "").rstrip("/").lower(): p.findtext("to") or "" for p in tree.findall("path")}
 
 
+def with_own_sign_ins(info, files):
+    """The Master's saved sign-ins are added to what each profile here already has. The same folder in both: the Master's counts, and
+    they go last, because Kodi uses the last one for the rest of that NAS. A profile only ever gets its own from the Master."""
+    here, files = profiles(), dict(files)
+    for name, sub in info["profiles"].items():
+        place = SOURCES + sub + "/passwords.xml"
+        own = read(here[name] + "passwords.xml") if name in here and place in files else None
+        if own:
+            try:
+                theirs, mine = ET.fromstring(files[place]), ET.fromstring(own)
+            except ET.ParseError:
+                continue
+            known = sign_ins(files[place])
+            extra = [p for p in mine.findall("path") if (p.findtext("from") or "").rstrip("/").lower() not in known]
+            for i, p in enumerate(extra):
+                theirs.insert(i, p)
+            files[place] = ET.tostring(theirs, encoding="utf-8")
+    return files
+
+
+def refused():
+    """The folders this profile has a sign-in saved for that won't open, by name. Asking if a folder is there never changes the sign-in Kodi uses."""
+    try:
+        saved = [p.findtext("from") or "" for p in ET.fromstring(read("special://profile/passwords.xml") or b"<passwords/>").findall("path")]
+    except ET.ParseError:
+        return []
+    shut = []
+    for path in saved:
+        path = no_logins(path).rstrip("/")
+        name = path.rsplit("/", 1)[-1]
+        if path.count("/") > 2 and name not in shut and not xbmcvfs.exists(path + "/"):
+            shut.append(name)
+    return shut
+
+
+def refused_note(shut):
+    return "{} can't open: {}.[CR]The sign-in saved for it is wrong, or the NAS doesn't have that folder.".format(
+        xbmc.getInfoLabel("System.ProfileName"), ", ".join(shut)) if shut else ""
+
+
+def has_sign_in(path):
+    """Is there a sign-in saved in this profile for this address?"""
+    share = "/".join(path.split("/")[:4]).lower()
+    return share in sign_ins(read("special://profile/passwords.xml"))
+
+
 def cant_open(path):
     me, others = xbmc.getInfoLabel("System.ProfileName"), list(profiles())
     if "://" not in path or path.startswith("special:") or len(others) < 2:
         return "Can't open the folder. Check it's there and that Kodi can sign in to it:[CR]{}".format(no_logins(path))
     others = [n for n in others if n != me]
-    return ("{0} can't open the folder. Each profile keeps its own NAS sign-ins, and this one's is missing or wrong.[CR]"
+    return ("{0} can't open the shared folder. Each profile keeps its own NAS sign-ins, and " + (
+        "the one saved here was refused" if has_sign_in(path) else "this one has none saved for that address") + ".[CR]"
             "Run Get Setup from {1} with Sources and Passwords ticked, and it's put right in {0} too. If {1} can't open it either, check the NAS is on.[CR]{2}").format(
                 me, " or ".join(others), no_logins(path))
 
@@ -193,10 +243,28 @@ def counted(say, start, end, text, i, total):
         say(start + (end - start) * i // max(total, 1), "{} {} of {}".format(text, i + 1, total))
 
 
+def address(path):
+    """The shared folder's address, without a login. Kodi remembers a login that's inside an address and uses it for everything else on that
+    NAS, even when it's wrong, so ours never has one. Kodi's own saved sign-ins open the folder."""
+    path = path.replace("\\", "/")
+    return IN_ADDRESS.sub(r"\1", "smb:" + path if path.startswith("//") else path)
+
+
+def take_login_off(say=True):
+    """Before anything opens the folder: save its address again without a login. The log only says if there was one."""
+    have = setting("setup_folder")
+    if not have:
+        return
+    found = IN_ADDRESS.match(have.replace("\\", "/")) or IN_ADDRESS.match("smb:" + have.replace("\\", "/"))
+    if found:
+        xbmcaddon.Addon(mods.ADDON_ID).setSetting("setup_folder", address(have))
+        mods.Mods().save_shared()
+    if found or say:
+        mods.log("The shared folder's address had a login in it: {}".format("yes, removed" if found else "no"))
+
+
 def root():
-    path = setting("setup_folder").replace("\\", "/")
-    if path.startswith("//"):
-        path = "smb:" + path
+    path = address(setting("setup_folder"))
     if not path:
         raise Problem("Choose the folder first: Kodi Mods settings, Profile Sync, Shared Folder on the NAS.")
     path = path.rstrip("/") + "/"
@@ -206,7 +274,7 @@ def root():
 
 
 def state(**changes):
-    """What this box remembers: its id, the last shared setup it took or skipped, and the ticks."""
+    """What this box remembers: its id, and the ticks."""
     now = load_json(DATA + "mysetup.json")
     if changes or not now.get("id"):
         now.setdefault("id", uuid.uuid4().hex)
@@ -666,17 +734,20 @@ def in_words(info, found, missing):
     return "[CR][CR]".join(lines)
 
 
-NEW_SETUP = "The New Setup Is On, and It Matches the Master"
+NEW_SETUP = "The New Setup Is On and Matches"
 
 
 def still_unlike():
-    """After a setup went on: whether anything didn't take. The details go in the log."""
+    """After a setup went on: whether anything didn't take, or None if the folder couldn't be opened to look. The details go in the log."""
     try:
         folder, _ = master()
+        if not folder:
+            return None
         info, files = load(folder + SHARED)
         found = unlike(info, files)
-    except (Problem, TypeError):
-        return False
+    except Problem as e:
+        mods.log("Couldn't check the new setup: {}".format(str(e).replace("[CR]", " ")), xbmc.LOGWARNING)
+        return None
     if found:
         mods.log("Didn't match after the setup went on: {}".format(no_logins(json.dumps(found))), xbmc.LOGWARNING)
     return bool(found)
@@ -685,7 +756,13 @@ def still_unlike():
 def do_check(say):
     if is_master():
         raise Problem("This box is the Master. Run this on one of the others.")
-    folder, name = master()
+    say(2, "Trying the Saved Sign-Ins")
+    shut = refused()
+    mods.log("Saved sign-ins that were refused: {}".format(", ".join(shut) or "none"))
+    try:
+        folder, name = master()
+    except Problem as e:
+        raise Problem("[CR]".join(t for t in (str(e), refused_note(shut)) if t))
     if not folder:
         raise Problem("There's no shared setup yet. On the Master, press Share My Setup.")
     say(5, "Reading")
@@ -693,10 +770,11 @@ def do_check(say):
     say(75, "Comparing")
     found, missing = unlike(info, files), not_here(info, files)
     mods.log("Not the same as the Master: {}. Not installed: {}".format({k: {p: len(w) for p, w in v.items()} for k, v in found.items()}, missing))
-    if not found and not missing:
+    if not found and not missing and not shut:
         return "Everything on this box matches the setup {} shared on {}.".format(name, nice(info["saved"]))
     say(100, "Done")
-    xbmcgui.Dialog().textviewer("Compared with {}, Shared {}".format(name, nice(info["saved"])), in_words(info, found, missing))
+    xbmcgui.Dialog().textviewer("Compared with {}, Shared {}".format(name, nice(info["saved"])), "[CR][CR]".join(
+        t for t in ("[B]Refused by the NAS[/B][CR]" + refused_note(shut) if shut else "", in_words(info, found, missing)) if t))
     return ""
 
 
@@ -1095,15 +1173,9 @@ def do_get(say):
                 len(picked), "" if len(picked) == 1 else "s", "[CR]" + notes if notes else ""), nolabel="Cancel", yeslabel="Go Ahead"):
         return ""
     back_up(mine, "Before New Setup", say, 20, 55)
-    short = NEW_SETUP
-    seen = state()
-    state(seen=info["saved"], skipped="")
-    try:
-        if not close_and_put_on(info, files, picked, say, "The setup from {} is ready on this box.".format(name), short):
-            return ""
-    except Exception:
-        state(seen=seen.get("seen", ""), skipped=seen.get("skipped", ""))
-        raise
+    files = with_own_sign_ins(info, files)
+    if not close_and_put_on(info, files, picked, say, "The setup from {} is ready on this box.".format(name), NEW_SETUP):
+        return ""
     restart = put_on(info, files, picked, say)
     return finish("This box now has the setup from {}, shared {}.".format(name, nice(info["saved"])), "The New Setup Is On", restart,
                   "The new setup from {} is on this box.".format(name))
@@ -1167,9 +1239,8 @@ def do_newbox(say):
 
 # --- at start ---
 def at_start(monitor):
-    """After a restart, say what was done. On the other boxes, ask about a new shared setup, once per start of Kodi."""
+    """After a restart, say what was done. The shared folder is only opened if a setup has just gone on, never at an ordinary start."""
     import newbox
-    home = xbmcgui.Window(10000)
     if newbox.check(monitor):
         return
     import offline
@@ -1177,40 +1248,18 @@ def at_start(monitor):
     if went is not None:
         mods.log("Put in while Kodi was closed: {}".format(went))
         if not went["ok"]:
-            state(tell="", seen="")
+            state(tell="")
             xbmcgui.Dialog().ok("The Setup Didn't Go On", "Something stopped it, so this box was left as it was. The reason is in the Kodi log.[CR]You can try again from Kodi Mods, Profile Sync.")
             return
-    if went is not None and tell == NEW_SETUP and still_unlike():
-        tell = "It's on, but some things don't match. Use Check Against the Master"
+    if went is not None and tell == NEW_SETUP:
+        wrong = still_unlike()
+        if wrong is None:
+            tell = "The New Setup Is On, but the Shared Folder Didn't Open to Check It"
+        elif wrong:
+            tell = "The New Setup Is On, but Some Things Don't Match"
     if tell:
         state(tell="")
         xbmcgui.Dialog().notification("Kodi Mods", tell, xbmcaddon.Addon(mods.ADDON_ID).getAddonInfo("icon"), 8000)
-    if is_master() or not setting("setup_folder") or setting("tell_new") == "false" or home.getProperty("KodiMods.Asked"):
-        return
-    home.setProperty("KodiMods.Asked", "true")
-    try:
-        folder, name = master()
-    except Problem:
-        return  # the folder can't be reached: say nothing, the button will explain
-    saved = load_json(folder + SHARED + INFO).get("saved") if folder else ""
-    known = state()
-    if not saved or saved in (known.get("seen"), known.get("skipped")):
-        return
-    quiet = 0
-    while quiet < 4:
-        if monitor.waitForAbort(1):
-            return
-        quiet = 0 if mods.busy() else quiet + 1
-    if xbmc.getSkinDir() != SKIN:
-        xbmcgui.Dialog().ok("New Setup from " + name, "{} needs the Arctic Fuse 2 skin first. Choose it in Settings, Interface, Skin.[CR]"
-                            "Then use Get Setup in Kodi Mods.".format(xbmc.getInfoLabel("System.ProfileName")))
-        return
-    answer = xbmcgui.Dialog().yesnocustom("New Setup from " + name, "{} shared a new setup on {}.[CR]Do you want to use it on this box?".format(name, nice(saved)),
-                                          customlabel="Skip It", nolabel="Not Now", yeslabel="Use It")
-    if answer == 1:
-        run("get")
-    elif answer == 2:
-        state(skipped=saved)
 
 
 ACTIONS = {"share": ("Share My Setup", do_share), "get": ("Get Setup from the Master", do_get),

@@ -1,5 +1,15 @@
 # Changelog
 
+## Kodi Mods 1.21.1 – 31 Dec 2026
+
+- **Permission Denied after a start:** if the shared folder's address in Profile Sync had a login written inside it, Kodi used that login for the whole NAS, right or wrong, until the next profile switch. The login is now taken off the address, and Kodi's own saved sign-ins open the folder. The log says yes or no to whether there was one.
+- **Ask When There's a New Setup is gone.** Nothing opens the shared folder at an ordinary start any more. Press Get Setup or Check when you want them.
+- **Check Against the Master** tries every sign-in saved in the profile first, and names the folders that are refused.
+- After a new setup, it no longer says everything matches when the shared folder couldn't be opened to look.
+- **Get Setup** adds the Master's saved sign-ins to the ones on this box. It used to replace them, so one that only this box had was lost.
+- **Trailers:** a trailer the NAS was too slow to find is looked for again after a minute, not only after a restart.
+- **Pop-up messages:** a long one scrolls. It comes with Small Please Wait Box.
+
 ## Kodi Mods 1.21.0, UFC Events 1.0.2 – 31 Dec 2026
 
 - **Fast Profile Switching:** Kodi stops the add-ons one at a time when a profile switches, and keeps the screen locked while it waits. An add-on that was asking about the screen couldn't stop, so Kodi waited the full five seconds for each one. Kodi Mods now makes it let go of the screen for a moment. It helps every add-on, not only ours, and comes with Say When Profiles Are Loading.

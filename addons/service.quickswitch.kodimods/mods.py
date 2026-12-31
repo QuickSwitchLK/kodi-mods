@@ -30,7 +30,7 @@ TWO_WAY_FILES = tuple(os.path.join(*small.FILE.split("/")) for small, _, _ in TW
 SIZED = ("Includes_KodiMods.xml", "skinviewtypes.json")
 SHARED = ("mod_pin", "mod_loading", "mod_smallbox", "mod_letters", "mod_wall", "mod_folders", "mod_infolders", "mod_weather", "mod_favourites", "mod_mouse", "mod_skiplogo", "mod_trickplay", "trickplay_size", "mod_trailers", "trailer_wait", "trailer_size", "trailer_edge", "trailer_info_size",
           "trailer_info_place", "trailer_fade", "posters_across", "notify", "setup_folder", "box_name",
-          "is_master", "tell_new")
+          "is_master")
 # space across, space down, poster width, poster height
 # space down stays at 350, the same as the skin's own Wall Poster view: exactly two rows, with no slice of a third underneath
 WALL_SIZES = {"7": ("257.14", 350, 203, 290), "8": (225, 350, 186, 266), "9": (200, 350, 176, 251)}

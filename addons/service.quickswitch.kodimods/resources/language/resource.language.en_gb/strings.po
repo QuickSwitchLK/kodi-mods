@@ -367,14 +367,6 @@ msgctxt "#32090"
 msgid "Switch this on for the one box you make your changes on. The other boxes copy from it."
 msgstr ""
 
-msgctxt "#32091"
-msgid "Ask When There's a New Setup"
-msgstr ""
-
-msgctxt "#32092"
-msgid "Asks you at the start when the Master has shared something new."
-msgstr ""
-
 msgctxt "#32093"
 msgid "Share and Copy"
 msgstr ""

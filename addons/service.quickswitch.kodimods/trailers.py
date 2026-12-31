@@ -36,6 +36,7 @@ FADES = ("500", "1000", "1800")
 SETTLE = 3  # seconds a TV can need to change back after a movie
 HOLD = 1.0  # seconds the last picture stays
 LAST = .65  # Kodi closes a video about a third of a second before its end, so the last picture has to be caught just before that
+AGAIN = 60  # seconds before looking again for a trailer that wasn't there: the NAS may only have been slow
 MENU = "300"
 SPOTLIGHT = "301"  # the big moving one at the top, not a row
 BARS = (0, 2, 3, 6, 10, 12, 13, 15)  # the ones in the skin file
@@ -138,7 +139,8 @@ class Trailers(threading.Thread):
         self.at = None           # where it was started: (place, movie)
         self.now, self.since = None, 0  # where you are, and since when
         self.done = {}           # place -> the movie that has had its turn there
-        self.known = {}          # movie -> its trailer file, or ""
+        self.known = {}          # movie -> its trailer file
+        self.none = {}           # movie -> when it last had no trailer that could be found
         self.row = self.last_row = self.last = None  # the row you're on, and the last movie you were on there
         self.mine = ""           # the last trailer we started
         self.watched, self.stopped = None, 0  # the movie somebody was watching, and when it stopped
@@ -186,7 +188,7 @@ class Trailers(threading.Thread):
         return "home", movie if kind == "movie" and movie.isdigit() and int(movie) > 0 else None
 
     def trailer(self, place, movie):
-        if movie not in self.known:
+        if movie not in self.known and time.time() - self.none.get(movie, -AGAIN) >= AGAIN:
             if place == "info":
                 named, video = (self.home.getProperty("KodiMods.Info." + n) for n in ("Trailer", "File"))
             else:
@@ -195,8 +197,14 @@ class Trailers(threading.Thread):
             found = [p for p in ([named] if is_file(named) else []) + beside(video) if xbmcvfs.exists(p)]
             if len(self.known) > 500:
                 self.known.clear()
-            self.known[movie] = found[0] if found else ""
-        return self.known[movie]
+            if len(self.none) > 500:
+                self.none.clear()
+            if found:
+                self.known[movie] = found[0]
+                self.none.pop(movie, None)
+            else:
+                self.none[movie] = time.time()
+        return self.known.get(movie, "")
 
     # --- playing
     def ours(self):
