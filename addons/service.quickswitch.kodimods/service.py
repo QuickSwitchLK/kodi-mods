@@ -11,9 +11,17 @@ class Monitor(xbmc.Monitor):
     def __init__(self):
         super(Monitor, self).__init__()
         self.changed = threading.Event()
+        self.library = threading.Event()  # movies may have come or gone
+        self.library.set()
 
     def onSettingsChanged(self):
         self.changed.set()
+
+    def onScanFinished(self, library):
+        if library == "video":
+            self.library.set()
+
+    onCleanFinished = onScanFinished
 
 
 if __name__ == "__main__":
@@ -71,6 +79,13 @@ if __name__ == "__main__":
                 mods.log("Copying pictures into folders failed: " + type(e).__name__, xbmc.LOGERROR)
             seen = mods.sources_saved()
             while not monitor.changed.is_set():
+                if monitor.library.is_set():
+                    monitor.library.clear()
+                    try:
+                        import kids
+                        kids.refresh(monitor)
+                    except Exception as e:
+                        mods.log("Kids Collections couldn't be brought up to date: " + type(e).__name__, xbmc.LOGERROR)
                 if monitor.waitForAbort(2):
                     raise SystemExit
                 now = mods.sources_saved()
