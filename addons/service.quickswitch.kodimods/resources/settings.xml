@@ -18,6 +18,11 @@
           <default>true</default>
           <control type="toggle"/>
         </setting>
+        <setting id="mod_private" type="boolean" label="32107" help="32108">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
       </group>
       <group id="2" label="32010">
         <setting id="mod_loading" type="boolean" label="32011" help="32012">

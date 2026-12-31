@@ -13,6 +13,8 @@ import os
 import re
 import sqlite3
 import subprocess
+import urllib.error
+import urllib.request
 import xml.etree.ElementTree as ET
 
 import xbmc
@@ -82,9 +84,16 @@ def added_by_hand():
 
 
 # --- on the new box ---
-def ask_folder():
+def ask_folder(say):
     if not ms.setting("setup_folder"):
-        picked = xbmcgui.Dialog().browse(3, "Choose the Shared Folder on the NAS", "files")
+        import nas
+        which = 0
+        if nas.network_places() and not ms.state().get("newbox_nas"):
+            which = xbmcgui.Dialog().select("Where's the Shared Folder?", ["Choose from the Places on This Box", "Sign In to the NAS"])
+            if which < 0:
+                return False
+            which = 1 - which
+        picked = xbmcgui.Dialog().browse(3, "Choose the Shared Folder on the NAS", "files") if which else nas.find(say)
         if not picked:
             return False
         xbmcaddon.Addon(mods.ADDON_ID).setSetting("setup_folder", ms.address(picked))
@@ -119,8 +128,65 @@ def check_versions(info, name):
             skin, name, info["skin"]), nolabel="Stop", yeslabel="Carry On")
 
 
+def downloads(ids):
+    """Where Kodi would fetch each add-on from, out of its own list of what the repositories hold."""
+    found = {}
+    for name in ms.files_in("special://database/"):
+        if re.match(r"Addons\d+\.db$", name):
+            db = sqlite3.connect(xbmcvfs.translatePath("special://database/" + name))
+            try:
+                for i in ids:
+                    for (data,) in db.execute("SELECT metadata FROM addons WHERE addonID = ?", (i,)):
+                        found.setdefault(i, []).append(json.loads(data).get("path") or "")
+            except (sqlite3.Error, ValueError) as e:
+                mods.log("Kodi's list of add-ons couldn't be read: {}".format(type(e).__name__), xbmc.LOGWARNING)
+                return None
+            finally:
+                db.close()
+    return found
+
+
+def gone(address):
+    """True only if the site says the file isn't there. Any other trouble may pass, so Kodi gets to try."""
+    if not address.startswith("http"):
+        return False
+    try:
+        urllib.request.urlopen(urllib.request.Request(address.split("|")[0], method="HEAD", headers={"User-Agent": "Kodi"}), timeout=10).close()
+    except urllib.error.HTTPError as e:
+        return e.code in (404, 410)
+    except Exception:
+        pass
+    return False
+
+
+def cant_get(ids, final):
+    """The add-ons this box can't get, and why. final: every repository is on, so one that isn't listed anywhere never will be."""
+    where = downloads(ids)
+    if where is None:
+        return {}
+    out = {}
+    for i in ids:
+        if i not in where:
+            if final:
+                out[i] = "no repository on this box has it"
+        elif all(gone(a) for a in where[i]):
+            out[i] = "its download is gone"
+    return out
+
+
+def read_repositories():
+    """Opening a repository makes Kodi fetch its list, if it hasn't yet."""
+    for i in ms.installed():
+        if i.startswith("repository."):
+            xbmcvfs.listdir("addons://{}/".format(i))
+
+
+def in_words(missed):
+    return ", ".join("{} ({})".format(n, why) for n, why in sorted(missed.items(), key=lambda m: m[0].lower()))
+
+
 def install(info, say):
-    """Offer the add-ons this box doesn't have. Returns the names of any that couldn't be installed, or None for stop."""
+    """Offer the add-ons this box doesn't have. Returns the ones it couldn't get, by name, with the reason. None for stop."""
     have = ms.installed()
     wanted = dict(info.get("chosen_addons", {}))
     for p in info["box_profiles"]["profiles"]:  # a language or weather add-on the region settings need
@@ -129,12 +195,21 @@ def install(info, say):
                 wanted.setdefault(p["region"][key], p["region"][key])
     wanted = {i: n for i, n in wanted.items() if i not in have}
     if not wanted:
-        return []
+        return {}
+    say(15, "Checking the Add-ons")
+    read_repositories()
+    missed = {wanted[i]: why for i, why in cant_get(wanted, not any(i.startswith("repository.") for i in wanted)).items()}
+    wanted = {i: n for i, n in wanted.items() if n not in missed}
+    if missed:
+        mods.log("Left out, this box can't get them: " + in_words(missed), xbmc.LOGWARNING)
+        xbmcgui.Dialog().ok("Left Out", "This box can't get: {}.[CR]Everything else carries on. They're listed again at the end.".format(in_words(missed)))
+    if not wanted:
+        return missed
     ids = sorted(wanted, key=lambda i: (not i.startswith("repository."), wanted[i].lower()))  # repositories first: others may come from them
     picked = xbmcgui.Dialog().multiselect("Which Add-ons Do You Want?", [wanted[i] for i in ids], preselect=list(range(len(ids))))
     if picked is None:
         return None
-    monitor, missed = xbmc.Monitor(), []
+    monitor = xbmc.Monitor()
     for nth, i in enumerate(picked):
         say(20 + 20 * nth // max(len(picked), 1), "Installing {} of {}".format(nth + 1, len(picked)))
         xbmc.executebuiltin("InstallAddon({})".format(ids[i]), True)
@@ -142,10 +217,12 @@ def install(info, say):
             if ids[i] in ms.installed() or monitor.waitForAbort(1):
                 break
         if ids[i] not in ms.installed():
-            missed.append(wanted[ids[i]])
+            missed[wanted[ids[i]]] = cant_get([ids[i]], True).get(ids[i], "Kodi couldn't install it")
         elif ids[i].startswith("repository."):
             xbmc.executebuiltin("UpdateAddonRepos", True)
             monitor.waitForAbort(8)
+    if missed:
+        mods.log("Not installed: " + in_words(missed), xbmc.LOGWARNING)
     return missed
 
 
@@ -242,7 +319,7 @@ def do(say):
         raise ms.Problem("This box is the Master, the one the others copy.")
     if len(ms.profiles()) > 1:
         raise ms.Problem("This box already has more than one profile, so it isn't new. Use Get Setup from the Master instead.")
-    if not ask_folder():
+    if not ask_folder(say):
         return ""
     folder, name = ms.master()
     if not folder:
@@ -268,7 +345,7 @@ def do(say):
         if not picked or not xbmcgui.Dialog().yesno(TITLE + "?", (
                 "{} will be set up like {}, with the profiles {}.{}[CR]Sound and screen stay as they are here.").format(
                     ms.box_name(), name, " and ".join(p["name"] for p in box["profiles"]),
-                    "[CR]Couldn't install: {}.".format(", ".join(missed)) if missed else ""), nolabel="Cancel", yeslabel="Go Ahead"):
+                    "[CR]Couldn't install: {}.".format(in_words(missed)) if missed else ""), nolabel="Cancel", yeslabel="Go Ahead"):
             return ""
         files = ms.with_own_sign_ins(info, files)
         for p in others:
@@ -290,7 +367,7 @@ def do(say):
     finally:
         ms.PLANNED.clear()
     ms.write(LIST, profile_list(box))
-    ms.state(newbox=[p["name"] for p in box["profiles"]])
+    ms.state(newbox=[p["name"] for p in box["profiles"]], newbox_missed=missed)
     xbmcgui.Dialog().ok("Ready to Restart", "Everything is in place." + ms.password_note() + " Press OK to restart Kodi, and the profiles will be there when it comes back.")
     if todo:
         if not todo.go():
@@ -302,9 +379,23 @@ def do(say):
 
 
 # --- after the restart ---
+def wait_for_home(monitor):
+    quiet = 0
+    while quiet < 4:
+        if monitor.waitForAbort(1):
+            return False
+        quiet = 0 if mods.busy() else quiet + 1
+    return True
+
+
 def check(monitor):
     """Say how it went, once. True if there was something to say."""
-    wanted = ms.state().get("newbox")
+    if ms.state().get("newbox_carry_on"):  # Kodi was restarted to get in to the NAS
+        ms.state(newbox_carry_on=False)
+        if wait_for_home(monitor):
+            xbmc.executebuiltin("RunScript({},newbox)".format(mods.ADDON_ID))
+        return True
+    wanted, missed = ms.state().get("newbox"), ms.state().get("newbox_missed") or {}
     if not wanted:
         return False
     went = offline.outcome()
@@ -314,16 +405,17 @@ def check(monitor):
             ms.state(newbox=[])
             xbmcgui.Dialog().ok("The Setup Didn't Go On", "Something stopped it, so this box was left as it was. The reason is in the Kodi log.[CR]You can press Set Up a New Box again.")
             return True
-    quiet = 0
-    while quiet < 4:
-        if monitor.waitForAbort(1):
-            return True
-        quiet = 0 if mods.busy() else quiet + 1
+    if not wait_for_home(monitor):
+        return True
     dialog = xbmcgui.Dialog()
     if all(n in ms.profiles() for n in wanted):
-        ms.state(newbox=[])
-        dialog.ok("This Box Is Set Up", "{} are here. Still to do by hand:[CR]1. Set your PIN: Settings, Profiles.[CR]2. Sign in to Trakt.[CR]"
-                  "3. Check sound and screen: Settings, System.".format(" and ".join(wanted)))
+        ms.state(newbox=[], newbox_missed={})
+        if missed:
+            mods.log("The new box is set up, without: " + in_words(missed), xbmc.LOGWARNING)
+        dialog.ok("This Box Is Set Up", "{} are here.{}Still to do by hand:[CR]1. Set your PIN: Settings, Profiles.[CR]"
+                  "2. Open each profile once. Never Logged On is normal until then.[CR]"
+                  "3. Sign in to Trakt.[CR]4. Check sound and screen: Settings, System.".format(
+                      " and ".join(wanted), "[CR]Not on this box: {}.[CR]".format(in_words(missed)) if missed else " "))
         return True
     if xbmcvfs.exists(LIST) and dialog.yesno("The Profiles Didn't Stick", "Kodi started before the new profiles were in place. Everything else is on this box. "
                                              "Restart and try again?", nolabel="Do It by Hand", yeslabel="Try Again"):

@@ -40,6 +40,7 @@ For **Arctic Fuse 2 version 2.12.12**. It checks the skin each time Kodi starts,
 | Folder Pictures | A neon square, background and title logo for each source in Files that has a name it knows |
 | Weather Screen | The weather filling the home screen or the Weather window: now, a moving rain radar, the next 10 hours and 7 days. Needs the OzWeather add-on |
 | Favourites Fix | Pressing Up on the search icon could open Options and then Favourites as well. Now it only opens Options |
+| Private Passwords | The skin's search suggestions sent whatever was typed on Kodi's keyboard to Google, passwords too. Now passwords are left out |
 | Logo While You Skip | The logo, or the title, at the bottom left above the seek bar while you skip through a video |
 | Trickplay Preview While You Skip | A picture of the place you're skipping to, from the Trickplay pictures Jellyfin saves next to your videos |
 | Our Own Trailers | A movie's own trailer file plays on the home rows, and in the poster's place in Information. It fades in and out. Never YouTube |
@@ -57,7 +58,7 @@ Folder Pictures also works for real folders that hold their own pictures. It cop
 2. On the box you make your changes on, switch on **This Is the Master** and press **Share My Setup**.
 3. On the others, press **Get Setup from the Master** when you want it, and tick what to take: menus, skin settings, Kodi's own settings, favourites and playlists, Kodi Mods settings, add-ons, sources and passwords, advanced settings.
 
-For a fresh box, install Arctic Fuse 2 and this add-on, set the sound and screen, then press **Set Up a New Box**. It installs the add-ons you tick, makes the profiles and puts the shared setup on. PINs, Trakt sign-ins, sound and screen are never copied.
+For a fresh box, install Arctic Fuse 2 and this add-on, set the sound and screen, then press **Set Up a New Box**. It installs the add-ons you tick, makes the profiles and puts the shared setup on. If the box has no network places yet, it asks for the NAS's name and your sign-in first. PINs, Trakt sign-ins, sound and screen are never copied.
 
 Kodi's own settings come across for each profile, except the ones that belong to a box: sound, screen, video decoding, network, names, power and locks. The Control page (Settings, Services) comes too, without the web server's password.
 

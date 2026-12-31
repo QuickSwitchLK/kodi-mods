@@ -1,5 +1,13 @@
 # Changelog
 
+## Kodi Mods 1.21.2 – 31 Dec 2026
+
+- **Set Up a New Box signs in to the NAS itself.** Kodi's folder picker for add-ons only offers places it already knows, and a fresh box has none, so there was nothing to pick. It now asks for the NAS's name, a user name and a password, tries them, and shows the folders there. The sign-in goes where Kodi keeps its own, and nowhere else.
+- **Restart Kodi**, when the sign-in is right but the NAS still says no: it sets the Windows sharing versions to 2 and 3 if they're in the way, forgets an old sign-in for that NAS, restarts, and carries on from the sign-in.
+- **Add-ons this box can't get are left out**, with the reason: the download is gone, or no repository on the box has it. The last message names them again, and so does the log.
+- **The last message** also says to open each profile once. Kodi shows Never Logged On for new profiles until then.
+- **Private Passwords**, a new switch under Fixes: Arctic Fuse 2 shows search suggestions above Kodi's keyboard, and sent whatever was typed to Google to get them, passwords included. Passwords are now left out. Suggestions still work for everything else.
+
 ## New Box Starter 1.0.0 – 31 Dec 2026
 
 - **New Box Starter**, a new add-on for a fresh box with Kodi 22. It installs Arctic Fuse 2 and everything it uses with one question, switches to the skin and opens Set Up a New Box.

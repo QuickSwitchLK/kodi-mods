@@ -422,3 +422,11 @@ msgstr ""
 msgctxt "#32106"
 msgid "Lists this box's backups and puts the one you choose back."
 msgstr ""
+
+msgctxt "#32107"
+msgid "Private Passwords"
+msgstr ""
+
+msgctxt "#32108"
+msgid "The skin sends what's typed on Kodi's keyboard to Google for search suggestions, and that included passwords. This leaves passwords out. Search suggestions still work."
+msgstr ""

@@ -28,7 +28,7 @@ TWO_WAY = ((letters, "letters", "wall"), (favourites, "favourites", "weather"), 
 TWO_WAY_FILES = tuple(os.path.join(*small.FILE.split("/")) for small, _, _ in TWO_WAY)
 # files that change with the number of posters across
 SIZED = ("Includes_KodiMods.xml", "skinviewtypes.json")
-SHARED = ("mod_pin", "mod_loading", "mod_smallbox", "mod_letters", "mod_wall", "mod_folders", "mod_infolders", "mod_weather", "mod_favourites", "mod_mouse", "mod_skiplogo", "mod_trickplay", "trickplay_size", "mod_trailers", "trailer_wait", "trailer_size", "trailer_edge", "trailer_info_size",
+SHARED = ("mod_pin", "mod_loading", "mod_smallbox", "mod_letters", "mod_wall", "mod_folders", "mod_infolders", "mod_weather", "mod_favourites", "mod_mouse", "mod_private", "mod_skiplogo", "mod_trickplay", "trickplay_size", "mod_trailers", "trailer_wait", "trailer_size", "trailer_edge", "trailer_info_size",
           "trailer_info_place", "trailer_fade", "posters_across", "notify", "setup_folder", "box_name",
           "is_master")
 # space across, space down, poster width, poster height
