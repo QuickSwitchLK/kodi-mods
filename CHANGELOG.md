@@ -1,5 +1,11 @@
 # Changelog
 
+## Kodi Mods 1.22.0 – 31 Dec 2026
+
+- **Kids Collections also shows a collection when every movie in it is rated G or PG**, whatever its genre. Before, only movies tagged Family counted. One movie with a higher rating, or no rating, still keeps a collection like that out.
+- **It keeps itself up to date:** Kodi Mods works the list out again when Kodi starts and after the library is updated or cleaned. The rows already on Family Hub change by themselves, so there's no button to press.
+- In a collection that shows, every G or PG movie shows now, not only the ones tagged Family. Movies with a higher rating stay hidden.
+
 ## Kodi Mods 1.21.2 – 31 Dec 2026
 
 - **Set Up a New Box signs in to the NAS itself.** Kodi's folder picker for add-ons only offers places it already knows, and a fresh box has none, so there was nothing to pick. It now asks for the NAS's name, a user name and a password, tries them, and shows the folders there. The sign-in goes where Kodi keeps its own, and nowhere else.

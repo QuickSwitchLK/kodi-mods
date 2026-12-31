@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Kids Collections: adds two rows to the Family Hub page of this profile's menu, collections of Family movies rated G or PG and the movies in the one you're on."""
+"""Kids Collections: adds two rows to the Family Hub page of this profile's menu, collections for the kids and the movies in the one you're on.
+
+A collection is in when it has Family movies rated G or PG, or when every movie in it is rated G or PG, whatever its genre. A movie with
+a higher rating, or none, never shows. A smart playlist can't say "every movie in the collection", so refresh() works out which ones they are
+and writes their names in the playlist. It does that when Kodi starts and after the library is updated or cleaned."""
 import json
 import os
 import shutil
 import time
-from collections import Counter
 from xml.etree import ElementTree
 
 import xbmc
@@ -32,21 +35,59 @@ def ask_kodi(method, **params):
         return {}
 
 
+def playlist():
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "resources", "playlists", "KidsCollections.xsp")
+
+
 def ratings():
     """The ratings that count, straight from the playlist, so there's only one list of them."""
-    tree = ElementTree.parse(os.path.join(os.path.dirname(os.path.abspath(__file__)), "resources", "playlists", "KidsCollections.xsp"))
+    tree = ElementTree.parse(playlist())
     return {v.text.lower() for v in tree.findall("rule[@field='mpaarating']/value")}
 
 
-def counts():
-    """How many collections the row has, and how many Family movies in collections have no rating, so are left out."""
-    movies = ask_kodi("VideoLibrary.GetMovies", properties=["mpaa", "setid"], filter={"field": "genre", "operator": "is", "value": "Family"}).get("movies") or []
-    movies = [(m["setid"], (m.get("mpaa") or "").strip().lower()) for m in movies if m.get("setid")]
-    good = ratings()
-    sizes = Counter(s for s, rating in movies if rating in good)
+def find():
+    """The names of the collections that belong in the row, and how many Family movies in collections have no rating. None if Kodi has no answer."""
+    movies = ask_kodi("VideoLibrary.GetMovies", properties=["mpaa", "genre", "set", "setid"]).get("movies")
+    if not movies:
+        return None  # nothing there, or the library can't be reached just now
+    good, sets, unrated = ratings(), {}, 0
+    for m in movies:
+        if m.get("setid"):
+            rating, family = (m.get("mpaa") or "").strip().lower(), "family" in [g.lower() for g in m.get("genre") or []]
+            sets.setdefault(m["set"], []).append((rating in good, family))
+            unrated += family and not rating
     # Kodi leaves out a collection with only one movie in it, unless its own setting says otherwise
     least = 1 if ask_kodi("Settings.GetSettingValue", setting="videolibrary.groupsingleitemsets").get("value") else 2
-    return len([1 for n in sizes.values() if n >= least]), len([1 for _, rating in movies if not rating])
+    names = [name for name, films in sets.items() if len(films) >= least
+             and (all(ok for ok, _ in films) or sum(ok and family for ok, family in films) >= least)]
+    return sorted(names), unrated
+
+
+def save(names):
+    """Put these collections in the playlist. With none, it goes back to asking for Family movies. True if that changed it."""
+    tree = ElementTree.parse(playlist())
+    rule = next(r for r in tree.findall("rule") if r.get("field") in ("genre", "set"))
+    before = rule.get("field"), [v.text for v in rule.findall("value")]
+    after = ("set", names) if names else ("genre", ["Family"])
+    if before == after:
+        return False
+    for value in rule.findall("value"):
+        rule.remove(value)
+    rule.set("field", after[0])
+    for name in after[1]:
+        ElementTree.SubElement(rule, "value").text = name
+    mods.write(playlist(), ElementTree.tostring(tree.getroot(), encoding="utf-8", xml_declaration=True))
+    return True
+
+
+def refresh(monitor):
+    """Bring the row up to date, in a profile that has it."""
+    if xbmc.getSkinDir() != SKIN or LIST.encode() not in (mods.read(menu_file()) or b""):
+        return
+    found = find()
+    if found and save(found[0]):
+        mods.log("Kids Collections: {} collections now".format(len(found[0])))
+        mods.reload_skin(monitor, False)
 
 
 def said(collections, unrated):
@@ -102,8 +143,12 @@ def run():
     after = with_rows(json.loads(json.dumps(before)))
     if after is None:
         return box.ok("Kids Collections", "This profile's menu has no {}. Switch to the profile that has it and try again.".format(PAGE))
-    info = said(*counts())
+    names, unrated = find() or ([], 0)
+    changed = save(names)
+    info = said(len(names), unrated)
     if after == before:
+        if changed:
+            show_menu()
         return box.ok("Kids Collections", "The rows are already on {}. {}".format(PAGE, info))
     if not box.yesno("Kids Collections", "Add Kids Collections to {}? {}".format(PAGE, info), yeslabel="OK", nolabel="Cancel"):
         return None

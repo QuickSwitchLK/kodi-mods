@@ -120,7 +120,7 @@ msgid "Add Kids Collections to Family Hub"
 msgstr ""
 
 msgctxt "#32029"
-msgid "Adds two rows to the Family Hub page: collections of Family movies rated G or PG, and the movies in the one you are on. It only works in the profile that has a Family Hub, and it asks first."
+msgid "Adds two rows to the Family Hub page: collections of Family movies rated G or PG, collections where every movie is G or PG, and the movies in the one you are on. It only works in the profile that has a Family Hub, and it asks first."
 msgstr ""
 
 msgctxt "#32030"
