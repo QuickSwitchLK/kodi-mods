@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="repository.quickswitch.newbox" name="New Box Repository" version="1.0.0" provider-name="QuickSwitchLK">
+  <extension point="xbmc.addon.repository" name="New Box Repository">
+    <dir>
+      <info compressed="false">https://raw.githubusercontent.com/QuickSwitchLK/kodi-mods/main/newbox/addons.xml</info>
+      <checksum>https://raw.githubusercontent.com/QuickSwitchLK/kodi-mods/main/newbox/addons.xml.md5</checksum>
+      <datadir zip="true">https://raw.githubusercontent.com/QuickSwitchLK/kodi-mods/main/newbox/</datadir>
+      <hashes>false</hashes>
+    </dir>
+    <dir>
+      <info compressed="false">https://raw.githubusercontent.com/QuickSwitchLK/kodi-mods/main/repo/addons.xml</info>
+      <checksum>https://raw.githubusercontent.com/QuickSwitchLK/kodi-mods/main/repo/addons.xml.md5</checksum>
+      <datadir zip="true">https://raw.githubusercontent.com/QuickSwitchLK/kodi-mods/main/repo/</datadir>
+      <hashes>false</hashes>
+    </dir>
+    <dir>
+      <info compressed="false">https://raw.githubusercontent.com/jurialmunkey/repository.jurialmunkey/master/repo/zips/addons.xml</info>
+      <checksum>https://raw.githubusercontent.com/jurialmunkey/repository.jurialmunkey/master/repo/zips/addons.xml.md5</checksum>
+      <datadir zip="true">https://raw.githubusercontent.com/jurialmunkey/repository.jurialmunkey/master/repo/zips/</datadir>
+      <hashes>false</hashes>
+    </dir>
+    <dir>
+      <info compressed="false">https://raw.githubusercontent.com/QuickSwitchLK/kodi-mods/arctic-fuse-2/addons.xml</info>
+      <checksum>https://raw.githubusercontent.com/QuickSwitchLK/kodi-mods/arctic-fuse-2/addons.xml.md5</checksum>
+      <datadir zip="true">https://raw.githubusercontent.com/QuickSwitchLK/kodi-mods/arctic-fuse-2/</datadir>
+      <hashes>false</hashes>
+    </dir>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Where New Box Starter gets everything from.</summary>
+    <description lang="en_GB">Points at the QuickSwitchLK add-ons, an unchanged copy of Arctic Fuse 2 version 2.12.12 by jurialmunkey (CC BY-NC-SA 4.0), and jurialmunkey's own download address for what the skin uses. Leave it installed, so those add-ons keep updating.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <source>https://github.com/QuickSwitchLK/kodi-mods</source>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+  </extension>
+</addon>

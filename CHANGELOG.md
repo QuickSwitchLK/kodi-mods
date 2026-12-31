@@ -1,5 +1,13 @@
 # Changelog
 
+## New Box Starter 1.0.0 – 31 Dec 2026
+
+- **New Box Starter**, a new add-on for a fresh box with Kodi 22. It installs Arctic Fuse 2 and everything it uses with one question, switches to the skin and opens Set Up a New Box.
+- **Why it isn't a plain pack:** Kodi looks for a required add-on in its own repository, or in the one the pack came from, and nowhere else. So the starter puts on a small New Box Repository, which points at these add-ons, the skin, and jurialmunkey's own address for what the skin uses. The pack is listed only there, in `newbox/`.
+- **Arctic Fuse 2:** its author no longer offers it to Kodi 22, so an unchanged copy of version 2.12.12 is on this repository's [arctic-fuse-2](https://github.com/QuickSwitchLK/kodi-mods/tree/arctic-fuse-2) branch, under its own licence.
+- **If something can't be downloaded** it says which add-on, and carries on from there when it's opened again.
+- **Keep This Skin** is answered for you. The skin's first start covers that question, and Kodi goes back to its own skin after ten seconds without an answer.
+
 ## Kodi Mods 1.21.1 – 31 Dec 2026
 
 - **Permission Denied after a start:** if the shared folder's address in Profile Sync had a login written inside it, Kodi used that login for the whole NAS, right or wrong, until the next profile switch. The login is now taken off the address, and Kodi's own saved sign-ins open the folder. The log says yes or no to whether there was one.

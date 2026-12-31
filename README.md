@@ -10,7 +10,22 @@ Kodi add-ons, plus some small fixes and extras for the [Arctic Fuse 2](https://g
 4. **Install from Repository › Kodi Mods Repository**, and install what you want.
 5. For updates by themselves: **Settings › System › Add-ons › Updates › Install Updates Automatically**.
 
+## Setting Up a Fresh Box
+
+For a new box with **Kodi 22** and nothing on it yet:
+
+1. Set the sound and screen first.
+2. **Settings › System › Add-ons:** switch on **Unknown Sources**, and set **Update Official Add-ons From** to **Any Repositories**.
+3. Install the repository zip, as above.
+4. **Install from Repository › Kodi Mods Repository › Program Add-ons › New Box Starter**, then open it.
+
+It installs Arctic Fuse 2 and everything it uses, switches to it, and opens Set Up a New Box.
+
 ## What's in It
+
+### New Box Starter
+
+Installs the skin, what it uses and the add-ons below in one go. If one can't be downloaded it says which. Open it again to carry on from there. Leave the New Box Repository and New Box Pack installed: they keep those add-ons up to date and together. Harmony Helper is offered, not included.
 
 ### Kodi Mods
 
@@ -66,8 +81,8 @@ For a Kodi box used with a Logitech Harmony Hub and Home Assistant. Shuts the bo
 
 ## Changing an Add-On
 
-Edit it in `addons/`, raise its version in `addon.xml`, run `python3 build.py`, and commit the lot. `build.py` refuses to build if it finds anything that looks private, such as home network addresses or tokens.
+Edit it in `addons/` (or `pack/` for the list New Box Starter installs), raise its version in `addon.xml`, run `python3 build.py`, and commit the lot. `build.py` refuses to build if it finds anything that looks private, such as home network addresses or tokens.
 
 ## Licence and Credit
 
-The add-on code is under the [MIT licence](LICENSE). The changed skin files in `addons/service.quickswitch.kodimods/resources/skins/` come from Arctic Fuse 2 by [jurialmunkey](https://github.com/jurialmunkey) and stay under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This is not an official part of the skin, so please don't report problems with it there.
+The add-on code is under the [MIT licence](LICENSE). The changed skin files in `addons/service.quickswitch.kodimods/resources/skins/` come from Arctic Fuse 2 by [jurialmunkey](https://github.com/jurialmunkey) and stay under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The [arctic-fuse-2](https://github.com/QuickSwitchLK/kodi-mods/tree/arctic-fuse-2) branch holds an unchanged copy of Arctic Fuse 2 version 2.12.12, also by jurialmunkey and under the same CC BY-NC-SA 4.0 licence. This is not an official part of the skin, so please don't report problems with it there.

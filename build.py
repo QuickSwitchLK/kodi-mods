@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the Kodi repository in repo/ from the add-ons in addons/ and repository.quickswitch.kodimods/.
+"""Builds the Kodi repository in repo/ from the add-ons in addons/ and repository.quickswitch.kodimods/, and newbox/ from pack/.
 
   python3 build.py           build it (run after changing an add-on and raising its version)
   python3 build.py --check   only say whether repo/ is up to date and nothing private slipped in
@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "repo")
+NEWBOX = os.path.join(HERE, "newbox")  # only New Box Starter reads this list. The pack needs the skin, which repo/ doesn't have
 REPOSITORY = "repository.quickswitch.kodimods"
 DATE = (2026, 1, 1, 0, 0, 0)
 OLDER = 3  # earlier versions of each add-on that stay in repo/, so Kodi's Versions button can go back
@@ -97,6 +98,25 @@ def build():
     return files
 
 
+def build_pack():
+    """The pack New Box Starter installs, in a list of its own."""
+    files, listing = {}, ["<addons>"]
+    for name in sorted(os.listdir(os.path.join(HERE, "pack"))):
+        folder = os.path.join(HERE, "pack", name)
+        with open(os.path.join(folder, "addon.xml"), encoding="utf-8") as f:
+            text = f.read()
+        root = ET.fromstring(text.encode("utf-8"))
+        if root.get("id") != name:
+            sys.exit("the folder name must match the add-on id: " + folder)
+        files["{0}/{0}-{1}.zip".format(name, root.get("version"))] = zipped(folder)
+        with open(os.path.join(folder, "icon.png"), "rb") as f:
+            files[name + "/icon.png"] = f.read()
+        listing.append(re.sub(r"^\s*<\?xml[^>]*\?>\s*", "", text).strip())
+    files["addons.xml"] = ("\n".join(listing) + "\n</addons>\n").encode("utf-8")
+    files["addons.xml.md5"] = hashlib.md5(files["addons.xml"]).hexdigest().encode()
+    return files
+
+
 def private():
     found = []
     for base, dirs, names in os.walk(HERE):
@@ -118,20 +138,26 @@ if __name__ == "__main__":
     wrong = folder_pictures()
     if wrong:
         sys.exit("Folder pictures:\n  " + "\n  ".join(wrong))
-    files = build()
-    now = {os.path.relpath(os.path.join(b, f), OUT).replace(os.sep, "/") for b, _, fs in os.walk(OUT) for f in fs}
-    def current(n):
-        with open(os.path.join(OUT, n), "rb") as f:
-            return f.read()
-    stale = sorted([n for n in files if n not in now or current(n) != files[n]] + [n for n in now if n not in files])
-    if "--check" in sys.argv:
-        sys.exit("repo/ is out of date, run build.py: " + ", ".join(stale) if stale else 0)
-    for n in stale:
-        path = os.path.join(OUT, n)
-        if n not in files:
-            os.remove(path)
+    built, late = [], []
+    for out, files in ((OUT, build()), (NEWBOX, build_pack())):
+        now = {os.path.relpath(os.path.join(b, f), out).replace(os.sep, "/") for b, _, fs in os.walk(out) for f in fs}
+        def current(n):
+            with open(os.path.join(out, n), "rb") as f:
+                return f.read()
+        stale = sorted([n for n in files if n not in now or current(n) != files[n]] + [n for n in now if n not in files])
+        label = os.path.basename(out) + "/"
+        if "--check" in sys.argv:
+            late += [label + n for n in stale]
             continue
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "wb") as f:
-            f.write(files[n])
-    print("built:", ", ".join(stale) or "nothing changed")
+        for n in stale:
+            path = os.path.join(out, n)
+            if n not in files:
+                os.remove(path)
+                continue
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(files[n])
+        built += [label + n for n in stale]
+    if "--check" in sys.argv:
+        sys.exit("out of date, run build.py: " + ", ".join(late) if late else 0)
+    print("built:", ", ".join(built) or "nothing changed")
