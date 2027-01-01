@@ -4,11 +4,15 @@ Kodi add-ons, plus some small fixes and extras for the [Arctic Fuse 2](https://g
 
 ## Install
 
-1. Download **[repository.quickswitch.kodimods-1.0.0.zip](https://github.com/QuickSwitchLK/kodi-mods/raw/main/repo/repository.quickswitch.kodimods/repository.quickswitch.kodimods-1.0.0.zip)** and put it somewhere Kodi can see. Don't unzip it.
-2. In Kodi: **Settings › System › Add-ons** and switch on **Unknown Sources**.
-3. **Settings › Add-ons › Install from Zip File**, and pick the zip.
+Straight from GitHub, nothing to download:
+
+1. In Kodi: **Settings › System › Add-ons** and switch on **Unknown Sources**.
+2. **Settings › File Manager › Add Source**, enter `https://quickswitchlk.github.io/kodi-mods/install/` and name it **Kodi Mods**.
+3. **Settings › Add-ons › Install from Zip File › Kodi Mods**, and pick the repository zip.
 4. **Install from Repository › Kodi Mods Repository**, and install what you want.
 5. For updates by themselves: **Settings › System › Add-ons › Updates › Install Updates Automatically**.
+
+Or download **[repository.quickswitch.kodimods-1.0.0.zip](https://github.com/QuickSwitchLK/kodi-mods/raw/main/repo/repository.quickswitch.kodimods/repository.quickswitch.kodimods-1.0.0.zip)**, put it somewhere Kodi can see (don't unzip it) and use that in step 3. Either way, the repository keeps every add-on up to date from GitHub from then on.
 
 ## Setting Up a Fresh Box
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Install Page – 1 Jan 2027
+
+- **Install straight from GitHub:** add `https://quickswitchlk.github.io/kodi-mods/install/` as a source in Kodi's File Manager and install the repository zip from there. No download or copying. `build.py` keeps `install/` pointing at the newest repository zip. Needs GitHub Pages switched on for this repository (main branch, root).
+
 ## VNC Server 1.0.0 – 1 Jan 2027
 
 - **New add-on: Kodi's screen in any VNC app** (Termix, RealVNC Viewer and the like), on port 5900. It's Eugeniusz-Gienek's VNC Server (kmsvnc) with one change: kmsvnc now reads Intel's **Y-tiled** pictures, which KODI-Server's EliteDesk uses. Before, it stopped with `GET_FB failed`.

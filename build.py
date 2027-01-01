@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "repo")
 NEWBOX = os.path.join(HERE, "newbox")  # only New Box Starter reads this list. The pack needs the skin, which repo/ doesn't have
 REPOSITORY = "repository.quickswitch.kodimods"
+INSTALL = os.path.join(HERE, "install")  # GitHub Pages folder Kodi can add as a source (File manager > Add source)
 DATE = (2026, 1, 1, 0, 0, 0)
 OLDER = 3  # earlier versions of each add-on that stay in repo/, so Kodi's Versions button can go back
 # this repository is public: addresses on a home network, logins and tokens must never be in it
@@ -98,6 +99,19 @@ def build():
     return files
 
 
+def build_install(repo_files):
+    """install/: the current repository zip and a plain listing page, so a Kodi box can add
+    https://quickswitchlk.github.io/kodi-mods/install/ as a source and install it from there."""
+    with open(os.path.join(HERE, REPOSITORY, "addon.xml"), encoding="utf-8") as f:
+        version = ET.fromstring(f.read().encode("utf-8")).get("version")
+    name = "{0}-{1}.zip".format(REPOSITORY, version)
+    page = ("<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><title>Kodi Mods</title></head><body>\n"
+            "<h1>Kodi Mods</h1>\n<p>In Kodi: Settings &gt; File manager &gt; Add source, enter this page's address, "
+            "then Add-ons &gt; Install from zip file and pick the zip below.</p>\n"
+            '<a href="{0}">{0}</a>\n</body></html>\n').format(name)
+    return {name: repo_files[REPOSITORY + "/" + name], "index.html": page.encode("utf-8")}
+
+
 def build_pack():
     """The pack New Box Starter installs, in a list of its own."""
     files, listing = {}, ["<addons>"]
@@ -139,7 +153,8 @@ if __name__ == "__main__":
     if wrong:
         sys.exit("Folder pictures:\n  " + "\n  ".join(wrong))
     built, late = [], []
-    for out, files in ((OUT, build()), (NEWBOX, build_pack())):
+    repo_files = build()
+    for out, files in ((OUT, repo_files), (NEWBOX, build_pack()), (INSTALL, build_install(repo_files))):
         now = {os.path.relpath(os.path.join(b, f), out).replace(os.sep, "/") for b, _, fs in os.walk(out) for f in fs}
         def current(n):
             with open(os.path.join(out, n), "rb") as f:
