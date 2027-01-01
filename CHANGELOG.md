@@ -1,5 +1,12 @@
 # Changelog
 
+## VNC Server 1.0.2 – 1 Jan 2027
+
+- **The Whole Keyboard Works:** the arrows, Home, End, Page Up and Down, Insert, Delete, right Ctrl and Alt were ignored (kmsvnc only registered keys up to F12, so Linux dropped the rest; Tab and letters worked). One key table now drives both, with tests. Also added Shift+Tab, Pause, the Menu key, keypad arrows and media keys (Play/Pause, Stop, Next, Previous, Volume, Mute).
+- **Held Keys and Disconnects:** holding an arrow repeats it, like a real keyboard. Keys or mouse buttons still held when a VNC app disconnects are let go, so nothing gets stuck.
+- **New Picture Settings:** *Picture Size* (Full Size, Up to 1080p, Up to 720p; Kodi and the TV keep their own resolution, only the picture sent is smaller) and *Picture Quality* (Let the VNC App Decide, Low, Medium, High, for apps that use JPEG). New defaults: Up to 1080p and Medium.
+- **Quicker to Respond:** a key press or click takes a new picture straight away. *Frames per Second* now start at 20 (an existing setting keeps its value).
+
 ## VNC Server 1.0.1 – 1 Jan 2027
 
 - **Works at 4K.** kmsvnc keeps track of which parts of the screen changed in 64-pixel squares and only allowed 512 of them, so on KODI-Server's 4K screen (2040 squares) it stopped a second after starting with `Too many tiles (60x34), max 512`. It now allows 8192, enough for 8K.

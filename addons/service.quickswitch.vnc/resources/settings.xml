@@ -48,6 +48,33 @@
           <control type="toggle"/>
         </setting>
       </group>
+      <group id="4" label="30033">
+        <setting id="size" type="string" label="30022" help="30026">
+          <level>0</level>
+          <default>1080</default>
+          <constraints>
+            <options>
+              <option label="30023">full</option>
+              <option label="30024">1080</option>
+              <option label="30025">720</option>
+            </options>
+          </constraints>
+          <control type="spinner" format="string"/>
+        </setting>
+        <setting id="quality" type="string" label="30027" help="30032">
+          <level>0</level>
+          <default>medium</default>
+          <constraints>
+            <options>
+              <option label="30028">viewer</option>
+              <option label="30029">low</option>
+              <option label="30030">medium</option>
+              <option label="30031">high</option>
+            </options>
+          </constraints>
+          <control type="spinner" format="string"/>
+        </setting>
+      </group>
       <group id="3" label="30021">
         <setting id="pointer" type="string" label="30006" help="30016">
           <level>1</level>
@@ -62,7 +89,7 @@
         </setting>
         <setting id="fps" type="integer" label="30009" help="30017">
           <level>1</level>
-          <default>10</default>
+          <default>20</default>
           <constraints>
             <minimum>5</minimum>
             <step>5</step>

@@ -44,7 +44,7 @@ msgid "Touch"
 msgstr ""
 
 msgctxt "#30009"
-msgid "Frames per second"
+msgid "Frames per Second"
 msgstr ""
 
 msgctxt "#30011"
@@ -72,7 +72,7 @@ msgid "Mouse: a cursor with buttons and a wheel. Touch: a tap is a touch on the 
 msgstr ""
 
 msgctxt "#30017"
-msgid "More is smoother and uses more of the box."
+msgid "More is smoother and uses more of the box. 20 is a good middle."
 msgstr ""
 
 msgctxt "#30020"
@@ -81,4 +81,52 @@ msgstr ""
 
 msgctxt "#30021"
 msgid "Advanced"
+msgstr ""
+
+msgctxt "#30022"
+msgid "Picture Size"
+msgstr ""
+
+msgctxt "#30023"
+msgid "Full Size (Same as the Screen)"
+msgstr ""
+
+msgctxt "#30024"
+msgid "Up to 1080p"
+msgstr ""
+
+msgctxt "#30025"
+msgid "Up to 720p"
+msgstr ""
+
+msgctxt "#30026"
+msgid "Kodi keeps its own resolution; only the picture sent to VNC apps is made smaller. Smaller is quicker to send and keeps up better."
+msgstr ""
+
+msgctxt "#30027"
+msgid "Picture Quality"
+msgstr ""
+
+msgctxt "#30028"
+msgid "Let the VNC App Decide"
+msgstr ""
+
+msgctxt "#30029"
+msgid "Low"
+msgstr ""
+
+msgctxt "#30030"
+msgid "Medium"
+msgstr ""
+
+msgctxt "#30031"
+msgid "High"
+msgstr ""
+
+msgctxt "#30032"
+msgid "For VNC apps that send JPEG pictures (TightVNC, TigerVNC, Termix). Lower is quicker, with softer edges. Other apps always get a sharp picture."
+msgstr ""
+
+msgctxt "#30033"
+msgid "Picture"
 msgstr ""

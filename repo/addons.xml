@@ -301,6 +301,30 @@
 </addon>
 <addon id="service.quickswitch.vnc"
        name="VNC Server"
+       version="1.0.2"
+       provider-name="QuickSwitchLK">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <!-- Keeps kmsvnc running while Kodi runs. Based on Eugeniusz-Gienek's VNC Server (kmsvnc). -->
+  <extension point="xbmc.service" library="service.py"/>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Kodi's screen in any VNC app, on Intel boxes too.</summary>
+    <description lang="en_GB">Shows Kodi's screen to VNC apps on your network (port 5900) and takes their mouse and keyboard, while Kodi runs. It reads the graphics card's own picture (kmsvnc), below Kodi. A password is made on this box at the first start; change it in the settings.
+This version also reads Intel's Y-tiled pictures, which Kodi uses on newer Intel graphics. If the picture is compressed it can't be read: add the line INTEL_DEBUG=noccs to /storage/.config/kodi.conf and restart. The TV picture doesn't change.
+x86_64 boxes only for now. Uninstall Eugeniusz-Gienek's VNC Server (kmsvnc) first, so they don't both use port 5900.
+Based on VNC Server (kmsvnc) by Eugeniusz-Gienek and kmsvnc by signal-slot.</description>
+    <platform>linux</platform>
+    <license>Apache-2.0 AND MIT</license>
+    <source>https://github.com/QuickSwitchLK/kodi-mods</source>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+    <news>1.0.2 - Keyboard: arrows, Home, End, Page Up and Down, Insert, Delete, right Ctrl and Alt, the Menu key, keypad arrows and media keys now work (only keys up to F12 worked before). Held keys repeat, and keys or buttons left held when a VNC app disconnects are let go. New Picture settings: Picture Size (Full, Up to 1080p, Up to 720p; Kodi keeps its own resolution) and Picture Quality. Pressing a key or clicking shows straight away. Frames per Second now start at 20. 1.0.1 - Works at 4K: kmsvnc stopped straight away on a 4K screen (too many changed-area tiles). 1.0.0 - First version: Eugeniusz-Gienek's VNC Server with kmsvnc taught to read Intel Y-tiled pictures (KODI-Server's EliteDesk). Frames per second start at 10.</news>
+  </extension>
+</addon>
+<addon id="service.quickswitch.vnc"
+       name="VNC Server"
        version="1.0.1"
        provider-name="QuickSwitchLK">
   <requires>

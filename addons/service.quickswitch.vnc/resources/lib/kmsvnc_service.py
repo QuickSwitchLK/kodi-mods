@@ -73,22 +73,33 @@ def make_executable(path):
         os.chmod(path, wanted)
 
 
+# Picture Size setting -> the widest picture sent (0 = the screen's own size)
+SIZES = {"full": 0, "1080": 1920, "720": 1280}
+# Picture Quality setting -> Tight JPEG level 0-9 (-1 = the viewer decides)
+QUALITIES = {"viewer": -1, "low": 2, "medium": 5, "high": 8}
+
+
 class Settings(object):
-    def __init__(self, enabled=True, port=5900, use_password=True, password="", pointer="mouse", fps=30):
+    def __init__(self, enabled=True, port=5900, use_password=True, password="", pointer="mouse", fps=20,
+                 size="1080", quality="medium"):
         self.enabled = enabled
         self.port = int(port)
         self.use_password = use_password
         self.password = password or ""
         self.pointer = pointer if pointer in ("mouse", "touch") else "mouse"
         self.fps = max(1, min(60, int(fps)))
+        self.size = size if size in SIZES else "1080"
+        self.quality = quality if quality in QUALITIES else "medium"
 
     def key(self):
-        return (self.enabled, self.port, self.use_password, self.password, self.pointer, self.fps)
+        return (self.enabled, self.port, self.use_password, self.password, self.pointer, self.fps,
+                self.size, self.quality)
 
 
 def command(binary, settings):
     """The command line, and the environment (the password stays out of the process list)"""
-    args = [binary, "--port", str(settings.port), "--fps", str(settings.fps), "--pointer", settings.pointer]
+    args = [binary, "--port", str(settings.port), "--fps", str(settings.fps), "--pointer", settings.pointer,
+            "--max-width", str(SIZES[settings.size]), "--quality", str(QUALITIES[settings.quality])]
     env = dict(os.environ)
     env.pop("KMSVNC_PASSWORD", None)
     if settings.use_password and settings.password:

@@ -1,3 +1,33 @@
+diff --git a/src/config.rs b/src/config.rs
+index aaff1b7..f0a2f1c 100644
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -40,4 +40,25 @@ pub struct Config {
+     /// Input device that the VNC pointer drives
+     #[arg(long, value_enum, default_value_t = PointerMode::Touch)]
+     pub pointer: PointerMode,
++
++    /// Largest picture width to send (e.g. 1920 for 1080p). The screen is
++    /// shrunk by a whole-number factor until it fits; 0 sends full size.
++    #[arg(long, default_value_t = 0)]
++    pub max_width: u32,
++
++    /// JPEG quality 0-9 for viewers that use Tight, whatever the viewer asks
++    /// for; -1 lets the viewer decide.
++    #[arg(long, default_value_t = -1, allow_hyphen_values = true)]
++    pub quality: i32,
++}
++
++impl Config {
++    /// The whole-number shrink factor for a screen of this width.
++    pub fn scale_for(&self, width: u32) -> u32 {
++        if self.max_width == 0 || width <= self.max_width {
++            1
++        } else {
++            width.div_ceil(self.max_width)
++        }
++    }
+ }
 diff --git a/src/frame_diff.rs b/src/frame_diff.rs
 index e0186fc..309ebbc 100644
 --- a/src/frame_diff.rs
@@ -71,6 +101,609 @@ index e0186fc..309ebbc 100644
 +        assert_eq!(d.drain_to_rects().len(), 1);
 +    }
 +}
+diff --git a/src/input/keyboard.rs b/src/input/keyboard.rs
+index 8bc9025..071311f 100644
+--- a/src/input/keyboard.rs
++++ b/src/input/keyboard.rs
+@@ -6,6 +6,8 @@ use input_linux::{EventKind, InputId, Key, UInputHandle};
+ /// Virtual keyboard backed by uinput.
+ pub struct VirtualKeyboard {
+     handle: UInputHandle<std::fs::File>,
++    /// Keys currently held down, so they can be let go if the viewer leaves.
++    held: std::collections::BTreeSet<u16>,
+ }
+ 
+ impl VirtualKeyboard {
+@@ -20,7 +22,9 @@ impl VirtualKeyboard {
+ 
+         handle.set_evbit(EventKind::Key).context("set EV_KEY")?;
+ 
+-        for &key in &ALL_KEYS {
++        for code in registered_codes() {
++            let key = Key::from_code(code)
++                .map_err(|_| anyhow::anyhow!("key code {code} unknown"))?;
+             handle.set_keybit(key).context("set key bit")?;
+         }
+ 
+@@ -35,25 +39,50 @@ impl VirtualKeyboard {
+             .create(&id, b"kmsvnc-keyboard", 0, &[])
+             .context("create uinput keyboard device")?;
+ 
+-        tracing::info!("Created virtual keyboard");
++        tracing::info!("Created virtual keyboard ({} keys)", registered_codes().len());
+ 
+         std::thread::sleep(std::time::Duration::from_millis(100));
+ 
+-        Ok(Self { handle })
++        Ok(Self { handle, held: Default::default() })
+     }
+ 
+     /// Process a VNC KeyEvent.
+-    pub fn handle_key(&self, down: bool, keysym: u32) -> Result<()> {
++    pub fn handle_key(&mut self, down: bool, keysym: u32) -> Result<()> {
+         let Some(code) = keysym_to_linux_key(keysym) else {
+-            tracing::debug!("Unknown keysym: 0x{keysym:04x}");
++            tracing::info!("Unknown keysym 0x{keysym:04x}, ignored");
+             return Ok(());
+         };
++        // Viewers repeat a held key as extra "down" events: pass them on as
++        // repeats (value 2) so Kodi scrolls, as it does with a real keyboard.
++        let value = match (down, self.held.contains(&code)) {
++            (true, true) => 2,
++            (true, false) => 1,
++            (false, _) => 0,
++        };
++        if down {
++            self.held.insert(code);
++        } else if !self.held.remove(&code) {
++            return Ok(()); // a release for a key we never pressed
++        }
++        self.send(code, value)
++    }
+ 
+-        let events = [
+-            make_event(EV_KEY, code, if down { 1 } else { 0 }),
+-            make_event(EV_SYN, SYN_REPORT, 0),
+-        ];
+-        self.handle.write(&events).context("write key events")?;
++    /// Let go of every key still held (the viewer disconnected mid-press).
++    pub fn release_all(&mut self) -> Result<()> {
++        for code in std::mem::take(&mut self.held) {
++            self.send(code, 0)?;
++        }
++        Ok(())
++    }
++
++    fn send(&self, code: u16, value: i32) -> Result<()> {
++        let events = [make_event(EV_KEY, code, value), make_event(EV_SYN, SYN_REPORT, 0)];
++        // write_all: a plain write() may write only part of the events.
++        let bytes = unsafe {
++            std::slice::from_raw_parts(events.as_ptr() as *const u8, std::mem::size_of_val(&events))
++        };
++        use std::io::Write;
++        self.handle.as_inner().write_all(bytes).context("write key events")?;
+         Ok(())
+     }
+ }
+@@ -78,272 +107,272 @@ fn make_event(type_: u16, code: u16, value: i32) -> input_linux::sys::input_even
+     ev
+ }
+ 
+-const ALL_KEYS: [Key; 85] = [
+-    Key::Esc,
+-    Key::Num1,
+-    Key::Num2,
+-    Key::Num3,
+-    Key::Num4,
+-    Key::Num5,
+-    Key::Num6,
+-    Key::Num7,
+-    Key::Num8,
+-    Key::Num9,
+-    Key::Num0,
+-    Key::Minus,
+-    Key::Equal,
+-    Key::Backspace,
+-    Key::Tab,
+-    Key::Q,
+-    Key::W,
+-    Key::E,
+-    Key::R,
+-    Key::T,
+-    Key::Y,
+-    Key::U,
+-    Key::I,
+-    Key::O,
+-    Key::P,
+-    Key::LeftBrace,
+-    Key::RightBrace,
+-    Key::Enter,
+-    Key::LeftCtrl,
+-    Key::A,
+-    Key::S,
+-    Key::D,
+-    Key::F,
+-    Key::G,
+-    Key::H,
+-    Key::J,
+-    Key::K,
+-    Key::L,
+-    Key::Semicolon,
+-    Key::Apostrophe,
+-    Key::Grave,
+-    Key::LeftShift,
+-    Key::Backslash,
+-    Key::Z,
+-    Key::X,
+-    Key::C,
+-    Key::V,
+-    Key::B,
+-    Key::N,
+-    Key::M,
+-    Key::Comma,
+-    Key::Dot,
+-    Key::Slash,
+-    Key::RightShift,
+-    Key::KpAsterisk,
+-    Key::LeftAlt,
+-    Key::Space,
+-    Key::CapsLock,
+-    Key::F1,
+-    Key::F2,
+-    Key::F3,
+-    Key::F4,
+-    Key::F5,
+-    Key::F6,
+-    Key::F7,
+-    Key::F8,
+-    Key::F9,
+-    Key::F10,
+-    Key::NumLock,
+-    Key::ScrollLock,
+-    Key::Kp7,
+-    Key::Kp8,
+-    Key::Kp9,
+-    Key::KpMinus,
+-    Key::Kp4,
+-    Key::Kp5,
+-    Key::Kp6,
+-    Key::KpPlus,
+-    Key::Kp1,
+-    Key::Kp2,
+-    Key::Kp3,
+-    Key::Kp0,
+-    Key::KpDot,
+-    Key::F11,
+-    Key::F12,
+-];
+-
+-/// Map X11 keysym to Linux KEY_* code.
+-fn keysym_to_linux_key(keysym: u32) -> Option<u16> {
++/// X11 keysym -> Linux KEY_* code. This one table drives both the lookup and
++/// the keys the virtual keyboard registers, so they can't drift apart again
++/// (1.0.1 registered only codes up to F12, so the kernel dropped the arrows,
++/// Home/End, Page Up/Down, Insert/Delete and the right-hand modifiers).
++const KEYMAP: &[(u32, i32)] = {
+     use input_linux::sys::*;
+-
+-    let code: i32 = match keysym {
++    &[
+         // TTY function keys
+-        0xff08 => KEY_BACKSPACE,
+-        0xff09 => KEY_TAB,
+-        0xff0d => KEY_ENTER,
+-        0xff1b => KEY_ESC,
+-        0xffff => KEY_DELETE,
++        (0xff08, KEY_BACKSPACE),
++        (0xff09, KEY_TAB),
++        (0xff0d, KEY_ENTER),
++        (0xff1b, KEY_ESC),
++        (0xffff, KEY_DELETE),
+ 
+         // Cursor control
+-        0xff50 => KEY_HOME,
+-        0xff51 => KEY_LEFT,
+-        0xff52 => KEY_UP,
+-        0xff53 => KEY_RIGHT,
+-        0xff54 => KEY_DOWN,
+-        0xff55 => KEY_PAGEUP,
+-        0xff56 => KEY_PAGEDOWN,
+-        0xff57 => KEY_END,
+-        0xff63 => KEY_INSERT,
++        (0xff50, KEY_HOME),
++        (0xff51, KEY_LEFT),
++        (0xff52, KEY_UP),
++        (0xff53, KEY_RIGHT),
++        (0xff54, KEY_DOWN),
++        (0xff55, KEY_PAGEUP),
++        (0xff56, KEY_PAGEDOWN),
++        (0xff57, KEY_END),
++        (0xff63, KEY_INSERT),
+ 
+         // Function keys
+-        0xffbe => KEY_F1,
+-        0xffbf => KEY_F2,
+-        0xffc0 => KEY_F3,
+-        0xffc1 => KEY_F4,
+-        0xffc2 => KEY_F5,
+-        0xffc3 => KEY_F6,
+-        0xffc4 => KEY_F7,
+-        0xffc5 => KEY_F8,
+-        0xffc6 => KEY_F9,
+-        0xffc7 => KEY_F10,
+-        0xffc8 => KEY_F11,
+-        0xffc9 => KEY_F12,
++        (0xffbe, KEY_F1),
++        (0xffbf, KEY_F2),
++        (0xffc0, KEY_F3),
++        (0xffc1, KEY_F4),
++        (0xffc2, KEY_F5),
++        (0xffc3, KEY_F6),
++        (0xffc4, KEY_F7),
++        (0xffc5, KEY_F8),
++        (0xffc6, KEY_F9),
++        (0xffc7, KEY_F10),
++        (0xffc8, KEY_F11),
++        (0xffc9, KEY_F12),
+ 
+         // Modifier keys
+-        0xffe1 => KEY_LEFTSHIFT,
+-        0xffe2 => KEY_RIGHTSHIFT,
+-        0xffe3 => KEY_LEFTCTRL,
+-        0xffe4 => KEY_RIGHTCTRL,
+-        0xffe5 => KEY_CAPSLOCK,
+-        0xffe9 => KEY_LEFTALT,
+-        0xffea => KEY_RIGHTALT,
+-        0xffeb => KEY_LEFTMETA,
+-        0xffec => KEY_RIGHTMETA,
++        (0xffe1, KEY_LEFTSHIFT),
++        (0xffe2, KEY_RIGHTSHIFT),
++        (0xffe3, KEY_LEFTCTRL),
++        (0xffe4, KEY_RIGHTCTRL),
++        (0xffe5, KEY_CAPSLOCK),
++        (0xffe9, KEY_LEFTALT),
++        (0xffea, KEY_RIGHTALT),
++        (0xffeb, KEY_LEFTMETA),
++        (0xffec, KEY_RIGHTMETA),
+ 
+         // Keypad
+-        0xffb0 => KEY_KP0,
+-        0xffb1 => KEY_KP1,
+-        0xffb2 => KEY_KP2,
+-        0xffb3 => KEY_KP3,
+-        0xffb4 => KEY_KP4,
+-        0xffb5 => KEY_KP5,
+-        0xffb6 => KEY_KP6,
+-        0xffb7 => KEY_KP7,
+-        0xffb8 => KEY_KP8,
+-        0xffb9 => KEY_KP9,
+-        0xff8d => KEY_KPENTER,
+-        0xffaf => KEY_KPSLASH,
+-        0xffaa => KEY_KPASTERISK,
+-        0xffad => KEY_KPMINUS,
+-        0xffab => KEY_KPPLUS,
+-        0xffae => KEY_KPDOT,
++        (0xffb0, KEY_KP0),
++        (0xffb1, KEY_KP1),
++        (0xffb2, KEY_KP2),
++        (0xffb3, KEY_KP3),
++        (0xffb4, KEY_KP4),
++        (0xffb5, KEY_KP5),
++        (0xffb6, KEY_KP6),
++        (0xffb7, KEY_KP7),
++        (0xffb8, KEY_KP8),
++        (0xffb9, KEY_KP9),
++        (0xff8d, KEY_KPENTER),
++        (0xffaf, KEY_KPSLASH),
++        (0xffaa, KEY_KPASTERISK),
++        (0xffad, KEY_KPMINUS),
++        (0xffab, KEY_KPPLUS),
++        (0xffae, KEY_KPDOT),
+ 
+         // Misc
+-        0xff14 => KEY_SCROLLLOCK,
+-        0xff7f => KEY_NUMLOCK,
+-        0xff61 => KEY_SYSRQ,
++        (0xff14, KEY_SCROLLLOCK),
++        (0xff7f, KEY_NUMLOCK),
++        (0xff61, KEY_SYSRQ),
+ 
+         // Space
+-        0x0020 => KEY_SPACE,
++        (0x0020, KEY_SPACE),
+ 
+         // Numbers 0-9
+-        0x0030 => KEY_0,
+-        0x0031 => KEY_1,
+-        0x0032 => KEY_2,
+-        0x0033 => KEY_3,
+-        0x0034 => KEY_4,
+-        0x0035 => KEY_5,
+-        0x0036 => KEY_6,
+-        0x0037 => KEY_7,
+-        0x0038 => KEY_8,
+-        0x0039 => KEY_9,
++        (0x0030, KEY_0),
++        (0x0031, KEY_1),
++        (0x0032, KEY_2),
++        (0x0033, KEY_3),
++        (0x0034, KEY_4),
++        (0x0035, KEY_5),
++        (0x0036, KEY_6),
++        (0x0037, KEY_7),
++        (0x0038, KEY_8),
++        (0x0039, KEY_9),
+ 
+         // Lowercase letters
+-        0x0061 => KEY_A,
+-        0x0062 => KEY_B,
+-        0x0063 => KEY_C,
+-        0x0064 => KEY_D,
+-        0x0065 => KEY_E,
+-        0x0066 => KEY_F,
+-        0x0067 => KEY_G,
+-        0x0068 => KEY_H,
+-        0x0069 => KEY_I,
+-        0x006a => KEY_J,
+-        0x006b => KEY_K,
+-        0x006c => KEY_L,
+-        0x006d => KEY_M,
+-        0x006e => KEY_N,
+-        0x006f => KEY_O,
+-        0x0070 => KEY_P,
+-        0x0071 => KEY_Q,
+-        0x0072 => KEY_R,
+-        0x0073 => KEY_S,
+-        0x0074 => KEY_T,
+-        0x0075 => KEY_U,
+-        0x0076 => KEY_V,
+-        0x0077 => KEY_W,
+-        0x0078 => KEY_X,
+-        0x0079 => KEY_Y,
+-        0x007a => KEY_Z,
++        (0x0061, KEY_A),
++        (0x0062, KEY_B),
++        (0x0063, KEY_C),
++        (0x0064, KEY_D),
++        (0x0065, KEY_E),
++        (0x0066, KEY_F),
++        (0x0067, KEY_G),
++        (0x0068, KEY_H),
++        (0x0069, KEY_I),
++        (0x006a, KEY_J),
++        (0x006b, KEY_K),
++        (0x006c, KEY_L),
++        (0x006d, KEY_M),
++        (0x006e, KEY_N),
++        (0x006f, KEY_O),
++        (0x0070, KEY_P),
++        (0x0071, KEY_Q),
++        (0x0072, KEY_R),
++        (0x0073, KEY_S),
++        (0x0074, KEY_T),
++        (0x0075, KEY_U),
++        (0x0076, KEY_V),
++        (0x0077, KEY_W),
++        (0x0078, KEY_X),
++        (0x0079, KEY_Y),
++        (0x007a, KEY_Z),
+ 
+         // Uppercase letters (same key codes, shift is separate)
+-        0x0041 => KEY_A,
+-        0x0042 => KEY_B,
+-        0x0043 => KEY_C,
+-        0x0044 => KEY_D,
+-        0x0045 => KEY_E,
+-        0x0046 => KEY_F,
+-        0x0047 => KEY_G,
+-        0x0048 => KEY_H,
+-        0x0049 => KEY_I,
+-        0x004a => KEY_J,
+-        0x004b => KEY_K,
+-        0x004c => KEY_L,
+-        0x004d => KEY_M,
+-        0x004e => KEY_N,
+-        0x004f => KEY_O,
+-        0x0050 => KEY_P,
+-        0x0051 => KEY_Q,
+-        0x0052 => KEY_R,
+-        0x0053 => KEY_S,
+-        0x0054 => KEY_T,
+-        0x0055 => KEY_U,
+-        0x0056 => KEY_V,
+-        0x0057 => KEY_W,
+-        0x0058 => KEY_X,
+-        0x0059 => KEY_Y,
+-        0x005a => KEY_Z,
++        (0x0041, KEY_A),
++        (0x0042, KEY_B),
++        (0x0043, KEY_C),
++        (0x0044, KEY_D),
++        (0x0045, KEY_E),
++        (0x0046, KEY_F),
++        (0x0047, KEY_G),
++        (0x0048, KEY_H),
++        (0x0049, KEY_I),
++        (0x004a, KEY_J),
++        (0x004b, KEY_K),
++        (0x004c, KEY_L),
++        (0x004d, KEY_M),
++        (0x004e, KEY_N),
++        (0x004f, KEY_O),
++        (0x0050, KEY_P),
++        (0x0051, KEY_Q),
++        (0x0052, KEY_R),
++        (0x0053, KEY_S),
++        (0x0054, KEY_T),
++        (0x0055, KEY_U),
++        (0x0056, KEY_V),
++        (0x0057, KEY_W),
++        (0x0058, KEY_X),
++        (0x0059, KEY_Y),
++        (0x005a, KEY_Z),
+ 
+         // Symbols (mapped to their unshifted key)
+-        0x0021 => KEY_1,          // !
+-        0x0040 => KEY_2,          // @
+-        0x0023 => KEY_3,          // #
+-        0x0024 => KEY_4,          // $
+-        0x0025 => KEY_5,          // %
+-        0x005e => KEY_6,          // ^
+-        0x0026 => KEY_7,          // &
+-        0x002a => KEY_8,          // *
+-        0x0028 => KEY_9,          // (
+-        0x0029 => KEY_0,          // )
+-        0x002d => KEY_MINUS,      // -
+-        0x005f => KEY_MINUS,      // _
+-        0x003d => KEY_EQUAL,      // =
+-        0x002b => KEY_EQUAL,      // +
+-        0x005b => KEY_LEFTBRACE,  // [
+-        0x007b => KEY_LEFTBRACE,  // {
+-        0x005d => KEY_RIGHTBRACE, // ]
+-        0x007d => KEY_RIGHTBRACE, // }
+-        0x005c => KEY_BACKSLASH,  // backslash
+-        0x007c => KEY_BACKSLASH,  // |
+-        0x003b => KEY_SEMICOLON,  // ;
+-        0x003a => KEY_SEMICOLON,  // :
+-        0x0027 => KEY_APOSTROPHE, // '
+-        0x0022 => KEY_APOSTROPHE, // "
+-        0x0060 => KEY_GRAVE,      // `
+-        0x007e => KEY_GRAVE,      // ~
+-        0x002c => KEY_COMMA,      // ,
+-        0x003c => KEY_COMMA,      // <
+-        0x002e => KEY_DOT,        // .
+-        0x003e => KEY_DOT,        // >
+-        0x002f => KEY_SLASH,      // /
+-        0x003f => KEY_SLASH,      // ?
+-
+-        _ => return None,
+-    };
+-
+-    Some(code as u16)
++        (0x0021, KEY_1),          // !
++        (0x0040, KEY_2),          // @
++        (0x0023, KEY_3),          // #
++        (0x0024, KEY_4),          // $
++        (0x0025, KEY_5),          // %
++        (0x005e, KEY_6),          // ^
++        (0x0026, KEY_7),          // &
++        (0x002a, KEY_8),          // *
++        (0x0028, KEY_9),          // (
++        (0x0029, KEY_0),          // )
++        (0x002d, KEY_MINUS),      // -
++        (0x005f, KEY_MINUS),      // _
++        (0x003d, KEY_EQUAL),      // =
++        (0x002b, KEY_EQUAL),      // +
++        (0x005b, KEY_LEFTBRACE),  // [
++        (0x007b, KEY_LEFTBRACE),  // {
++        (0x005d, KEY_RIGHTBRACE), // ]
++        (0x007d, KEY_RIGHTBRACE), // }
++        (0x005c, KEY_BACKSLASH),  // backslash
++        (0x007c, KEY_BACKSLASH),  // |
++        (0x003b, KEY_SEMICOLON),  // ;
++        (0x003a, KEY_SEMICOLON),  // :
++        (0x0027, KEY_APOSTROPHE), // '
++        (0x0022, KEY_APOSTROPHE), // "
++        (0x0060, KEY_GRAVE),      // `
++        (0x007e, KEY_GRAVE),      // ~
++        (0x002c, KEY_COMMA),      // ,
++        (0x003c, KEY_COMMA),      // <
++        (0x002e, KEY_DOT),        // .
++        (0x003e, KEY_DOT),        // >
++        (0x002f, KEY_SLASH),      // /
++        (0x003f, KEY_SLASH),      // ?
++
++        // Added in VNC Server 1.0.2 (kane-home-lab): keys viewers send that the
++        // original map dropped.
++        (0xfe20, KEY_TAB),          // ISO_Left_Tab (Shift+Tab on many viewers)
++        (0xff13, KEY_PAUSE),
++        (0xff67, KEY_COMPOSE),      // Menu key (Kodi: context menu)
++        (0xff95, KEY_KP7),          // KP_Home
++        (0xff96, KEY_KP4),          // KP_Left
++        (0xff97, KEY_KP8),          // KP_Up
++        (0xff98, KEY_KP6),          // KP_Right
++        (0xff99, KEY_KP2),          // KP_Down
++        (0xff9a, KEY_KP9),          // KP_Page_Up
++        (0xff9b, KEY_KP3),          // KP_Page_Down
++        (0xff9c, KEY_KP1),          // KP_End
++        (0xff9d, KEY_KP5),          // KP_Begin
++        (0xff9e, KEY_KP0),          // KP_Insert
++        (0xff9f, KEY_KPDOT),        // KP_Delete
++        (0xffbd, KEY_KPEQUAL),      // KP_Equal
++
++        // Media keys (XF86)
++        (0x1008ff11, KEY_VOLUMEDOWN),
++        (0x1008ff12, KEY_MUTE),
++        (0x1008ff13, KEY_VOLUMEUP),
++        (0x1008ff14, KEY_PLAYPAUSE),
++        (0x1008ff15, KEY_STOPCD),
++        (0x1008ff16, KEY_PREVIOUSSONG),
++        (0x1008ff17, KEY_NEXTSONG),
++        (0x1008ff31, KEY_PAUSECD),
++        (0x1008ff3e, KEY_REWIND),
++        (0x1008ff97, KEY_FASTFORWARD),
++    ]
++};
++
++/// Every distinct key code in KEYMAP, for registering with uinput.
++fn registered_codes() -> Vec<u16> {
++    let mut codes: Vec<u16> = KEYMAP.iter().map(|&(_, c)| c as u16).collect();
++    codes.sort_unstable();
++    codes.dedup();
++    codes
++}
++
++/// Map X11 keysym to Linux KEY_* code.
++fn keysym_to_linux_key(keysym: u32) -> Option<u16> {
++    KEYMAP
++        .iter()
++        .find(|&&(k, _)| k == keysym)
++        .map(|&(_, c)| c as u16)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use input_linux::sys::*;
++
++    #[test]
++    fn arrows_and_navigation_are_mapped() {
++        for (ks, code) in [
++            (0xff51, KEY_LEFT), (0xff52, KEY_UP), (0xff53, KEY_RIGHT), (0xff54, KEY_DOWN),
++            (0xff50, KEY_HOME), (0xff57, KEY_END), (0xff55, KEY_PAGEUP), (0xff56, KEY_PAGEDOWN),
++            (0xff63, KEY_INSERT), (0xffff, KEY_DELETE), (0xff0d, KEY_ENTER), (0xff08, KEY_BACKSPACE),
++            (0xff1b, KEY_ESC), (0xff09, KEY_TAB), (0x0063, KEY_C),
++        ] {
++            assert_eq!(keysym_to_linux_key(ks), Some(code as u16), "keysym 0x{ks:x}");
++        }
++    }
++
++    #[test]
++    fn every_mapped_code_is_registered() {
++        let reg = registered_codes();
++        for &(ks, code) in KEYMAP {
++            assert!(reg.contains(&(code as u16)), "keysym 0x{ks:x} -> {code} not registered");
++        }
++        for code in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_RIGHTCTRL, KEY_PLAYPAUSE] {
++            assert!(reg.contains(&(code as u16)));
++        }
++    }
++
++    #[test]
++    fn no_keysym_listed_twice() {
++        let mut seen = std::collections::HashSet::new();
++        for &(ks, _) in KEYMAP {
++            assert!(seen.insert(ks), "keysym 0x{ks:x} listed twice");
++        }
++    }
++
++    #[test]
++    fn every_code_is_a_valid_key() {
++        for code in registered_codes() {
++            assert!(Key::from_code(code).is_ok(), "code {code} is not a Key");
++        }
++    }
+ }
 diff --git a/src/kms/capture.rs b/src/kms/capture.rs
 index 353039c..ec6a24f 100644
 --- a/src/kms/capture.rs
@@ -228,3 +861,432 @@ index ed5a1d3..04f64e4 100644
      #[test]
      fn xrgb2101010_to_bgra() {
          // R = 0x3FF (white-ish), G = 0x200 (half), B = 0x004 (almost none)
+diff --git a/src/main.rs b/src/main.rs
+index e7fb0ef..9cdd7ff 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -2,6 +2,7 @@ mod config;
+ mod frame_diff;
+ mod input;
+ mod kms;
++mod scale;
+ mod vnc;
+ 
+ use std::fs;
+@@ -24,7 +25,7 @@ use vnc::server::{self, InputEvent};
+ /// A boxed capture function: writes one BGRA frame into the provided buffer.
+ /// Returns `true` if a new frame was captured, `false` if unchanged.
+ /// `dirty_tiles` is provided for incremental tile-level capture.
+-type CaptureFn =
++pub(crate) type CaptureFn =
+     Box<dyn FnMut(bool, &mut Vec<u8>, Option<&DirtyTiles>) -> Result<bool> + Send>;
+ 
+ /// Try to set up DRM capture for a specific card path.
+@@ -133,7 +134,24 @@ async fn main() -> Result<()> {
+ 
+     check_permissions();
+ 
+-    let (width, height, initial_data, capture_fn) = setup_capture(&config)?;
++    let (full_width, full_height, initial_data, capture_fn) = setup_capture(&config)?;
++
++    if config.quality >= 0 {
++        let q = config.quality.min(9) as u8;
++        let _ = vnc::encode::QUALITY_OVERRIDE.set(q);
++        tracing::info!("Picture quality fixed at level {q} for viewers that use JPEG");
++    }
++
++    // Send a smaller picture if asked: shrink by a whole-number factor.
++    let scale = config.scale_for(full_width);
++    let (width, height, initial_data, capture_fn) = if scale > 1 {
++        scale::wrap(full_width, full_height, scale, initial_data, capture_fn)
++    } else {
++        (full_width, full_height, initial_data, capture_fn)
++    };
++    if scale > 1 {
++        tracing::info!("Sending {width}x{height} (screen {full_width}x{full_height}, 1/{scale} size)");
++    }
+ 
+     // Shared dirty tile accumulator between capture thread and VNC server
+     let dirty_tiles = Arc::new(DirtyTiles::new(width, height));
+@@ -153,6 +171,10 @@ async fn main() -> Result<()> {
+ 
+     let fps = config.fps;
+     let dirty_tiles_capture = dirty_tiles.clone();
++    // Set by key and pointer input so the next picture is taken straight away.
++    let input_kick = Arc::new(AtomicBool::new(false));
++    let input_kick_capture = input_kick.clone();
++    let kick_tx = capture_req_tx.clone();
+ 
+     // Spawn capture loop (on-demand, driven by client requests)
+     let capture_handle = tokio::task::spawn_blocking(move || {
+@@ -163,13 +185,19 @@ async fn main() -> Result<()> {
+             shutdown_capture,
+             fps,
+             dirty_tiles_capture,
++            input_kick_capture,
+         )
+     });
+ 
+     // Spawn input handler
+     let pointer = config.pointer;
+-    let input_handle =
+-        tokio::spawn(async move { input_loop(&mut input_rx, width, height, pointer).await });
++    let kick = move || {
++        input_kick.store(true, Ordering::Relaxed);
++        let _ = kick_tx.send(false);
++    };
++    let input_handle = tokio::spawn(async move {
++        input_loop(&mut input_rx, full_width, full_height, scale, pointer, kick).await
++    });
+ 
+     // Share password across client tasks
+     let password = Arc::new(config.password);
+@@ -237,6 +265,7 @@ fn capture_loop(
+     shutdown: Arc<AtomicBool>,
+     fps: u32,
+     dirty_tiles: Arc<DirtyTiles>,
++    input_kick: Arc<AtomicBool>,
+ ) {
+     let poll_interval = Duration::from_millis(1000 / fps.max(1) as u64);
+     let mut mode = CaptureMode::OnDemand;
+@@ -263,6 +292,16 @@ fn capture_loop(
+ 
+         match capture_req_rx.recv_timeout(timeout) {
+             Ok(mut force) => {
++                // Input just happened: take a picture now and drop the idle
++                // slow-down, so what was pressed shows without waiting.
++                if input_kick.swap(false, Ordering::Relaxed) {
++                    idle_streak = 0;
++                    while let Ok(f) = capture_req_rx.try_recv() {
++                        force |= f;
++                    }
++                    do_capture(&mut capture_fn, &frame_tx, force, &mut reuse_buf, &dirty_tiles);
++                    continue;
++                }
+                 // Check request interval to detect high-frequency clients
+                 let now = Instant::now();
+                 if let Some(last) = last_request_time {
+@@ -410,8 +449,12 @@ async fn input_loop(
+     input_rx: &mut mpsc::Receiver<InputEvent>,
+     width: u32,
+     height: u32,
++    scale: u32,
+     mode: PointerMode,
++    kick: impl Fn(),
+ ) {
++    // The pointer devices cover the real screen; viewer coordinates are in
++    // the (possibly shrunk) picture, so they're scaled back up.
+     let mut pointer = match mode {
+         PointerMode::Touch => input::touch::VirtualTouchscreen::new(width, height)
+             .map(Pointer::Touch)
+@@ -426,7 +469,7 @@ async fn input_loop(
+     })
+     .ok();
+ 
+-    let keyboard = match input::keyboard::VirtualKeyboard::new() {
++    let mut keyboard = match input::keyboard::VirtualKeyboard::new() {
+         Ok(k) => Some(k),
+         Err(e) => {
+             tracing::warn!("Failed to create virtual keyboard: {e}");
+@@ -435,24 +478,48 @@ async fn input_loop(
+         }
+     };
+ 
++    let mut last = (0u8, 0u16, 0u16);
++    let send_pointer = |pointer: &mut Option<Pointer>, mask: u8, x: u16, y: u16| {
++        let result = match pointer {
++            Some(Pointer::Touch(ref mut t)) => t.handle_pointer(mask, x, y),
++            Some(Pointer::Mouse(ref mut m)) => m.handle_pointer(mask, x, y),
++            None => Ok(()),
++        };
++        if let Err(e) = result {
++            tracing::warn!("Pointer event error: {e}");
++        }
++    };
++
+     while let Some(event) = input_rx.recv().await {
+         match event {
+             InputEvent::Pointer { button_mask, x, y } => {
+-                let result = match pointer {
+-                    Some(Pointer::Touch(ref mut t)) => t.handle_pointer(button_mask, x, y),
+-                    Some(Pointer::Mouse(ref mut m)) => m.handle_pointer(button_mask, x, y),
+-                    None => Ok(()),
+-                };
+-                if let Err(e) = result {
+-                    tracing::warn!("Pointer event error: {e}");
++                let (x, y) = scale::up(x, y, scale, width, height);
++                send_pointer(&mut pointer, button_mask, x, y);
++                // Clicks and scrolls show at once; plain moves wait for the
++                // normal frame rate, so a moving mouse can't flood captures.
++                if button_mask != last.0 {
++                    kick();
+                 }
++                last = (button_mask, x, y);
+             }
+             InputEvent::Key { down, keysym } => {
+-                if let Some(ref k) = keyboard {
++                if let Some(ref mut k) = keyboard {
+                     if let Err(e) = k.handle_key(down, keysym) {
+                         tracing::warn!("Key event error: {e}");
+                     }
+                 }
++                kick();
++            }
++            InputEvent::ReleaseAll => {
++                if let Some(ref mut k) = keyboard {
++                    if let Err(e) = k.release_all() {
++                        tracing::warn!("Key release error: {e}");
++                    }
++                }
++                if last.0 != 0 {
++                    send_pointer(&mut pointer, 0, last.1, last.2);
++                    last.0 = 0;
++                }
+             }
+         }
+     }
+diff --git a/src/scale.rs b/src/scale.rs
+new file mode 100644
+index 0000000..0e28573
+--- /dev/null
++++ b/src/scale.rs
+@@ -0,0 +1,178 @@
++//! Sending a smaller picture than the screen (kane-home-lab, VNC Server 1.0.2).
++//!
++//! The real capture keeps running at full size into its own buffer with its
++//! own dirty tiles. Only the parts that changed are shrunk, by averaging each
++//! `scale` x `scale` block of pixels, into the picture the viewers get, and
++//! the matching tiles of that picture are marked dirty.
++
++use crate::frame_diff::{DirtyTiles, TILE_SIZE};
++use crate::CaptureFn;
++
++/// Wrap a full-size capture so it delivers a picture 1/`scale` the size.
++pub fn wrap(
++    full_w: u32,
++    full_h: u32,
++    scale: u32,
++    full_initial: Vec<u8>,
++    mut inner: CaptureFn,
++) -> (u32, u32, Vec<u8>, CaptureFn) {
++    let (w, h) = (full_w / scale, full_h / scale);
++    let mut initial = vec![0u8; (w * h * 4) as usize];
++    shrink(&full_initial, full_w, &mut initial, w, scale, 0, 0, w, h);
++
++    let mut full = full_initial;
++    let full_dt = DirtyTiles::new(full_w, full_h);
++    let f: CaptureFn = Box::new(move |force, dst: &mut Vec<u8>, dt: Option<&DirtyTiles>| {
++        let changed = inner(force, &mut full, Some(&full_dt))?;
++        let rects = full_dt.drain_to_rects();
++        if !changed {
++            return Ok(false);
++        }
++        let out_len = (w * h * 4) as usize;
++        let whole = force || dst.len() != out_len || rects.is_empty() || dt.is_none();
++        if dst.len() != out_len {
++            dst.resize(out_len, 0);
++        }
++        if whole {
++            shrink(&full, full_w, dst, w, scale, 0, 0, w, h);
++            if let Some(dt) = dt {
++                dt.set_all();
++            }
++            return Ok(true);
++        }
++        let dt = dt.unwrap();
++        let tiles_x = w.div_ceil(TILE_SIZE);
++        for r in rects {
++            let x0 = r.x as u32 / scale;
++            let y0 = r.y as u32 / scale;
++            let x1 = ((r.x as u32 + r.width as u32).div_ceil(scale)).min(w);
++            let y1 = ((r.y as u32 + r.height as u32).div_ceil(scale)).min(h);
++            if x0 >= x1 || y0 >= y1 {
++                continue;
++            }
++            shrink(&full, full_w, dst, w, scale, x0, y0, x1, y1);
++            for ty in y0 / TILE_SIZE..y1.div_ceil(TILE_SIZE) {
++                for tx in x0 / TILE_SIZE..x1.div_ceil(TILE_SIZE) {
++                    dt.set((ty * tiles_x + tx) as usize);
++                }
++            }
++        }
++        Ok(true)
++    });
++    (w, h, initial, f)
++}
++
++/// Average `scale` x `scale` blocks of `src` (BGRA, `src_w` wide) into the
++/// output rectangle x0..x1, y0..y1 of `dst` (BGRA, `dst_w` wide).
++#[allow(clippy::too_many_arguments)]
++fn shrink(src: &[u8], src_w: u32, dst: &mut [u8], dst_w: u32, scale: u32, x0: u32, y0: u32, x1: u32, y1: u32) {
++    let s = scale as usize;
++    let n = (s * s) as u32;
++    let src_stride = src_w as usize * 4;
++    for y in y0 as usize..y1 as usize {
++        for x in x0 as usize..x1 as usize {
++            let mut acc = [0u32; 4];
++            for dy in 0..s {
++                let row = (y * s + dy) * src_stride;
++                for dx in 0..s {
++                    let i = row + (x * s + dx) * 4;
++                    for c in 0..4 {
++                        acc[c] += src[i + c] as u32;
++                    }
++                }
++            }
++            let o = (y * dst_w as usize + x) * 4;
++            for c in 0..4 {
++                dst[o + c] = ((acc[c] + n / 2) / n) as u8;
++            }
++        }
++    }
++}
++
++/// Viewer coordinates in the shrunk picture -> the middle of that block on
++/// the real screen.
++pub fn up(x: u16, y: u16, scale: u32, full_w: u32, full_h: u32) -> (u16, u16) {
++    if scale <= 1 {
++        return (x, y);
++    }
++    let sx = (x as u32 * scale + scale / 2).min(full_w - 1);
++    let sy = (y as u32 * scale + scale / 2).min(full_h - 1);
++    (sx as u16, sy as u16)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn shrinks_by_averaging() {
++        // 4x2 -> 2x1 at scale 2
++        let mut src = vec![0u8; 4 * 2 * 4];
++        for (i, v) in [0u8, 100, 200, 50].iter().enumerate() {
++            // top-left block: pixels 0,1 (row 0) and 4,5 (row 1)
++            for &p in &[0usize, 1, 4, 5] {
++                src[p * 4 + i] = *v;
++            }
++        }
++        let mut dst = vec![0u8; 2 * 1 * 4];
++        shrink(&src, 4, &mut dst, 2, 2, 0, 0, 2, 1);
++        assert_eq!(&dst[0..4], &[0, 100, 200, 50]);
++        assert_eq!(&dst[4..8], &[0, 0, 0, 0]);
++    }
++
++    #[test]
++    fn pointer_scales_up_and_stays_on_screen() {
++        assert_eq!(up(0, 0, 2, 3840, 2160), (1, 1));
++        assert_eq!(up(1919, 1079, 2, 3840, 2160), (3839, 2159));
++        assert_eq!(up(1279, 719, 3, 3840, 2160), (3838, 2158));
++        assert_eq!(up(5, 7, 1, 3840, 2160), (5, 7));
++    }
++
++    #[test]
++    fn changed_area_only_is_redrawn() {
++        let (fw, fh, s) = (256u32, 128u32, 2u32);
++        let frame = |v: u8| vec![v; (fw * fh * 4) as usize];
++        let inner: CaptureFn = Box::new(move |_force, dst: &mut Vec<u8>, dt| {
++            // change one 64x64 tile in the bottom-right corner
++            let (tx, ty) = (3u32, 1u32);
++            for y in ty * 64..ty * 64 + 64 {
++                for x in tx * 64..tx * 64 + 64 {
++                    let i = ((y * fw + x) * 4) as usize;
++                    dst[i..i + 4].copy_from_slice(&[200; 4]);
++                }
++            }
++            dt.unwrap().set((ty * (fw / 64) + tx) as usize);
++            Ok(true)
++        });
++        let (w, h, init, mut f) = wrap(fw, fh, s, frame(10), inner);
++        assert_eq!((w, h), (128, 64));
++        assert!(init.iter().all(|&b| b == 10));
++        let out_dt = DirtyTiles::new(w, h);
++        let mut out = init.clone();
++        assert!(f(false, &mut out, Some(&out_dt)).unwrap());
++        let rects = out_dt.drain_to_rects();
++        assert_eq!(rects.len(), 1);
++        assert_eq!((rects[0].x, rects[0].y), (64, 0));
++        // shrunk tile lands at x 96..128, y 32..64
++        let px = |x: u32, y: u32| out[((y * w + x) * 4) as usize];
++        assert_eq!(px(100, 40), 200);
++        assert_eq!(px(10, 10), 10);
++        assert_eq!(px(90, 40), 10);
++    }
++
++    /// cargo test --release shrink_4k_speed -- --ignored --nocapture
++    #[test]
++    #[ignore]
++    fn shrink_4k_speed() {
++        let src = vec![7u8; 3840 * 2160 * 4];
++        for s in [2u32, 3] {
++            let (w, h) = (3840 / s, 2160 / s);
++            let mut dst = vec![0u8; (w * h * 4) as usize];
++            let t = std::time::Instant::now();
++            for _ in 0..10 {
++                shrink(&src, 3840, &mut dst, w, s, 0, 0, w, h);
++            }
++            println!("4K -> {w}x{h}: {:.1} ms a frame", t.elapsed().as_secs_f64() * 100.0);
++        }
++    }
++}
+diff --git a/src/vnc/encode.rs b/src/vnc/encode.rs
+index 98f7c6c..0ad7497 100644
+--- a/src/vnc/encode.rs
++++ b/src/vnc/encode.rs
+@@ -27,6 +27,9 @@ const ZRLE_TILE: usize = 64;
+ /// Widest rectangle Tight clients are required to accept.
+ const TIGHT_MAX_WIDTH: u16 = 2048;
+ 
++/// Quality level the server forces for every viewer (from --quality).
++pub static QUALITY_OVERRIDE: std::sync::OnceLock<u8> = std::sync::OnceLock::new();
++
+ /// What the client said in SetEncodings.
+ #[derive(Clone, Debug, Default)]
+ pub struct ClientEncodings {
+@@ -51,6 +54,9 @@ impl ClientEncodings {
+                 _ => {}
+             }
+         }
++        if let Some(&q) = QUALITY_OVERRIDE.get() {
++            encs.quality = Some(q.min(9));
++        }
+         encs
+     }
+ 
+diff --git a/src/vnc/server.rs b/src/vnc/server.rs
+index d47beb1..a293a74 100644
+--- a/src/vnc/server.rs
++++ b/src/vnc/server.rs
+@@ -16,6 +16,8 @@ use crate::frame_diff::{self, DirtyTiles};
+ pub enum InputEvent {
+     Pointer { button_mask: u8, x: u16, y: u16 },
+     Key { down: bool, keysym: u32 },
++    /// A viewer went away: let go of any keys and buttons it left held.
++    ReleaseAll,
+ }
+ 
+ /// Client-negotiated pixel format.
+@@ -376,8 +378,10 @@ pub async fn handle_client(
+     let (pf_tx, pf_rx) = watch::channel(ClientPixelFormat::server_default());
+     let (enc_tx, enc_rx) = watch::channel(ClientEncodings::default());
+ 
++    let release_tx = input_tx.clone();
+     let reader_handle = tokio::spawn(async move {
+         let r = read_client_messages(reader, update_req_tx, input_tx, pf_tx, enc_tx).await;
++        let _ = release_tx.send(InputEvent::ReleaseAll).await;
+         if let Err(e) = &r {
+             tracing::debug!("Client reader ended: {e}");
+         }
+@@ -676,7 +680,11 @@ mod tests {
+                 frame_tx.send_replace(Arc::new(frame));
+             }
+         });
+-        tokio::spawn(async move { while input_rx.recv().await.is_some() {} });
++        tokio::spawn(async move {
++            while let Some(ev) = input_rx.recv().await {
++                eprintln!("input: {ev:?}");
++            }
++        });
+ 
+         let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await.unwrap();
+         eprintln!("test server on 127.0.0.1:{port}");

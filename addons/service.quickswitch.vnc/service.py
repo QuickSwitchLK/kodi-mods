@@ -70,7 +70,9 @@ def read_settings():
         use_password=use_password,
         password=password,
         pointer=addon.getSetting("pointer") or "mouse",
-        fps=setting_int(addon, "fps", 30),
+        fps=setting_int(addon, "fps", 20),
+        size=addon.getSetting("size") or "1080",
+        quality=addon.getSetting("quality") or "medium",
     ), setting_bool(addon, "share_password", True)
 
 
