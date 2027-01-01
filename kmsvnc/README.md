@@ -30,6 +30,10 @@ It also raises kmsvnc's limit on changed-area tiles from 512 to 8192. At 64-pixe
 - **Quicker to respond:** a key press or click takes a new picture straight away instead of
   waiting for the next timed capture (which slows down to a quarter rate when nothing changes).
 
+## Added in 1.0.4
+
+- **Buffer references handed back:** `GET_FB2` returns a new GEM handle on every call. kmsvnc never closed them and looked its mapping cache up by handle number, so it never hit, re-mapped the buffer every frame and left a reference on Kodi's GUI and VAAPI buffers each time. Kodi froze when it stopped a video and freed them. Now the cache (`kms/buffer_cache.rs`) is keyed by the dma-buf inode, every extra handle is closed at once, entries idle for 2 s are released, and at most 4 are kept.
+
 ## Building
 
 ```

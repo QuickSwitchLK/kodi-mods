@@ -1,5 +1,10 @@
 # Changelog
 
+## VNC Server 1.0.4 – 1 Jan 2027
+
+- **Kodi No Longer Freezes After Stopping a Video:** every screen grab asked the graphics driver for Kodi's current picture buffer, which hands back a new reference each time, and kmsvnc never gave those back (it also looked buffers up by that ever-new number, so it re-mapped the 4K buffer on every frame). Thousands of references built up on Kodi's screen and video buffers during long plays, and Kodi hung when a video stopped and it freed them (seen twice on 1 Jan after stopping UFC 335; JetKVM and the remote couldn't move it either).
+- **Now:** every reference is handed back straight away, buffers are recognised by the buffer itself so each is mapped once, and a buffer Kodi hasn't shown for 2 seconds is let go. Grabbing the screen is lighter too. Tests check the number of held buffers stays at a handful over hours of simulated playback with videos starting and stopping.
+
 ## VNC Server 1.0.3 – 1 Jan 2027
 
 - **Same Settings in Every Profile:** Kodi keeps a separate copy of an add-on's settings for each profile, so another profile (like a family profile) made its own VNC password and had its own frame rate. Now the main profile's settings are the ones used whichever profile is open, and a change made in any profile is saved for all of them.
