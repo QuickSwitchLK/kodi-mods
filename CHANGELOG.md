@@ -1,5 +1,9 @@
 # Changelog
 
+## VNC Server 1.0.1 – 1 Jan 2027
+
+- **Works at 4K.** kmsvnc keeps track of which parts of the screen changed in 64-pixel squares and only allowed 512 of them, so on KODI-Server's 4K screen (2040 squares) it stopped a second after starting with `Too many tiles (60x34), max 512`. It now allows 8192, enough for 8K.
+
 ## Install Page – 1 Jan 2027
 
 - **Install straight from GitHub:** add `https://quickswitchlk.github.io/kodi-mods/install/` as a source in Kodi's File Manager and install the repository zip from there. No download or copying. `build.py` keeps `install/` pointing at the newest repository zip. Needs GitHub Pages switched on for this repository (main branch, root).

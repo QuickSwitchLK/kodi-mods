@@ -1,3 +1,76 @@
+diff --git a/src/frame_diff.rs b/src/frame_diff.rs
+index e0186fc..309ebbc 100644
+--- a/src/frame_diff.rs
++++ b/src/frame_diff.rs
+@@ -2,6 +2,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
+ 
+ pub const TILE_SIZE: u32 = 64;
+ 
++/// 64-bit words of dirty bits: 128 words = 8192 tiles, enough for 8K (120x68 tiles).
++const WORDS: usize = 128;
++
+ /// A dirty rectangle (coordinates only, no pixel data).
+ #[derive(Clone, Copy, Debug)]
+ pub struct DirtyRect {
+@@ -15,9 +18,9 @@ pub struct DirtyRect {
+ ///
+ /// The capture thread sets bits for tiles that changed.
+ /// The VNC server drains (reads + clears) accumulated bits to get dirty rects.
+-/// Supports up to 512 tiles (e.g., 22×22 tiles for 1408×1408 at 64px tiles).
++/// Supports up to 8192 tiles (4K is 60×34, 8K is 120×68 at 64px tiles).
+ pub struct DirtyTiles {
+-    bits: [AtomicU64; 8],
++    bits: [AtomicU64; WORDS],
+     tiles_x: u32,
+     tiles_y: u32,
+     width: u32,
+@@ -29,8 +32,9 @@ impl DirtyTiles {
+         let tiles_x = width.div_ceil(TILE_SIZE);
+         let tiles_y = height.div_ceil(TILE_SIZE);
+         assert!(
+-            (tiles_x * tiles_y) as usize <= 512,
+-            "Too many tiles ({tiles_x}x{tiles_y}), max 512"
++            (tiles_x * tiles_y) as usize <= WORDS * 64,
++            "Too many tiles ({tiles_x}x{tiles_y}), max {}",
++            WORDS * 64
+         );
+         Self {
+             bits: std::array::from_fn(|_| AtomicU64::new(0)),
+@@ -71,7 +75,7 @@ impl DirtyTiles {
+     /// cost (JPEG headers, rect headers).
+     pub fn drain_to_rects(&self) -> Vec<DirtyRect> {
+         // Atomically swap all words to 0
+-        let mut words = [0u64; 8];
++        let mut words = [0u64; WORDS];
+         for (i, w) in words.iter_mut().enumerate() {
+             *w = self.bits[i].swap(0, Ordering::Relaxed);
+         }
+@@ -170,3 +174,25 @@ mod tests {
+         assert_eq!(rects(&dt), vec![(0, 0, 192, 64), (64, 64, 128, 64)]);
+     }
+ }
++
++#[cfg(test)]
++mod tests_4k {
++    use super::*;
++
++    #[test]
++    fn four_k_all_dirty_is_one_rect() {
++        let d = DirtyTiles::new(3840, 2160);
++        d.set_all();
++        let rects = d.drain_to_rects();
++        assert_eq!(rects.len(), 1);
++        assert_eq!((rects[0].width, rects[0].height), (3840, 2160));
++        assert!(d.drain_to_rects().is_empty());
++    }
++
++    #[test]
++    fn eight_k_fits() {
++        let d = DirtyTiles::new(7680, 4320);
++        d.set(120 * 68 - 1);
++        assert_eq!(d.drain_to_rects().len(), 1);
++    }
++}
 diff --git a/src/kms/capture.rs b/src/kms/capture.rs
 index 353039c..ec6a24f 100644
 --- a/src/kms/capture.rs
