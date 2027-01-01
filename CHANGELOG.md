@@ -1,5 +1,10 @@
 # Changelog
 
+## VNC Server 1.0.3 – 1 Jan 2027
+
+- **Same Settings in Every Profile:** Kodi keeps a separate copy of an add-on's settings for each profile, so another profile (like a family profile) made its own VNC password and had its own frame rate. Now the main profile's settings are the ones used whichever profile is open, and a change made in any profile is saved for all of them.
+- **Frames per Second Always Shows:** it was an Advanced setting, hidden when a profile's settings level is Standard.
+
 ## VNC Server 1.0.2 – 1 Jan 2027
 
 - **The Whole Keyboard Works:** the arrows, Home, End, Page Up and Down, Insert, Delete, right Ctrl and Alt were ignored (kmsvnc only registered keys up to F12, so Linux dropped the rest; Tab and letters worked). One key table now drives both, with tests. Also added Shift+Tab, Pause, the Menu key, keypad arrows and media keys (Play/Pause, Stop, Next, Previous, Volume, Mute).

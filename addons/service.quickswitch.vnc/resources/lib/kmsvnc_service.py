@@ -73,6 +73,44 @@ def make_executable(path):
         os.chmod(path, wanted)
 
 
+# Settings kept the same in every Kodi profile: the main profile's copy is the
+# one that counts (Kodi keeps a separate copy of add-on settings per profile).
+SHARED_SETTINGS = ("enabled", "port", "use_password", "password", "share_password",
+                   "pointer", "fps", "size", "quality")
+
+
+def read_settings_file(path):
+    """The values in a Kodi settings.xml (version 2), as strings; {} if missing or unreadable"""
+    import xml.etree.ElementTree as ET
+    try:
+        root = ET.parse(path).getroot()
+    except (OSError, ET.ParseError):
+        return {}
+    return {el.get("id"): (el.text or "") for el in root.iter("setting") if el.get("id")}
+
+
+def write_settings_file(path, values):
+    """Write (or update) the given values into a Kodi settings.xml, keeping any others"""
+    import xml.etree.ElementTree as ET
+    merged = read_settings_file(path)
+    merged.update({k: ("" if v is None else str(v)) for k, v in values.items()})
+    root = ET.Element("settings", version="2")
+    for key in sorted(merged):
+        el = ET.SubElement(root, "setting", id=key)
+        el.text = merged[key]
+    folder = os.path.dirname(path)
+    if folder and not os.path.isdir(folder):
+        os.makedirs(folder)
+    tmp = path + ".tmp"
+    ET.ElementTree(root).write(tmp, encoding="utf-8", xml_declaration=True)
+    os.replace(tmp, path)
+
+
+def shared_changes(current, master):
+    """The shared settings whose value in this profile differs from the main profile's"""
+    return {k: master[k] for k in SHARED_SETTINGS if k in master and current.get(k) != master[k]}
+
+
 # Picture Size setting -> the widest picture sent (0 = the screen's own size)
 SIZES = {"full": 0, "1080": 1920, "720": 1280}
 # Picture Quality setting -> Tight JPEG level 0-9 (-1 = the viewer decides)

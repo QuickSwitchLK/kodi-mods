@@ -36,6 +36,12 @@ import kmsvnc_service  # noqa: E402
 HOME = xbmcgui.Window(10000)
 PROP = "kmsvnc."
 
+# One set of settings for every Kodi profile: the main (master) profile's file
+MASTER_SETTINGS = xbmcvfs.translatePath(
+    "special://masterprofile/addon_data/" + ADDON.getAddonInfo("id") + "/settings.xml")
+OWN_SETTINGS = os.path.join(DATA, "settings.xml")
+IN_MASTER = os.path.normpath(MASTER_SETTINGS) == os.path.normpath(OWN_SETTINGS)
+
 
 def log(message, level=xbmc.LOGINFO):
     xbmc.log("[service.quickswitch.vnc] " + message, level)
@@ -53,6 +59,37 @@ def setting_int(addon, key, default):
         return addon.getSettingInt(key)
     except Exception:
         return default
+
+
+def own_values(addon):
+    return {k: addon.getSetting(k) for k in kmsvnc_service.SHARED_SETTINGS}
+
+
+def sync_from_master():
+    """In another profile: take the main profile's settings, so nothing changes with the profile"""
+    if IN_MASTER:
+        return
+    addon = xbmcaddon.Addon()
+    master = kmsvnc_service.read_settings_file(MASTER_SETTINGS)
+    if not master:
+        # Main profile has none yet: this profile's become the shared ones
+        push_to_master()
+        return
+    changes = kmsvnc_service.shared_changes(own_values(addon), master)
+    for key, value in changes.items():
+        addon.setSetting(key, value)
+    if changes:
+        log("took %d setting(s) from the main profile" % len(changes))
+
+
+def push_to_master():
+    """In another profile: a change made here goes to the main profile's settings too"""
+    if IN_MASTER:
+        return
+    try:
+        kmsvnc_service.write_settings_file(MASTER_SETTINGS, own_values(xbmcaddon.Addon()))
+    except OSError as e:
+        log("couldn't save the shared settings: %s" % e, xbmc.LOGWARNING)
 
 
 def read_settings():
@@ -109,12 +146,15 @@ def main():
     kmsvnc_service.trim_log(log_path)
     runner = kmsvnc_service.Runner(os.path.join(ADDON_PATH, "bin"), log_path, log=log)
     monitor = Service()
+    sync_from_master()
     settings, share = read_settings()
+    push_to_master()  # a password made just now is shared too
     told = ""
     try:
         while not monitor.abortRequested():
             if monitor.changed:
                 monitor.changed = False
+                push_to_master()
                 settings, share = read_settings()
                 runner.apply(settings)
             runner.tick()
